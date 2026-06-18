@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script>
+    window.addEventListener('error', function(e) {
+      const div = document.createElement('div');
+      div.style.background = 'red';
+      div.style.color = 'white';
+      div.style.padding = '20px';
+      div.style.position = 'fixed';
+      div.style.top = '0';
+      div.style.left = '0';
+      div.style.zIndex = '9999';
+      div.innerText = 'Error: ' + e.message + ' at ' + e.filename + ':' + e.lineno;
+      document.documentElement.appendChild(div);
+    });
+    const originalConsoleError = console.error;
+    console.error = function(...args) {
+      const div = document.createElement('div');
+      div.style.background = 'orange';
+      div.style.color = 'black';
+      div.style.padding = '20px';
+      div.style.position = 'fixed';
+      div.style.top = '50px';
+      div.style.left = '0';
+      div.style.zIndex = '9999';
+      div.innerText = 'Console Error: ' + args.join(' ');
+      document.documentElement.appendChild(div);
+      originalConsoleError.apply(console, args);
+    };
+  </script>
+  <meta charset="UTF-8">
+  <title>Reducción Directa de Silogismos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-light: #1e1b4b;
+      --surface: rgba(255, 255, 255, 0.05);
+      --surface-active: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.15);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      
+      --term-p: #4ade80; 
+      --term-s: #60a5fa; 
+      --term-m: #c084fc; 
+      
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      
+      --success-bg: rgba(16, 185, 129, 0.2);
+      --success-border: rgba(16, 185, 129, 0.5);
+      --success-text: #6ee7b7;
+
+      --error-bg: rgba(244, 63, 94, 0.2);
+      --error-border: rgba(244, 63, 94, 0.5);
+      --error-text: #fda4af;
+
+      --info-bg: rgba(59, 130, 246, 0.2);
+      --info-border: rgba(59, 130, 246, 0.5);
+      --info-text: #93c5fd;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Outfit', sans-serif;
+      background: linear-gradient(135deg, var(--bg-dark), var(--bg-light));
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    #root {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(to right, #c084fc, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      margin: 0;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    select {
+      background: rgba(0,0,0,0.3);
+      color: white;
+      border: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    select option {
+      background: #1e1b4b;
+      color: white;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 800px) {
+      .layout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .panel-header h3 {
+      margin: 0;
+      font-size: 1.3rem;
+      color: white;
+      font-weight: 600;
+    }
+
+    .prop-row {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .prop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      min-height: 28px;
+    }
+
+    .prop-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .prop-text {
+      font-size: 1.25rem;
+      background: rgba(0,0,0,0.2);
+      padding: 1rem;
+      border-radius: 0.5rem;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .term-p { color: var(--term-p); font-weight: 700; }
+    .term-s { color: var(--term-s); font-weight: 700; }
+    .term-m { color: var(--term-m); font-weight: 700; }
+
+    .target-mode {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: rgba(99, 102, 241, 0.1);
+      border-radius: 0.5rem;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #c7d2fe;
+      text-align: center;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      background: var(--surface-active);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 0.8rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--accent);
+      border-color: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    }
+    
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .swap-container {
+      position: absolute;
+      right: 1.5rem;
+      top: calc(100% + 0.75rem);
+      transform: translateY(-50%);
+      z-index: 10;
+    }
+
+    .btn-swap {
+      background: var(--surface-active);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 1.2rem;
+      padding: 0;
+    }
+
+    .btn-swap:hover:not(:disabled) {
+      background: var(--accent);
+      border-color: var(--accent-hover);
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    .feedback-banner {
+      margin-top: 1.5rem;
+      padding: 1rem 1.25rem;
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 500;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .feedback-info { background: var(--info-bg); border: 1px solid var(--info-border); color: var(--info-text); }
+    .feedback-error { background: var(--error-bg); border: 1px solid var(--error-border); color: var(--error-text); }
+    .feedback-success { background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text); }
+
+    .won-animation {
+      animation: pulse-success 2s infinite;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse-success {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+      70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .perfect-mode-tag {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      padding: 0.2rem 0.6rem;
+      border-radius: 1rem;
+      font-size: 0.8rem;
+      font-weight: bold;
+      margin-left: 0.5rem;
+      vertical-align: middle;
+    }
+
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const exercises = [
+      {
+        id: 'cesare',
+        name: 'Cesare (2.ª figura)',
+        target: 'Celarent',
+        original: {
+          major: { type: 'E', subject: 'P', predicate: 'M' },
+          minor: { type: 'A', subject: 'S', predicate: 'M' },
+          conclusion: { type: 'E', subject: 'S', predicate: 'P' }
+        }
+      },
+      {
+        id: 'camestres',
+        name: 'Camestres (2.ª figura)',
+        target: 'Celarent',
+        original: {
+          major: { type: 'A', subject: 'P', predicate: 'M' },
+          minor: { type: 'E', subject: 'S', predicate: 'M' },
+          conclusion: { type: 'E', subject: 'S', predicate: 'P' }
+        }
+      },
+      {
+        id: 'disamis',
+        name: 'Disamis (3.ª figura)',
+        target: 'Darii',
+        original: {
+          major: { type: 'I', subject: 'M', predicate: 'P' },
+          minor: { type: 'A', subject: 'M', predicate: 'S' },
+          conclusion: { type: 'I', subject: 'S', predicate: 'P' }
+        }
+      },
+      {
+        id: 'bamalip',
+        name: 'Bamalip (4.ª figura)',
+        target: 'Barbara',
+        original: {
+          major: { type: 'A', subject: 'P', predicate: 'M' },
+          minor: { type: 'A', subject: 'M', predicate: 'S' },
+          conclusion: { type: 'I', subject: 'S', predicate: 'P' }
+        }
+      }
+    ];
+
+    const convert = (prop, typeOfConv) => {
+      if (typeOfConv === 'simple') {
+        if (prop.type === 'E' || prop.type === 'I') {
+          return { ...prop, subject: prop.predicate, predicate: prop.subject };
+        } else if (prop.type === 'A') {
+          return { error: 'La proposición A (Universal Afirmativa) no admite conversión simple. Prueba por accidente.' };
+        } else {
+          return { error: 'La proposición O (Particular Negativa) no admite ningún tipo de conversión.' };
+        }
+      } else if (typeOfConv === 'accident') {
+        if (prop.type === 'A') {
+          return { type: 'I', subject: prop.predicate, predicate: prop.subject };
+        } else if (prop.type === 'E') {
+          return { type: 'O', subject: prop.predicate, predicate: prop.subject };
+        } else if (prop.type === 'I') {
+          return { error: 'La proposición I (Particular Afirmativa) convierte simplemente, no por accidente.' };
+        } else {
+          return { error: 'La proposición O (Particular Negativa) no admite conversión.' };
+        }
+      }
+    };
+
+    const checkFirstFigure = (major, minor) => {
+      if (major.subject === 'M' && minor.predicate === 'M') {
+        const combo = major.type + minor.type;
+        let mode = null;
+        let cType = null;
+        if (combo === 'AA') { mode = 'Barbara'; cType = 'A'; }
+        else if (combo === 'EA') { mode = 'Celarent'; cType = 'E'; }
+        else if (combo === 'AI') { mode = 'Darii'; cType = 'I'; }
+        else if (combo === 'EI') { mode = 'Ferio'; cType = 'O'; }
+
+        if (mode) {
+          return {
+            mode,
+            conclusion: { type: cType, subject: minor.subject, predicate: major.predicate }
+          };
+        }
+      }
+      return null;
+    };
+
+    const Term = ({ t }) => {
+      const cls = t === 'S' ? 'term-s' : t === 'P' ? 'term-p' : 'term-m';
+      return <span className={cls}>{t}</span>;
+    };
+
+    const PropText = ({ prop }) => {
+      const { type, subject, predicate } = prop;
+      if (type === 'A') return <span>Todo <Term t={subject} /> es <Term t={predicate} /></span>;
+      if (type === 'E') return <span>Ningún <Term t={subject} /> es <Term t={predicate} /></span>;
+      if (type === 'I') return <span>Algún <Term t={subject} /> es <Term t={predicate} /></span>;
+      if (type === 'O') return <span>Algún <Term t={subject} /> no es <Term t={predicate} /></span>;
+      return null;
+    };
+
+    const App = () => {
+      const [selectedId, setSelectedId] = useState(exercises[0].id);
+      const ex = exercises.find(e => e.id === selectedId);
+      
+      const [workingMajor, setWorkingMajor] = useState(ex.original.major);
+      const [workingMinor, setWorkingMinor] = useState(ex.original.minor);
+      const [workingConclusion, setWorkingConclusion] = useState(null);
+      
+      const [feedback, setFeedback] = useState({ type: 'info', message: 'Selecciona una operación para llevar el término medio (M) a la posición sub-prae.' });
+      const [isSuccess, setIsSuccess] = useState(false);
+      const [perfectModeName, setPerfectModeName] = useState(null);
+
+      useEffect(() => {
+        setWorkingMajor(ex.original.major);
+        setWorkingMinor(ex.original.minor);
+        setWorkingConclusion(null);
+        setFeedback({ type: 'info', message: 'Selecciona una operación para llevar el término medio (M) a la posición sub-prae.' });
+        setIsSuccess(false);
+        setPerfectModeName(null);
+      }, [ex.id]);
+
+      useEffect(() => {
+        const pm = checkFirstFigure(workingMajor, workingMinor);
+        if (pm) {
+          setPerfectModeName(pm.mode);
+          setWorkingConclusion(pm.conclusion);
+          setFeedback({ type: 'success', message: `¡Modo perfecto detectado: ${pm.mode}! Ahora verifica y reconvierte la conclusión si es necesario.` });
+        } else {
+          setPerfectModeName(null);
+          setWorkingConclusion(null);
+        }
+      }, [workingMajor, workingMinor]);
+
+      useEffect(() => {
+        if (workingConclusion) {
+          const orig = ex.original.conclusion;
+          const wc = workingConclusion;
+          if (orig.type === wc.type && orig.subject === wc.subject && orig.predicate === wc.predicate) {
+            setIsSuccess(true);
+            setFeedback({ type: 'success', message: '🎉 ¡Reducción completada! Has demostrado la conclusión original a partir de un modo perfecto.' });
+          } else {
+            setIsSuccess(false);
+          }
+        } else {
+          setIsSuccess(false);
+        }
+      }, [workingConclusion, ex.original.conclusion]);
+
+      const handleConvert = (target, type) => {
+        const prop = target === 'major' ? workingMajor : target === 'minor' ? workingMinor : workingConclusion;
+        const result = convert(prop, type);
+        
+        if (result.error) {
+          setFeedback({ type: 'error', message: result.error });
+        } else {
+          if (target === 'major') setWorkingMajor(result);
+          else if (target === 'minor') setWorkingMinor(result);
+          else setWorkingConclusion(result);
+          
+          if (!isSuccess && target !== 'conclusion') {
+            setFeedback({ type: 'info', message: 'Operación aplicada.' });
+          }
+        }
+      };
+
+      const handleTranspose = () => {
+        const temp = workingMajor;
+        setWorkingMajor(workingMinor);
+        setWorkingMinor(temp);
+        if (!isSuccess) {
+           setFeedback({ type: 'info', message: 'Premisas transpuestas.' });
+        }
+      };
+
+      const handleReset = () => {
+        setWorkingMajor(ex.original.major);
+        setWorkingMinor(ex.original.minor);
+        setWorkingConclusion(null);
+        setFeedback({ type: 'info', message: 'Área de trabajo reiniciada.' });
+        setIsSuccess(false);
+        setPerfectModeName(null);
+      };
+
+      return (
+        <div>
+          <div className="header">
+            <h1>Reducción Directa de Silogismos</h1>
+            <p>Aprende a reducir los modos imperfectos a la primera figura paso a paso</p>
+          </div>
+
+          <div className="controls">
+            <select value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
+              {exercises.map(e => (
+                <option key={e.id} value={e.id}>{e.name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="layout-grid">
+            <div className="panel">
+              <div className="panel-header">
+                <h3>Silogismo Original</h3>
+              </div>
+              <div className="prop-row">
+                <div className="prop-header"><span className="prop-label">Premisa Mayor</span></div>
+                <div className="prop-text"><PropText prop={ex.original.major} /></div>
+              </div>
+              <div className="prop-row">
+                <div className="prop-header"><span className="prop-label">Premisa Menor</span></div>
+                <div className="prop-text"><PropText prop={ex.original.minor} /></div>
+              </div>
+              <hr className="divider" style={{margin: '1.5rem 0'}} />
+              <div className="prop-row">
+                <div className="prop-header"><span className="prop-label">Conclusión Deseada</span></div>
+                <div className="prop-text"><PropText prop={ex.original.conclusion} /></div>
+              </div>
+
+              <div className="target-mode">
+                Objetivo: Reducir a <strong>{ex.target}</strong>
+              </div>
+            </div>
+
+            <div className={`panel ${isSuccess ? 'won-animation' : ''}`}>
+              <div className="panel-header">
+                <h3>Área de Trabajo</h3>
+                <button className="btn" onClick={handleReset} title="Reiniciar ejercicio">↻ Reiniciar</button>
+              </div>
+              
+              <div className="prop-row">
+                <div className="prop-header">
+                  <span className="prop-label">Premisa Mayor</span>
+                  <div className="btn-group">
+                    <button className="btn" onClick={() => handleConvert('major', 'simple')}>⟲ Simple</button>
+                    <button className="btn" onClick={() => handleConvert('major', 'accident')}>⟲ Por accidente</button>
+                  </div>
+                </div>
+                <div className="prop-text"><PropText prop={workingMajor} /></div>
+                <div className="swap-container">
+                  <button className="btn-swap" onClick={handleTranspose} title="Transponer Premisas">⇅</button>
+                </div>
+              </div>
+
+              <div className="prop-row">
+                <div className="prop-header">
+                  <span className="prop-label">Premisa Menor</span>
+                  <div className="btn-group">
+                    <button className="btn" onClick={() => handleConvert('minor', 'simple')}>⟲ Simple</button>
+                    <button className="btn" onClick={() => handleConvert('minor', 'accident')}>⟲ Por accidente</button>
+                  </div>
+                </div>
+                <div className="prop-text"><PropText prop={workingMinor} /></div>
+              </div>
+
+              {workingConclusion && (
+                <>
+                  <hr className="divider" style={{margin: '1.5rem 0'}} />
+                  <div className="prop-row" style={{marginBottom: 0}}>
+                    <div className="prop-header">
+                      <span className="prop-label">
+                        Conclusión Válida
+                        {perfectModeName && <span className="perfect-mode-tag">{perfectModeName}</span>}
+                      </span>
+                      <div className="btn-group">
+                        <button className="btn" onClick={() => handleConvert('conclusion', 'simple')}>⟲ Simple</button>
+                        <button className="btn" onClick={() => handleConvert('conclusion', 'accident')}>⟲ Por accidente</button>
+                      </div>
+                    </div>
+                    <div className="prop-text"><PropText prop={workingConclusion} /></div>
+                  </div>
+                </>
+              )}
+
+              <div className={`feedback-banner feedback-${feedback.type}`}>
+                {feedback.type === 'error' && '⚠️ '}
+                {feedback.type === 'success' && '✨ '}
+                {feedback.type === 'info' && '💡 '}
+                {feedback.message}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

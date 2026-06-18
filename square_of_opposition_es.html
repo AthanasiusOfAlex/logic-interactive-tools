@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Square of Opposition</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM (UMD Global Builds) -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    
+    <!-- Babel for compiling JSX in the browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Configure Babel to use the classic JSX runtime (React.createElement) instead of imports -->
+    <script>
+        Babel.registerPreset('react-classic', {
+            presets: [
+                [Babel.availablePresets['react'], { "runtime": "classic" }]
+            ]
+        });
+    </script>
+</head>
+<body class="bg-slate-50">
+    <!-- React will attach the app to this div -->
+    <div id="root"></div>
+
+    <!-- Apply the custom preset we just registered. Do not use data-type="module". -->
+    <script type="text/babel" data-presets="react-classic">
+        const { useState } = React;
+
+        // --- Data Models ---
+        const nodes = {
+          A: {
+            id: 'A',
+            name: 'Universal Afirmativa',
+            statement: 'Todo S es P',
+            x: 10,
+            y: 10,
+            description: 'Cada miembro de la clase del sujeto es un miembro de la clase del predicado.',
+          },
+          E: {
+            id: 'E',
+            name: 'Universal Negativa',
+            statement: 'Ningún S es P',
+            x: 90,
+            y: 10,
+            description: 'Ningún miembro de la clase del sujeto es un miembro de la clase del predicado.',
+          },
+          I: {
+            id: 'I',
+            name: 'Particular Afirmativa',
+            statement: 'Algún S es P',
+            x: 10,
+            y: 90,
+            description: 'Al menos un miembro de la clase del sujeto es un miembro de la clase del predicado.',
+          },
+          O: {
+            id: 'O',
+            name: 'Particular Negativa',
+            statement: 'Algún S no es P',
+            x: 90,
+            y: 90,
+            description: 'Al menos un miembro de la clase del sujeto no es un miembro de la clase del predicado.',
+          }
+        };
+
+        const relations = [
+          {
+            id: 'contrary',
+            type: 'Contrarias',
+            nodes: ['A', 'E'],
+            x1: 10, y1: 10, x2: 90, y2: 10,
+            rule: 'No pueden ser ambas verdaderas simultáneamente. Si una es verdadera, la otra es falsa. (Pero ambas pueden ser falsas).',
+            color: 'stroke-amber-500'
+          },
+          {
+            id: 'subcontrary',
+            type: 'Subcontrarias',
+            nodes: ['I', 'O'],
+            x1: 10, y1: 90, x2: 90, y2: 90,
+            rule: 'No pueden ser ambas falsas simultáneamente. Si una es falsa, la otra es verdadera. (Pero ambas pueden ser verdaderas).',
+            color: 'stroke-emerald-500'
+          },
+          {
+            id: 'contradictory-1',
+            type: 'Contradictorias',
+            nodes: ['A', 'O'],
+            x1: 10, y1: 10, x2: 90, y2: 90,
+            rule: 'No pueden ser ambas verdaderas Y no pueden ser ambas falsas. Tienen valores de verdad opuestos.',
+            color: 'stroke-red-500'
+          },
+          {
+            id: 'contradictory-2',
+            type: 'Contradictorias',
+            nodes: ['E', 'I'],
+            x1: 90, y1: 10, x2: 10, y2: 90,
+            rule: 'No pueden ser ambas verdaderas Y no pueden ser ambas falsas. Tienen valores de verdad opuestos.',
+            color: 'stroke-red-500'
+          },
+          {
+            id: 'subalternation-1',
+            type: 'Subalternas',
+            nodes: ['A', 'I'],
+            x1: 10, y1: 10, x2: 10, y2: 90,
+            rule: 'La verdad fluye hacia abajo (Si A es verdadera, I es verdadera). La falsedad fluye hacia arriba (Si I es falsa, A es falsa).',
+            color: 'stroke-blue-500'
+          },
+          {
+            id: 'subalternation-2',
+            type: 'Subalternas',
+            nodes: ['E', 'O'],
+            x1: 90, y1: 10, x2: 90, y2: 90,
+            rule: 'La verdad fluye hacia abajo (Si E es verdadera, O es verdadera). La falsedad fluye hacia arriba (Si O es falsa, E es falsa).',
+            color: 'stroke-blue-500'
+          }
+        ];
+
+        // Valores de verdad de A, E, I, O según la materia
+        const matterTruth = {
+          necesaria:   { A: 'V', E: 'F', I: 'V', O: 'F' },
+          imposible:   { A: 'F', E: 'V', I: 'F', O: 'V' },
+          contingente: { A: 'F', E: 'F', I: 'V', O: 'V' },
+        };
+        const matterButtons = [
+          ['none', 'Sin materia'],
+          ['necesaria', 'Necesaria'],
+          ['imposible', 'Imposible'],
+          ['contingente', 'Contingente'],
+        ];
+
+        // --- Euler Diagram Components ---
+        const EulerA = () => (
+          <svg viewBox="0 0 100 100" className="w-full h-full">
+            <circle cx="50" cy="50" r="45" fill="#f3f4f6" stroke="#9ca3af" strokeWidth="2" />
+            <text x="50" y="20" textAnchor="middle" className="text-xs font-bold fill-gray-500">P</text>
+            <circle cx="50" cy="65" r="25" fill="#dbeafe" stroke="#3b82f6" strokeWidth="2" />
+            <text x="50" y="80" textAnchor="middle" className="text-xs font-bold fill-blue-700">S</text>
+            <circle cx="50" cy="55" r="4" fill="#1e3a8a" />
+            <text x="50" y="47" textAnchor="middle" className="text-[10px] font-bold fill-blue-900">x</text>
+          </svg>
+        );
+
+        const EulerE = () => (
+          <svg viewBox="0 0 100 100" className="w-full h-full">
+            <circle cx="25" cy="50" r="20" fill="#fee2e2" stroke="#ef4444" strokeWidth="2" />
+            <text x="25" y="40" textAnchor="middle" className="text-xs font-bold fill-red-700">S</text>
+            <circle cx="25" cy="58" r="4" fill="#7f1d1d" />
+            <text x="25" y="50" textAnchor="middle" className="text-[10px] font-bold fill-red-900">x</text>
+            <circle cx="75" cy="50" r="20" fill="#f3f4f6" stroke="#9ca3af" strokeWidth="2" />
+            <text x="75" y="55" textAnchor="middle" className="text-xs font-bold fill-gray-500">P</text>
+          </svg>
+        );
+
+        const EulerI = () => (
+          <svg viewBox="0 0 100 100" className="w-full h-full">
+            <circle cx="40" cy="50" r="30" fill="#d1fae5" stroke="#10b981" strokeWidth="2" fillOpacity="0.5"/>
+            <text x="25" y="55" textAnchor="middle" className="text-xs font-bold fill-emerald-700">S</text>
+            <circle cx="60" cy="50" r="30" fill="#f3f4f6" stroke="#9ca3af" strokeWidth="2" fillOpacity="0.5"/>
+            <text x="75" y="55" textAnchor="middle" className="text-xs font-bold fill-gray-500">P</text>
+            <circle cx="50" cy="50" r="4" fill="#047857" />
+            <text x="50" y="42" textAnchor="middle" className="text-[10px] font-bold fill-emerald-800">x</text>
+          </svg>
+        );
+
+        const EulerO = () => (
+          <svg viewBox="0 0 100 100" className="w-full h-full">
+            <circle cx="40" cy="50" r="30" fill="#ffedd5" stroke="#f97316" strokeWidth="2" fillOpacity="0.5"/>
+            <text x="25" y="30" textAnchor="middle" className="text-xs font-bold fill-orange-700">S</text>
+            <circle cx="60" cy="50" r="30" fill="#f3f4f6" stroke="#9ca3af" strokeWidth="2" fillOpacity="0.5"/>
+            <text x="75" y="55" textAnchor="middle" className="text-xs font-bold fill-gray-500">P</text>
+            <circle cx="25" cy="50" r="4" fill="#c2410c" />
+            <text x="25" y="42" textAnchor="middle" className="text-[10px] font-bold fill-orange-800">x</text>
+          </svg>
+        );
+
+        function App() {
+          const [activeRelation, setActiveRelation] = useState(null);
+          const [activeNode, setActiveNode] = useState(null);
+          const [matter, setMatter] = useState(null);
+
+          const getEulerDiagram = (id) => {
+            switch (id) {
+              case 'A': return <EulerA />;
+              case 'E': return <EulerE />;
+              case 'I': return <EulerI />;
+              case 'O': return <EulerO />;
+              default: return null;
+            }
+          };
+
+          return (
+            <div className="min-h-screen bg-slate-50 text-slate-800 p-4 md:p-8 font-sans">
+              <div className="max-w-5xl mx-auto space-y-8">
+                
+                {/* Header */}
+                <div className="text-center space-y-2">
+                  <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+                    El Cuadro de Oposición
+                  </h1>
+                  <p className="text-slate-600 max-w-2xl mx-auto">
+                    Pasa el cursor sobre las líneas para ver la regla de cada relación, sobre los nodos para ver sus diagramas de Euler, y elige una <strong>materia</strong> para encender los valores de verdad.
+                  </p>
+                </div>
+
+                {/* Matter toggle */}
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <span className="text-sm font-medium text-slate-500 mr-1">Verdad según la materia:</span>
+                  {matterButtons.map(([key, label]) => {
+                    const active = (matter || 'none') === key;
+                    return (
+                      <button
+                        key={key}
+                        onClick={() => setMatter(key === 'none' ? null : key)}
+                        className={`px-3 py-1.5 rounded-full text-sm font-semibold border transition-all
+                          ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                  
+                  {/* Main Diagram Area */}
+                  <div className="lg:col-span-2 relative bg-white rounded-2xl shadow-sm border border-slate-200 p-8 flex items-center justify-center min-h-[500px]">
+                    
+                    <div className="relative w-full max-w-lg aspect-square">
+                      {/* SVG Connecting Lines */}
+                      <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ overflow: 'visible' }}>
+                        {relations.map((rel) => {
+                          const isActive = activeRelation?.id === rel.id;
+                          const isNodeHovered = activeNode && rel.nodes.includes(activeNode);
+                          const strokeWidth = isActive ? "2.5" : "0.5";
+                          const opacity = isActive || isNodeHovered ? "1" : "0.3";
+                          
+                          return (
+                            <g key={rel.id} className="pointer-events-auto cursor-pointer transition-all duration-300" 
+                               onMouseEnter={() => setActiveRelation(rel)}
+                               onMouseLeave={() => setActiveRelation(null)}>
+                              {/* Invisible wider line for easier hovering */}
+                              <line x1={rel.x1} y1={rel.y1} x2={rel.x2} y2={rel.y2} stroke="transparent" strokeWidth="8" />
+                              {/* Visible line */}
+                              <line 
+                                x1={rel.x1} y1={rel.y1} x2={rel.x2} y2={rel.y2} 
+                                className={`${rel.color} transition-all duration-300`}
+                                strokeWidth={strokeWidth} 
+                                opacity={opacity}
+                                strokeDasharray={rel.type === 'Subalternas' ? "2 2" : "none"}
+                              />
+                              {/* Label Background */}
+                              {isActive && (
+                                <rect
+                                  x={(rel.x1 + rel.x2)/2 - rel.type.length}
+                                  y={(rel.y1 + rel.y2)/2 - 3.5}
+                                  width={rel.type.length * 2} height="7"
+                                  fill="white" rx="1"
+                                />
+                              )}
+                              {/* Label Text */}
+                              <text
+                                x={(rel.x1 + rel.x2)/2}
+                                y={(rel.y1 + rel.y2)/2}
+                                textAnchor="middle"
+                                dominantBaseline="middle"
+                                className={`text-[3.5px] font-bold transition-all duration-300 pointer-events-none
+                                  ${isActive ? 'fill-slate-800' : 'fill-transparent'}`}
+                              >
+                                {rel.type}
+                              </text>
+                            </g>
+                          );
+                        })}
+                      </svg>
+
+                      {/* Nodes (A, E, I, O) */}
+                      {Object.values(nodes).map((node) => {
+                        const isActive = activeNode === node.id || activeRelation?.nodes.includes(node.id);
+                        return (
+                          <div 
+                            key={node.id}
+                            className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-300 group"
+                            style={{ left: `${node.x}%`, top: `${node.y}%` }}
+                            onMouseEnter={() => setActiveNode(node.id)}
+                            onMouseLeave={() => setActiveNode(null)}
+                          >
+                            <div className={`w-16 h-16 md:w-24 md:h-24 bg-white rounded-xl shadow-md border-2 flex flex-col items-center justify-center p-2 relative z-10
+                              ${isActive ? 'border-indigo-500 scale-110 shadow-lg' : 'border-slate-200'}
+                            `}>
+                              <span className={`text-2xl md:text-3xl font-black ${isActive ? 'text-indigo-600' : 'text-slate-700'}`}>
+                                {node.id}
+                              </span>
+                              <span className="text-[10px] md:text-xs text-center font-medium text-slate-500 leading-tight hidden md:block mt-1">
+                                {node.statement}
+                              </span>
+                            </div>
+                            {matter && (
+                              <span className={`absolute -top-2 -right-2 z-20 w-6 h-6 md:w-7 md:h-7 rounded-full flex items-center justify-center text-xs md:text-sm font-black text-white shadow-md
+                                ${matterTruth[matter][node.id] === 'V' ? 'bg-emerald-500' : 'bg-red-500'}`}>
+                                {matterTruth[matter][node.id]}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Info Sidebar */}
+                  <div className="space-y-6 flex flex-col">
+                    
+                    {/* Dynamic Info Panel */}
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 h-[260px] flex flex-col justify-center overflow-y-auto transition-all">
+                      {activeRelation ? (
+                        <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+                          <div className="uppercase tracking-wider text-xs font-bold text-slate-400 mb-1">Relación</div>
+                          <h3 className="text-xl font-bold text-slate-800 mb-2">{activeRelation.type} ({activeRelation.nodes.join(' y ')})</h3>
+                          <p className="text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-lg border border-slate-100">
+                            {activeRelation.rule}
+                          </p>
+                        </div>
+                      ) : activeNode ? (
+                        <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+                           <div className="uppercase tracking-wider text-xs font-bold text-slate-400 mb-1">Proposición {activeNode}</div>
+                           <h3 className="text-xl font-bold text-slate-800 mb-1">{nodes[activeNode].name}</h3>
+                           <div className="text-lg font-serif italic text-indigo-600 mb-3">"{nodes[activeNode].statement}"</div>
+                           <p className="text-slate-600 leading-relaxed text-sm">
+                             {nodes[activeNode].description}
+                           </p>
+                        </div>
+                      ) : (
+                        <div className="text-center text-slate-400 flex flex-col items-center">
+                          <svg className="w-10 h-10 mb-3 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                          </svg>
+                          <p>Pasa el ratón sobre una línea de conexión o un nodo de la esquina para ver los detalles.</p>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Euler Diagram Grid */}
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex-grow">
+                      <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 border-b border-slate-100 pb-2">
+                        Diagramas de Euler
+                      </h3>
+                      <div className="grid grid-cols-2 gap-4">
+                        {Object.values(nodes).map((node) => {
+                          const isActive = activeNode === node.id || activeRelation?.nodes.includes(node.id);
+                          return (
+                            <div key={`euler-${node.id}`} 
+                                 className={`p-3 rounded-xl border transition-all duration-300 flex flex-col items-center
+                                  ${isActive ? 'border-indigo-300 bg-indigo-50 shadow-inner' : 'border-slate-100 bg-slate-50 hover:bg-slate-100 cursor-pointer'}
+                                 `}
+                                 onMouseEnter={() => setActiveNode(node.id)}
+                                 onMouseLeave={() => setActiveNode(null)}
+                            >
+                              <div className="w-16 h-16 mb-2">
+                                {getEulerDiagram(node.id)}
+                              </div>
+                              <div className="text-center">
+                                <span className="font-bold text-slate-800 mr-2">{node.id}</span>
+                                <span className="text-xs text-slate-500">{node.statement}</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <p className="text-[10px] text-slate-400 mt-4 leading-tight italic">
+                        * Nota: La 'x' en todos los diagramas representa el "Importe Existencial"—la suposición tradicional Aristotélica de que al menos un miembro del conjunto del sujeto (S) existe. ¡Esto es necesario para que las relaciones (como las Subalternas) se cumplan!
+                      </p>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        // Render the App
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
