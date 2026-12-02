@@ -3,7 +3,10 @@
 	import { es } from '#lib/content/es.js';
 	import { cuadro } from '#lib/content/cuadro.js';
 
-	/** Heading of an exercise of the square, with the concrete / abstract switch. */
+	/**
+	 * Heading of a screen of the square. With `termsMode` and `onterms` it also
+	 * shows the concrete / abstract switch.
+	 */
 	let {
 		title,
 		instructions,
@@ -12,8 +15,8 @@
 	}: {
 		title: string;
 		instructions: string;
-		termsMode: 'concrete' | 'abstract';
-		onterms: (mode: 'concrete' | 'abstract') => void;
+		termsMode?: 'concrete' | 'abstract';
+		onterms?: (mode: 'concrete' | 'abstract') => void;
 	} = $props();
 </script>
 
@@ -21,22 +24,24 @@
 	<a class="eyebrow back" href={resolve('/cuadro')}>{es.cuadro.heading}</a>
 	<h1>{title}</h1>
 	<p class="lead">{instructions}</p>
-	<div class="segmented" role="group" aria-label={cuadro.ui.termsLabel}>
-		<button
-			type="button"
-			aria-pressed={termsMode === 'concrete'}
-			onclick={() => onterms('concrete')}
-		>
-			{cuadro.actions.concreteTerms}
-		</button>
-		<button
-			type="button"
-			aria-pressed={termsMode === 'abstract'}
-			onclick={() => onterms('abstract')}
-		>
-			{cuadro.actions.abstractTerms}
-		</button>
-	</div>
+	{#if termsMode && onterms}
+		<div class="segmented" role="group" aria-label={cuadro.ui.termsLabel}>
+			<button
+				type="button"
+				aria-pressed={termsMode === 'concrete'}
+				onclick={() => onterms?.('concrete')}
+			>
+				{cuadro.actions.concreteTerms}
+			</button>
+			<button
+				type="button"
+				aria-pressed={termsMode === 'abstract'}
+				onclick={() => onterms?.('abstract')}
+			>
+				{cuadro.actions.abstractTerms}
+			</button>
+		</div>
+	{/if}
 </header>
 
 <style>

@@ -9,11 +9,11 @@ Tags: **F** = Fable (arbiter, main session); **O** = Opus subagent; **S** = Sonn
 - [x] **M2 Design system and shell** [F designs; S·medium builds]: tokens, layout, header/nav, home with three cards, placeholders, responsive, dark mode. Look approved by the user on 2026-12-02.
 - [x] **M3 Logic core** [F; tests S·low]: propositions, relations, inference, materia, rendering. Done when all 24 inference cases and 12 materia values pass.
 - [ ] **M4 Spanish content** [O·high]: about 30 term pairs across the three materias, UI strings, feedback templates. Built and tested; **awaiting the user's review of the wording.**
-- [ ] **M5 Square component** [O·medium]: corners, labelled relation lines, states, tap and keyboard access.
-- [ ] **M6 Exercise 1, Construir el cuadro** [O·medium].
-- [ ] **M7 Exercise 2, Inferir valores** [O·medium].
-- [ ] **M8 Progress** [S·low]: local stats, weaker cases more often, reset.
-- [ ] **M9 Explore mode** [O·medium]: relation rules, Euler diagrams, materia selector.
+- [x] **M5 Square component** [O·medium]: corners, labelled relation lines, states, tap and keyboard access.
+- [x] **M6 Exercise 1, Construir el cuadro** [O·medium].
+- [x] **M7 Exercise 2, Inferir valores** [O·medium].
+- [x] **M8 Progress** [S·low]: local stats, weaker cases more often, reset.
+- [x] **M9 Explore mode** [O·medium]: relation rules, Euler diagrams, materia selector.
 - [ ] **M10 QA and release** [F; user connects Cloudflare Pages].
 
 ## Phase 2 — Reducción de los modos imperfectos

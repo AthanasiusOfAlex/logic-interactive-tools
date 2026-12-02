@@ -1,6 +1,11 @@
 <script lang="ts">
 	import { es, cuadroModes } from '#lib/content/es.js';
+	import { onMount } from 'svelte';
+	import { progress } from '#lib/stores/progress.svelte.js';
+	import ProgressSummary from '#lib/components/ProgressSummary.svelte';
 	import ModeCard from '#lib/components/ModeCard.svelte';
+
+	onMount(() => progress.load());
 </script>
 
 <svelte:head>
@@ -21,6 +26,8 @@
 		{/each}
 	</div>
 </section>
+
+<ProgressSummary />
 
 <style>
 	.intro {

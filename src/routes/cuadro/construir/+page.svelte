@@ -3,6 +3,7 @@
 	import { es, cuadroModes } from '#lib/content/es.js';
 	import { cuadro } from '#lib/content/cuadro.js';
 	import { terminos } from '#lib/content/terminos.js';
+	import { progress } from '#lib/stores/progress.svelte.js';
 	import { othersOf, SPECIES, type Species } from '#lib/logic/proposition.js';
 	import {
 		buildFor,
@@ -90,12 +91,10 @@
 	}
 
 	/**
-	 * Hook for progress tracking, called once per exercise when it is first
-	 * checked. Intentionally empty for now.
+	 * Records the result, once per exercise, when it is first checked.
 	 */
 	function finish(caseKey: string, firstAttemptCorrect: boolean) {
-		void caseKey;
-		void firstAttemptCorrect;
+		progress.record('construir', caseKey, firstAttemptCorrect);
 	}
 
 	function firstIncomplete(after: Species | null = null): Species | null {
@@ -115,6 +114,7 @@
 		exercise = generateBuild({
 			rng,
 			bank: termsMode === 'concrete' ? terminos : undefined,
+			weights: progress.weightsFor('construir', SPECIES),
 			previous
 		});
 		answers = emptyAnswers();
@@ -132,6 +132,8 @@
 	}
 
 	onMount(() => {
+		progress.load();
+		termsMode = progress.data.settings.terms;
 		const seed =
 			typeof crypto !== 'undefined' && 'getRandomValues' in crypto
 				? crypto.getRandomValues(new Uint32Array(1))[0]
@@ -143,6 +145,7 @@
 	function setTermsMode(next: TermsMode) {
 		if (next === termsMode) return;
 		termsMode = next;
+		progress.setTerms(next);
 		newExercise();
 	}
 

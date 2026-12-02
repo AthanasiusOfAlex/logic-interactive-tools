@@ -243,7 +243,32 @@ const explore = {
 	noMateria: 'Sin determinar',
 	existentialImportTitle: 'La universal supone la existencia del sujeto',
 	existentialImport:
-		'A diferencia de la lógica moderna, que lee «Todo S es P» como un condicional, la lógica aristotélica entiende que la enunciación universal implica que su sujeto existe: «Todos los hombres son mortales» significa «existen hombres, y todos ellos son mortales». Por eso vale la subalternación: de «Todo S es P» se sigue «Algún S es P».'
+		'A diferencia de la lógica moderna, que lee «Todo S es P» como un condicional, la lógica aristotélica entiende que la enunciación universal implica que su sujeto existe: «Todos los hombres son mortales» significa «existen hombres, y todos ellos son mortales». Por eso vale la subalternación: de «Todo S es P» se sigue «Algún S es P».',
+	/** Options of the materia selector, after `noMateria`. */
+	materiaOptions: {
+		necessary: 'Necesaria',
+		impossible: 'Imposible',
+		contingent: 'Contingente'
+	} satisfies Record<Materia, string>,
+	/** Lead-in of the materia's example pair. */
+	exampleLabel: 'Ejemplo',
+	/** Detail panel with nothing selected. */
+	prompt:
+		'Selecciona una de las cuatro enunciaciones para ver su diagrama, o una de las relaciones para ver sus reglas.',
+	/**
+	 * What each species says about the extension of S and P, as its Euler
+	 * diagram shows it (notes 3.3 §5–6). Also the text alternative of the diagram.
+	 */
+	euler: {
+		A: 'Todo S está contenido en P, pero P no se agota en S: el sujeto se toma universalmente y el predicado particularmente.',
+		E: 'Todo S queda excluido de todo P: el sujeto y el predicado se toman universalmente.',
+		I: 'Una parte de S coincide con una parte de P: el sujeto y el predicado se toman particularmente.',
+		O: 'Una parte de S queda excluida de P entero: el sujeto se toma particularmente y el predicado universalmente.'
+	} satisfies Record<Species, string>,
+	/** Caption of the Euler diagrams, as in the course figure. */
+	eulerShading: 'Sombreada, la porción del predicado P que la enunciación pone en juego.',
+	/** One line of the list of relations of a species: «O es su contradictoria». */
+	relationLine: (other: Species, s: Species) => `${other} es su ${relationOf(other, s)}`
 };
 
 const actions = {

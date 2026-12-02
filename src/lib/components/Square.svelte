@@ -9,7 +9,8 @@
 	let {
 		corner,
 		activeEdges = [],
-		onedge
+		onedge,
+		pressed = null
 	}: {
 		/** Content of each corner cell. */
 		corner: Snippet<[Species]>;
@@ -17,6 +18,8 @@
 		activeEdges?: readonly (readonly [Species, Species])[];
 		/** When provided, each relation label is a button. */
 		onedge?: (edge: Edge) => void;
+		/** With `onedge`: the relation whose labels show as pressed. */
+		pressed?: Relation | null;
 	} = $props();
 
 	function edge(a: Species, b: Species): Edge {
@@ -37,7 +40,13 @@
 
 {#snippet label(e: Edge, active: boolean, extra = '')}
 	{#if onedge}
-		<button type="button" class="label {extra}" class:active onclick={() => onedge(e)}>
+		<button
+			type="button"
+			class="label {extra}"
+			class:active
+			aria-pressed={pressed === e.relation}
+			onclick={() => onedge(e)}
+		>
 			{cuadro.relations[e.relation].plural}
 		</button>
 	{:else}

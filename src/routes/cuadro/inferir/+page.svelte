@@ -3,6 +3,7 @@
 	import { es, cuadroModes } from '#lib/content/es.js';
 	import { cuadro } from '#lib/content/cuadro.js';
 	import { terminos } from '#lib/content/terminos.js';
+	import { progress } from '#lib/stores/progress.svelte.js';
 	import { othersOf, SPECIES, type Species } from '#lib/logic/proposition.js';
 	import { partsOf } from '#lib/logic/render.js';
 	import { infer, truthInMateria, type Inferred } from '#lib/logic/square.js';
@@ -11,6 +12,7 @@
 		caseKey,
 		checkInfer,
 		generateInfer,
+		INFER_CASES,
 		mulberry32,
 		type InferExercise,
 		type InferVerdict,
@@ -68,12 +70,10 @@
 	}
 
 	/**
-	 * Hook for progress tracking, called once per exercise when it is first
-	 * checked. Intentionally empty for now.
+	 * Records the result, once per exercise, when it is first checked.
 	 */
 	function finish(caseKey: string, firstAttemptCorrect: boolean) {
-		void caseKey;
-		void firstAttemptCorrect;
+		progress.record('inferir', caseKey, firstAttemptCorrect);
 	}
 
 	function firstUnanswered(after: Species | null = null): Species | null {
@@ -93,6 +93,7 @@
 		exercise = generateInfer({
 			rng,
 			bank: termsMode === 'concrete' ? terminos : undefined,
+			weights: progress.weightsFor('inferir', INFER_CASES.map(caseKey)),
 			previous
 		});
 		answers = {};
@@ -110,6 +111,8 @@
 	}
 
 	onMount(() => {
+		progress.load();
+		termsMode = progress.data.settings.terms;
 		const seed =
 			typeof crypto !== 'undefined' && 'getRandomValues' in crypto
 				? crypto.getRandomValues(new Uint32Array(1))[0]
@@ -121,6 +124,7 @@
 	function setTermsMode(next: TermsMode) {
 		if (next === termsMode) return;
 		termsMode = next;
+		progress.setTerms(next);
 		newExercise();
 	}
 

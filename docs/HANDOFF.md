@@ -1,18 +1,20 @@
 # Handoff
 
-**Updated:** 2026-12-02 · **Branch:** `phase-1-cuadro` · **Last commit:** "Add design system, app shell and Spanish content for the square" (see `git log -1`)
+**Updated:** 2026-12-02 · **Branch:** `phase-1-cuadro` · **Last commit:** "Add progress tracking and the explore mode of the square" (see `git log -1`)
 
 ## Where we are
 
-Phase 1. M0–M4 are built and pass check, lint, test (47 tests) and build. M2 (look) and M4 (Spanish wording) are **waiting for the user's review** before they are ticked. Next to build: M5, the square component.
+Phase 1. Everything buildable for the square is built and verified (M0–M9): shell, logic, content, the square diagram, both exercises, progress tracking and the explore mode. `npm run verify` passes (60 tests). What remains is M10 (final QA and release), plus the user's review of the Spanish wording (M4), which can be applied at any time.
 
 ## Done and verified
 
-- **M0** Working system: `CLAUDE.md`, `docs/*`.
-- **M1** Scaffold: SvelteKit 3, Svelte 5 (runes), TypeScript 6 strict, adapter-static, Vitest, ESLint, Prettier. `.claude/launch.json` has a `dev` server on port 5173.
-- **M3** Logic core in `src/lib/logic/`: `proposition.ts`, `square.ts` (relations, `infer` with the rule cited, materia), `render.ts` (Spanish sentences, builder pieces), `exercises/cuadro.ts` (generators and checkers). Tested against the tables in `DOCTRINE.md`.
-- **M2** (built, awaiting review) Design tokens `src/lib/styles/tokens.css`, `base.css`; shell components in `src/lib/components/` (SiteHeader, SiteFooter, ToolCard, ToolGlyph, ModeCard, Placeholder); routes `/`, `/cuadro`, placeholders for `/cuadro/{explorar,construir,inferir}`, `/reduccion`, `/resolucion`. Checked in the browser at 375 px and desktop, light and dark: no overflow, no console errors.
-- **M4** (built, awaiting review) `src/lib/content/terminos.ts` (30 term pairs, 10 per materia), `src/lib/content/cuadro.ts` (doctrine, rule explanations, exercise text), `content.test.ts`.
+- **M0–M3**: working system, scaffold, design system and shell (look approved by the user), logic core.
+- **M5 Square** `src/lib/components/Square.svelte`, `SquareCorner.svelte`, `Proposition.svelte`, `PieceChoice.svelte`, `TruthBadge.svelte`.
+- **M6 Construir** `/cuadro/construir`: tested in the browser at 375 px and desktop, light and dark, concrete and abstract terms; non-canonical hint, feedback, retry, solution and focus handling all work.
+- **M7 Inferir** `/cuadro/inferir`: all eight cases answered in the live page from an independent copy of the course table and accepted; wrong answers get the right rule; materia remark appears only for indeterminate corners with concrete terms.
+- **M8 Progress** `src/lib/logic/progress.ts`, `src/lib/stores/progress.svelte.ts`, `ProgressSummary.svelte` on `/cuadro`: first-attempt results per case in localStorage (`logica-interactiva:v1`), weaker cases weighted up, terms setting remembered, two-step reset. Tested in the browser.
+- **M9 Explorar** `/cuadro/explorar`: materia selector with truth badges, selectable corners and relations, Euler diagrams, existential-import note. Tested in the browser.
+- Shared exercise components: `ExerciseHeader`, `AnswerPanel`, `FeedbackList`, `ExerciseActions`.
 
 ## In progress
 
@@ -20,29 +22,32 @@ Nothing half-finished.
 
 ## Next actions
 
-1. Apply whatever the user says about the look (M2) and the wording (M4); then tick both in `ROADMAP.md`.
-2. **M5 Square component** (Opus · medium; Fable writes the brief and reviews in the browser): `src/lib/components/Square.svelte`. Corners A/E/I/O in the course layout, six labelled relation lines, corner states (given, empty, filled, correct, wrong), tap and keyboard access, usable at 375 px. Relations are told apart by line style and hue, never green or red.
-3. **M6 Construir** then **M7 Inferir** (Opus · medium): replace the placeholder routes; set `available: true` for the mode in `src/lib/content/es.ts` as each ships.
-4. M8 progress store, M9 explore mode, M10 QA and release.
+1. **Wording review (M4)**: apply the user's corrections to `src/lib/content/` (see "Waiting on the user"), then tick M4.
+2. **M10 QA** (Fable): keyboard-only pass through both exercises and the explore page; screen-reader labels; check at 320 px; reduced motion; a production build served with `npm run preview`.
+3. **M10 Release** (needs the user): merge `phase-1-cuadro` into `main`, push to GitHub, and connect the repo in the Cloudflare Pages dashboard (framework preset SvelteKit, build command `npm run build`, output directory `build`; confirm the Node version against Cloudflare's current docs). Then check the live URL: pages load, deep links work, `X-Robots-Tag: noindex` is served.
+4. Phase 2 (Reducción) starts with its own planning session.
 
 ## Waiting on the user
 
-- **Look (M2):** home and `/cuadro` in the browser, phone and laptop, light and dark.
-- **Wording (M4):** `src/lib/content/terminos.ts`, `src/lib/content/cuadro.ts`, `src/lib/content/es.ts`. Points Opus flagged for the teacher:
-  - Builder group labels are «Cuantificador» and «Cópula» («Signo» is the scholastic term but already means the linguistic sign in the course).
-  - Short form of «indeterminada» is «Ind.».
-  - Existential import is stated of the universal as such (the body of the notes' warning box), not only of the universal affirmative (its heading).
-  - Materia descriptions in `cuadro.ts` (`materia.*.description`) should be checked against notes 3.2.
+- **Spanish wording**, all in `src/lib/content/`: `terminos.ts` (30 term pairs), `cuadro.ts` (doctrine, rules, exercise and explore text), `es.ts` (shell), `progreso.ts` (progress). Points flagged for the teacher:
+  - Builder group labels «Cuantificador» and «Cópula» («Signo» is the scholastic term but already means the linguistic sign in the course).
+  - Short form of «indeterminada»: «Ind.».
+  - Existential import is stated of the universal as such (body of the notes' warning box), not only of the universal affirmative (its heading).
+  - Materia descriptions (`cuadro.materia.*.description`) to be checked against notes 3.2.
+  - The four readings of the Euler diagrams (`cuadro.explore.euler`) and the diagrams themselves, which shade the portion of P that the enunciation puts in play, following `logic-mooc/images/3.3-extension-aeio.svg`.
   - Pairs to check: `atenienses-griegos` (necessary), `virtudes-buenas`, `pinos-altos`; the bare-noun E form («Ninguna ballena es mamífero»).
-  - «atenienses / franceses» and «hombres / blancos» were left out of the bank on purpose (nationality is not per se; «blancos» can be read racially).
-- **Leftover folder:** `.scaffold-tmp/` (120 MB, git-ignored) is still on disk. The scaffolding subagent's attempt to delete it was denied by the permission system, so it was left for the user to delete.
+  - «atenienses / franceses» and «hombres / blancos» were left out of the bank on purpose.
+- **Leftover folder:** `.scaffold-tmp/` (120 MB, git-ignored) is still on disk; a subagent's attempt to delete it was denied by the permission system, so it is left for the user to delete.
+- **Release:** go-ahead to push and to connect Cloudflare Pages.
 
 ## Gotchas
 
-- **SvelteKit 3:** there is no `svelte.config.js`; the adapter is configured in `vite.config.ts`. The `$lib` alias is gone: import with `#lib/...` (package.json `imports`), and with a `.js` suffix for TypeScript modules (`#lib/content/es.js`).
-- Internal links must go through `resolve()` from `$app/paths` (lint rule); hrefs from content are cast `as RouteId`.
-- Vitest hides console output of passing tests. To read all 120 rendered sentences: `npx vitest run src/lib/content --silent=false`.
-- `rules.contradictory` in `cuadro.ts` states both directions because it is not told the given value; consider passing the value when building M7.
+- **Verify with `npm run verify`.** Piping the individual commands through `tail` in an `&&` chain hid a type error once.
+- **SvelteKit 3:** no `svelte.config.js` (adapter is in `vite.config.ts`); import with `#lib/...` and a `.js` suffix for TypeScript modules; internal links through `resolve()` from `$app/paths`, hrefs from content cast `as RouteId`.
+- Exercises are generated in `onMount`, never during SSR (pages are prerendered). The store must not touch `localStorage` at module scope.
+- Rule texts take `(given, target, value)`; only the contradictory rule uses `value`. The `pair()` helper writes «E e I».
+- To read all 120 rendered sentences: `npx vitest run src/lib/content --silent=false`.
+- A dev server may already be running on port 5173 (`.claude/launch.json`, name `dev`).
 - The square is in course unit **3** (`../logic-mooc/course-notes/03-enunciacion/3.5-cuadro-oposiciones.md`), not unit 4.
 - Local Node is v26; `.node-version` says 24. Check Cloudflare's supported versions at M10.
 - Nothing has been pushed. Do not push or deploy without the user's go-ahead.

@@ -1,0 +1,100 @@
+/**
+ * Progress bookkeeping for the exercises. Pure functions: no browser APIs.
+ */
+
+export interface CaseStats {
+	attempts: number;
+	correct: number;
+}
+
+/** Stats of one exercise, by case key. */
+export type ExerciseStats = Record<string, CaseStats>;
+
+export type TermsSetting = 'concrete' | 'abstract';
+
+export interface ProgressData {
+	version: 1;
+	cuadro: { construir: ExerciseStats; inferir: ExerciseStats };
+	settings: { terms: TermsSetting };
+}
+
+export function emptyProgress(): ProgressData {
+	return {
+		version: 1,
+		cuadro: { construir: {}, inferir: {} },
+		settings: { terms: 'concrete' }
+	};
+}
+
+/** Returns a new stats object with one more attempt for `key`. */
+export function record(
+	stats: ExerciseStats,
+	key: string,
+	firstAttemptCorrect: boolean
+): ExerciseStats {
+	const prev = stats[key] ?? { attempts: 0, correct: 0 };
+	return {
+		...stats,
+		[key]: {
+			attempts: prev.attempts + 1,
+			correct: prev.correct + (firstAttemptCorrect ? 1 : 0)
+		}
+	};
+}
+
+/**
+ * Relative weight of each case when drawing the next exercise:
+ *   never attempted:  2
+ *   attempted:        1 + 3 * (1 - correct / attempts)
+ * so a case always answered correctly weighs 1 and one always missed weighs 4.
+ */
+export function weights(stats: ExerciseStats, keys: readonly string[]): Record<string, number> {
+	const result: Record<string, number> = {};
+	for (const key of keys) {
+		const s = stats[key];
+		result[key] = !s || s.attempts === 0 ? 2 : 1 + 3 * (1 - s.correct / s.attempts);
+	}
+	return result;
+}
+
+export function summarize(stats: ExerciseStats): { attempts: number; correct: number } {
+	let attempts = 0;
+	let correct = 0;
+	for (const s of Object.values(stats)) {
+		attempts += s.attempts;
+		correct += s.correct;
+	}
+	return { attempts, correct };
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+	typeof v === 'object' && v !== null && !Array.isArray(v);
+
+const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
+
+function sanitizeStats(value: unknown): ExerciseStats {
+	const result: ExerciseStats = {};
+	if (!isRecord(value)) return result;
+	for (const [key, s] of Object.entries(value)) {
+		if (!isRecord(s)) continue;
+		const { attempts, correct } = s;
+		if (isCount(attempts) && isCount(correct) && correct <= attempts) {
+			result[key] = { attempts, correct };
+		}
+	}
+	return result;
+}
+
+/** Turns whatever was read from storage into valid data, dropping what is malformed. */
+export function sanitize(value: unknown): ProgressData {
+	const data = emptyProgress();
+	if (!isRecord(value) || value.version !== 1) return data;
+	if (isRecord(value.cuadro)) {
+		data.cuadro.construir = sanitizeStats(value.cuadro.construir);
+		data.cuadro.inferir = sanitizeStats(value.cuadro.inferir);
+	}
+	if (isRecord(value.settings) && value.settings.terms === 'abstract') {
+		data.settings.terms = 'abstract';
+	}
+	return data;
+}

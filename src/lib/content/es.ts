@@ -85,7 +85,7 @@ export const cuadroModes: readonly ModeText[] = [
 		href: '/cuadro/explorar',
 		title: 'Explorar el cuadro',
 		description: 'Consulta las relaciones, sus reglas y los valores de verdad según la materia.',
-		available: false
+		available: true
 	}
 ];
 

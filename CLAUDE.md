@@ -64,6 +64,7 @@ npm run dev      # dev server
 npm run check    # svelte-check (types)
 npm test         # Vitest
 npm run build    # static build into build/
+npm run verify   # all of the above checks, stopping at the first failure
 ```
 
-All three of check, test and build must pass before a milestone is committed.
+Before committing a milestone run `npm run verify` (check, lint, test and build in a strict chain). Do not pipe the individual commands through `tail` in an `&&` chain: that hides failures.
