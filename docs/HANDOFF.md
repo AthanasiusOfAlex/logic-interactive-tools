@@ -1,10 +1,10 @@
 # Handoff
 
-**Updated:** 2026-12-02 · **Branch:** `main` (merged from `phase-1-cuadro`) · **Last commit:** "Add the MIT license and a README" (see `git log -1`)
+**Updated:** 2026-12-02 · **Branch:** `main` (merged from `phase-1-cuadro`) · **Last commit:** "Add the Wrangler config so Cloudflare deploys the static build" (see `git log -1`)
 
 ## Where we are
 
-Phase 1 is built, verified and QA'd (M0–M9, and the QA half of M10). `npm run verify` passes (60 tests). The user has approved the look and all Spanish wording. `main` is pushed to GitHub. What remains is connecting Cloudflare Pages.
+Phase 1 is built, verified and QA'd (M0–M9, and the QA half of M10). `npm run verify` passes (60 tests). The user has approved the look and all Spanish wording. `main` is pushed to GitHub. What remains is a successful Cloudflare deploy.
 
 ## Done and verified
 
@@ -17,24 +17,20 @@ Phase 1 is built, verified and QA'd (M0–M9, and the QA half of M10). `npm run 
 
 ## In progress
 
-Release. `phase-1-cuadro` is merged into `main` and `main` is pushed to `origin` (2026-12-02). The repository is public and MIT-licensed, with a `README.md`.
+Release. `main` is pushed to `origin` (the repository is public and MIT-licensed). The user connected the repository in Cloudflare, which created a **Worker** named `logic-interactive-tools` (Workers Builds: build `npm run build`, deploy `npx wrangler deploy`), not a Pages project.
+
+The first build (commit e46e364) failed in the deploy step: with no Wrangler config in the repository, `wrangler deploy` tried to configure the project for SvelteKit's Cloudflare adapter and broke the build ("Types file not found at worker-configuration.d.ts"). Fix: `wrangler.jsonc`, which deploys `build/` as static assets. Checked locally with `npx wrangler deploy --dry-run` and `npx wrangler dev` (pages and deep links 200, unknown URL 404, `X-Robots-Tag: noindex, nofollow` on every response). **The fix is committed but not pushed.**
 
 ## Next actions
 
-1. **Connect Cloudflare Pages** (the user does this in their Cloudflare account):
-   1. Cloudflare dashboard → **Workers & Pages** → **Create application** → at the bottom, the link to continue to Pages (**Get started** / **Continue to Pages**) → **Import an existing Git repository** → **GitHub** → select `logic-interactive-tools` → **Begin setup**.
-   2. Production branch: `main`.
-   3. Framework preset: **None**. Do not use the SvelteKit preset: it assumes another adapter and sets the output to `.svelte-kit/cloudflare`.
-   4. Build command: `npm run build`. Build output directory: `build`.
-   5. Node version comes from `.node-version` (22; SvelteKit 3 needs 22.17 or later, and Cloudflare's default is 22.x).
-   6. Optional: Settings → Build → Branch control → set the preview branch to **None** to stop preview deployments for other branches.
-2. **Check the live site:** home, `/cuadro/inferir` opened directly, an unknown URL gives the 404 page, and `curl -I <url>` shows `X-Robots-Tag: noindex, nofollow`. Then tick M10 and put the URL in the course notes where 3.5 says "[insertar enlace]".
+1. **Push `main`** when the user gives the go-ahead; the push triggers a new Cloudflare build.
+2. **Check the build and the live site:** the build log is in the Cloudflare dashboard (Workers & Pages → `logic-interactive-tools` → Deployments). On the live URL check the home page, `/cuadro/inferir` opened directly, an unknown URL (404 page), and that `curl -I <url>` shows `X-Robots-Tag: noindex, nofollow`. Then tick M10 and put the URL in the course notes where 3.5 says "[insertar enlace]".
 3. **Phase 2 (Reducción)** starts with its own planning session, on a new branch from `main`.
 
 ## Waiting on the user
 
-- **Cloudflare:** connecting the repository (step 1 above).
-- **Leftover folder:** `.scaffold-tmp/` (120 MB, git-ignored) is still on disk; a subagent's attempt to delete it was denied by the permission system, so it is left for the user to delete.
+- **Go-ahead to push** the Wrangler fix.
+- **GitHub Pages is switched on for the repository** (since June 2026, source: `main`, root). It publishes the repository's files, including the README and the old prototypes, at the account's `github.io` address, without noindex. It is not the app. The user may want to switch it off (GitHub → Settings → Pages).
 
 ## Gotchas
 
@@ -46,7 +42,8 @@ Release. `phase-1-cuadro` is merged into `main` and `main` is pushed to `origin`
 - A dev server may already be running on port 5173 (`.claude/launch.json`, name `dev`).
 - The square is in course unit **3** (`../logic-mooc/course-notes/03-enunciacion/3.5-cuadro-oposiciones.md`), not unit 4.
 - Local Node is v26; `.node-version` says 22 for Cloudflare. SvelteKit 3 requires Node 22.17 or later.
-- Cloudflare now recommends Workers Builds over Pages for new Git-connected projects. Pages still works and is what the user chose; a migration guide exists if it is ever needed.
-- Cloudflare Pages falls back to the home page for unknown URLs unless the build has a top-level `404.html`; the adapter's `fallback: '404.html'` provides it.
+- The site is a Cloudflare **Worker with static assets** (`wrangler.jsonc`), not a Pages project. The Worker name in `wrangler.jsonc` must match the name in the dashboard. Never delete `wrangler.jsonc`: without it `wrangler deploy` reconfigures the project and fails.
+- The Cloudflare build log can be read in the browser pane (the user is signed in to dash.cloudflare.com there). Cloudflare reports nothing back to GitHub.
+- Unknown URLs get the top-level `404.html` (the adapter's `fallback: '404.html'`) through `not_found_handling: "404-page"`.
 - The user asked for the push of 2026-12-02 explicitly. Later pushes still need the user's go-ahead (a push to `main` deploys once Cloudflare is connected).
 - The copyright line in `LICENSE` uses the GitHub handle `AthanasiusOfAlex`; the user may want their own name there.

@@ -52,13 +52,12 @@ No Spanish text is hard-coded in components: it all lives in `src/lib/content/`.
 
 ## Deployment
 
-The site is a static build, so any static host works. For Cloudflare Pages:
+The site is a static build, so any static host works. It is set up for a Cloudflare Worker that serves static assets, built from the Git repository:
 
-- Framework preset: **None** (the SvelteKit preset assumes a different adapter)
 - Build command: `npm run build`
-- Build output directory: `build`
+- Deploy command: `npx wrangler deploy`
 
-The Node version is read from `.node-version`.
+`wrangler.jsonc` tells Wrangler to upload the `build` folder as it is. The Node version is read from `.node-version`.
 
 ## License
 

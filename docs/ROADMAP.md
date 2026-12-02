@@ -14,7 +14,7 @@ Tags: **F** = Fable (arbiter, main session); **O** = Opus subagent; **S** = Sonn
 - [x] **M7 Exercise 2, Inferir valores** [O·medium].
 - [x] **M8 Progress** [S·low]: local stats, weaker cases more often, reset.
 - [x] **M9 Explore mode** [O·medium]: relation rules, Euler diagrams, materia selector.
-- [ ] **M10 QA and release** [F; user connects Cloudflare Pages]. QA done 2026-12-02; release pending (push, then connect Cloudflare).
+- [ ] **M10 QA and release** [F; user connects Cloudflare]. QA done 2026-12-02; `main` pushed; the first Cloudflare build failed for want of `wrangler.jsonc`, now added. Release pending a successful deploy.
 
 ## Phase 2 — Reducción de los modos imperfectos
 

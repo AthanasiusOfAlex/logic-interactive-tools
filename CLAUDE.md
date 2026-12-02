@@ -11,7 +11,7 @@ One static web app with three tools for students of the Aristotelian logic cours
 - **Start of session:** read `docs/HANDOFF.md`, check that `git log -1` matches its commit stamp, and continue from its "Next actions". Do not re-plan what is already decided in `docs/DECISIONS.md`.
 - **During:** rewrite `docs/HANDOFF.md` (and the "current focus" line of `docs/RESUME_PROMPT.md`) at every milestone boundary and before every commit. Tick tasks in `docs/ROADMAP.md` only after they are verified.
 - **When the user says they are stopping:** update HANDOFF and RESUME_PROMPT, commit, and show the resume prompt.
-- **Git:** work on the phase branch (currently `phase-1-cuadro`), commit at each verified milestone, merge to `main` at the end of the phase. `main` is what Cloudflare Pages publishes. Never push or deploy without the user's go-ahead.
+- **Git:** work on the phase branch (currently `phase-1-cuadro`), commit at each verified milestone, merge to `main` at the end of the phase. `main` is what Cloudflare publishes (a Worker serving the static build; see `wrangler.jsonc`). Never push or deploy without the user's go-ahead.
 
 ## Language
 

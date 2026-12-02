@@ -46,6 +46,8 @@ Dated log. Newest at the bottom. Do not reopen these without the user.
 - **Cloudflare Pages settings:** preset None, build command `npm run build`, output `build`, Node from `.node-version` (22). The SvelteKit preset is wrong for a static-adapter build.
 - **404:** the build ships a `404.html` (adapter fallback) so unknown URLs get a real 404 page in Spanish rather than the home page.
 - **Open source:** the repository is public under the MIT license, with a README (user's decision). The site itself stays unlisted and noindexed.
+- **Hosting is a Cloudflare Worker with static assets, not a Pages project.** The user created the project through the dashboard's default flow, which makes a Worker (Workers Builds: build `npm run build`, deploy `npx wrangler deploy`). We keep it: Cloudflare recommends it and it needs only `wrangler.jsonc` (assets from `build/`, `not_found_handling: 404-page`). This supersedes "Cloudflare Pages" above; the Pages settings listed here are no longer used.
+- **`wrangler.jsonc` is required.** Without a config, `wrangler deploy` auto-configures the project for SvelteKit's Cloudflare adapter (rewrites the build script, points at `.svelte-kit/cloudflare`) and the deploy fails.
 - **Cloudflare recommends Workers Builds** for new Git-connected projects; we stay on Pages as the user chose. Revisit only if Pages is retired.
 
 ## Open, for later phases

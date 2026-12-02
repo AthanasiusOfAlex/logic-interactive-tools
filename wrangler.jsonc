@@ -1,0 +1,15 @@
+// Cloudflare Workers configuration: the site is deployed as static assets only.
+//
+// This file must exist. Without it, `wrangler deploy` tries to configure the
+// project for SvelteKit's Cloudflare adapter, rewrites the build and fails.
+// The name must match the Worker's name in the Cloudflare dashboard.
+{
+	"$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+	"name": "logic-interactive-tools",
+	"compatibility_date": "2026-11-29",
+	"assets": {
+		"directory": "./build",
+		"html_handling": "auto-trailing-slash",
+		"not_found_handling": "404-page"
+	}
+}
