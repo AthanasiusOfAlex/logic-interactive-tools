@@ -1,35 +1,36 @@
 # Handoff
 
-**Updated:** 2026-12-02 · **Branch:** `main` (merged from `phase-1-cuadro`) · **Last commit:** "Add the Wrangler config so Cloudflare deploys the static build" (see `git log -1`)
+**Updated:** 2026-12-02 · **Branch:** `main` (merged from `phase-1-cuadro`) · **Last commit:** "Record the Phase 1 release" (see `git log -1`)
 
 ## Where we are
 
-Phase 1 is built, verified and QA'd (M0–M9, and the QA half of M10). `npm run verify` passes (60 tests). The user has approved the look and all Spanish wording. `main` is pushed to GitHub. What remains is a successful Cloudflare deploy.
+**Phase 1 is released.** The app is live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build) and was checked on the live URL on 2026-12-02. `npm run verify` passes (60 tests). The user has approved the look and all Spanish wording.
+
+The live URL is deliberately **not written anywhere in this repository**: the repository is public and the site is unlisted. Find it in the Cloudflare dashboard (Workers & Pages → `logic-interactive-tools`), or ask the user.
 
 ## Done and verified
 
 - **M0–M9**: working system, scaffold, design system and shell, logic core, Spanish content, the square diagram, Construir, Inferir, progress tracking, explore mode. See `ROADMAP.md`.
-- **M10 QA** (2026-12-02):
-  - No horizontal overflow at 320 px on any page.
-  - Keyboard only: logical tab order, skip link, arrow keys in choice groups, visible focus; a full exercise can be done without a pointer, and focus follows the selection to the next corner.
-  - Production build (`npm run preview`): all pages and deep links return 200, unknown URLs get a Spanish 404 page with status 404, exercises work in the built bundle.
-  - Build output: seven pages plus `404.html`, `_headers` (noindex), `robots.txt`, about 1 MB.
+- **M10 QA** (2026-12-02): no overflow at 320 px; a full exercise by keyboard alone; production build with deep links and a Spanish 404 page.
+- **M10 release** (2026-12-02): `main` pushed; Cloudflare build of commit c6f747e succeeded. On the live site all seven pages return 200 (deep links included), an unknown URL returns 404 with the Spanish page, every response carries `X-Robots-Tag: noindex, nofollow`, fonts load, an Inferir exercise is generated, and the console is clean.
+
+## How deployment works
+
+- A push to `main` triggers Workers Builds: `npm run build`, then `npx wrangler deploy`, which uploads `build/` as configured in `wrangler.jsonc`.
+- Pushes to other branches produce preview URLs, so a phase branch can be reviewed before merging.
+- The first build (commit e46e364) failed because the repository had no Wrangler config: `wrangler deploy` then tried to set the project up for SvelteKit's Cloudflare adapter and broke the build. `wrangler.jsonc` fixed it.
 
 ## In progress
 
-Release. `main` is pushed to `origin` (the repository is public and MIT-licensed). The user connected the repository in Cloudflare, which created a **Worker** named `logic-interactive-tools` (Workers Builds: build `npm run build`, deploy `npx wrangler deploy`), not a Pages project.
-
-The first build (commit e46e364) failed in the deploy step: with no Wrangler config in the repository, `wrangler deploy` tried to configure the project for SvelteKit's Cloudflare adapter and broke the build ("Types file not found at worker-configuration.d.ts"). Fix: `wrangler.jsonc`, which deploys `build/` as static assets. Checked locally with `npx wrangler deploy --dry-run` and `npx wrangler dev` (pages and deep links 200, unknown URL 404, `X-Robots-Tag: noindex, nofollow` on every response). **The fix is committed but not pushed.**
+Nothing. One small commit is local and unpushed: explicit `workers_dev` / `preview_urls` in `wrangler.jsonc` (silences two deploy warnings) and these docs. It can go out with the next push.
 
 ## Next actions
 
-1. **Push `main`** when the user gives the go-ahead; the push triggers a new Cloudflare build.
-2. **Check the build and the live site:** the build log is in the Cloudflare dashboard (Workers & Pages → `logic-interactive-tools` → Deployments). On the live URL check the home page, `/cuadro/inferir` opened directly, an unknown URL (404 page), and that `curl -I <url>` shows `X-Robots-Tag: noindex, nofollow`. Then tick M10 and put the URL in the course notes where 3.5 says "[insertar enlace]".
-3. **Phase 2 (Reducción)** starts with its own planning session, on a new branch from `main`.
+1. **Phase 2 (Reducción)** starts with its own planning session, on a new branch from `main`. Sources: course notes 4.5 and `referencia-19-modos.md`; raw material in `laboratory/direct-reduction.html`. See the pointers in `DOCTRINE.md` and the open points in `DECISIONS.md`.
+2. Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask the user first; that repository may be public too.
 
 ## Waiting on the user
 
-- **Go-ahead to push** the Wrangler fix.
 - **GitHub Pages is switched on for the repository** (since June 2026, source: `main`, root). It publishes the repository's files, including the README and the old prototypes, at the account's `github.io` address, without noindex. It is not the app. The user may want to switch it off (GitHub → Settings → Pages).
 
 ## Gotchas
@@ -45,5 +46,5 @@ The first build (commit e46e364) failed in the deploy step: with no Wrangler con
 - The site is a Cloudflare **Worker with static assets** (`wrangler.jsonc`), not a Pages project. The Worker name in `wrangler.jsonc` must match the name in the dashboard. Never delete `wrangler.jsonc`: without it `wrangler deploy` reconfigures the project and fails.
 - The Cloudflare build log can be read in the browser pane (the user is signed in to dash.cloudflare.com there). Cloudflare reports nothing back to GitHub.
 - Unknown URLs get the top-level `404.html` (the adapter's `fallback: '404.html'`) through `not_found_handling: "404-page"`.
-- The user asked for the push of 2026-12-02 explicitly. Later pushes still need the user's go-ahead (a push to `main` deploys once Cloudflare is connected).
+- **A push to `main` deploys to the live site.** Every push needs the user's go-ahead.
 - The copyright line in `LICENSE` uses the GitHub handle `AthanasiusOfAlex`; the user may want their own name there.

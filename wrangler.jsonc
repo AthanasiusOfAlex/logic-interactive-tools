@@ -7,6 +7,10 @@
 	"$schema": "https://unpkg.com/wrangler@4/config-schema.json",
 	"name": "logic-interactive-tools",
 	"compatibility_date": "2026-11-29",
+	// Stated explicitly so the deploy log has no warnings. Preview URLs let a
+	// phase branch be reviewed before it is merged into main.
+	"workers_dev": true,
+	"preview_urls": true,
 	"assets": {
 		"directory": "./build",
 		"html_handling": "auto-trailing-slash",
