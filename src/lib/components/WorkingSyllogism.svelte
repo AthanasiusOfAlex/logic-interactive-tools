@@ -1,0 +1,119 @@
+<script lang="ts">
+	/**
+	 * The rows of the working copy, drawn from a board. The premises and the
+	 * conclusion are tiles that select a target; once the conclusion is drawn the
+	 * premises settle. A reconverted conclusion hangs, by an arrow that names the
+	 * conversion, from the conclusion drawn, and is the row the `conclusion`
+	 * target selects.
+	 */
+	import { reduccion } from '#lib/content/reduccion.js';
+	import {
+		drawnConclusion,
+		isReconverted,
+		reconversionOf,
+		type Board,
+		type Target
+	} from '#lib/logic/reduction.js';
+	import Syllogism from './Syllogism.svelte';
+	import SyllogismRow from './SyllogismRow.svelte';
+
+	let {
+		board,
+		selected,
+		onselect,
+		locked = false,
+		flash = false
+	}: {
+		board: Board;
+		selected: Target | null;
+		onselect: (target: Target | null) => void;
+		/** No tile can be selected (the reduction is done). */
+		locked?: boolean;
+		/** Rows play the «changed» animation when they are created. */
+		flash?: boolean;
+	} = $props();
+
+	const { shared } = reduccion;
+	const ROLES: readonly Target[] = ['major', 'minor', 'conclusion'];
+
+	const settled = $derived(board.conclusion !== null);
+	const drawn = $derived(drawnConclusion(board));
+	const reconverted = $derived(isReconverted(board));
+	const reconversion = $derived(reconversionOf(board));
+</script>
+
+<Syllogism size="board">
+	{#each ROLES as role (role)}
+		{@const p = board[role]}
+		{#if p === null}
+			<SyllogismRow
+				label={shared.roles[role]}
+				proposition={null}
+				placeholder={shared.noConclusion}
+				ruled={role === 'conclusion'}
+				data-row={role}
+			/>
+		{:else}
+			{@const moved = role === 'conclusion' && reconverted}
+			{#if moved && drawn}
+				<SyllogismRow
+					label={shared.roles.conclusion}
+					proposition={drawn}
+					ruled
+					data-row="conclusion"
+				/>
+				<div class="arrow">
+					<span class="shaft" aria-hidden="true">↓</span>
+					{#if reconversion}<span class="how" aria-hidden="true">
+							{shared.conversionKinds[reconversion]}
+						</span><span class="visually-hidden">
+							{shared.reconversionArrow(reconversion)}
+						</span>{/if}
+				</div>
+			{/if}
+			{#key `${p.species}${p.subject}${p.predicate}`}
+				<SyllogismRow
+					label={moved ? '' : shared.roles[role]}
+					over={moved ? shared.reconverted : undefined}
+					proposition={p}
+					ruled={role === 'conclusion' && !moved}
+					selected={selected === role}
+					disabled={locked || (settled && role !== 'conclusion')}
+					{flash}
+					ariaLabel={shared.rowLabel(moved ? 'reconverted' : role, p)}
+					onselect={() => onselect(selected === role ? null : role)}
+					data-row={moved ? 'reconverted' : role}
+				/>
+			{/key}
+		{/if}
+	{/each}
+</Syllogism>
+
+<style>
+	/*
+	 * A reconverted conclusion is not the conclusion of the first-figure
+	 * syllogism: that one stays where it was drawn, and the new proposition
+	 * hangs from it by an arrow, under its own name.
+	 */
+	.arrow {
+		display: flex;
+		align-items: center;
+		gap: 0.5em;
+		/* Under the subject of the conclusion drawn. */
+		padding-left: calc(var(--role-w) + var(--pad) + 3.9em + 1px);
+		line-height: 1;
+	}
+
+	.shaft {
+		width: 1em;
+		text-align: center;
+		color: var(--ink-soft);
+	}
+
+	.how {
+		font-family: var(--font-sans);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		color: var(--accent-strong);
+	}
+</style>

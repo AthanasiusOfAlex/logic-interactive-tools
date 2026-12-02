@@ -1,12 +1,12 @@
 # Handoff
 
-**Updated:** 2026-12-02 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Add the Spanish content of the reduction (M3)" (see `git log -1`)
+**Updated:** 2026-12-02 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Add the shared components of the reduction (M4)" (see `git log -1`)
 
 ## Where we are
 
 **Phase 1 is released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
-**Phase 2 (Reducción): M0 to M3 are done.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content). The logic core and the Spanish text are written and tested, and the user has approved the board on a mock and the wording. `/reduccion` is still the placeholder page; the only thing on screen is the mock at `/reduccion/boceto`.
+**Phase 2 (Reducción): M0 to M4 are done.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content). The logic core and the Spanish text are written and tested, the user has approved the board on a mock and the wording, and the board now exists as shared components. `/reduccion` is still the placeholder page; the only thing on screen is the mock at `/reduccion/boceto`, rebuilt from those components.
 
 The live URL is deliberately **not written anywhere in this repository**: the repository is public and the site is unlisted. Find it in the Cloudflare dashboard (Workers & Pages → `logic-interactive-tools`), or ask the user.
 
@@ -32,7 +32,14 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - `src/lib/content/es.ts`: `ReduccionModeId`, `ModeText<Id>` (default `CuadroModeId`), `reduccionModes` (all `available: false`), `es.reduccion`.
   - The mock now takes every string from `reduccion.ts`; `boceto/draft.ts` is deleted.
   - `src/lib/stores/progress.svelte.ts` (part of M4, done early): `record`, `weightsFor` and `summary` take any `ExerciseId`, through `statsOf` and `withStats`. Checked in the browser: the square still records.
-- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to the planning commit. The M1, M2 and M3 commits are local.
+- **Phase 2, M4 Shared components** (2026-12-02). By an Opus subagent, reviewed by the arbiter. `npm run verify` passes with 191 tests. The rebuilt mock was measured in the browser against the approved one (every text box, type style, ground and border, in nine states, at 1280 px and 320 px, light and dark): identical, except that everything under a card title sits 6 px lower, which is the one change asked for (see the title line below). In `src/lib/components/`:
+  - Text: `TermProse` (`text`; sets *S*, *M*, *P* inside a message as terms), `Term` (`term`), `CategoricalSentence` (`proposition`; one proposition inline), `TermLegend`.
+  - The syllogism in columns: `Syllogism` (`size: 'text' | 'board'`, `tagged`; gives its rows their layout through a context, `syllogism-layout.ts`) and `SyllogismRow` (`label`, `proposition`, `placeholder`, `ruled`, `tag`, `over`, `marked`, `flash`; with `onselect` it is a button with `aria-pressed`). `SyllogismCard` is the frame (`variant: 'printed' | 'card'`, `eyebrow`, `name`, `figure`, `done`, or a `title` snippet). Its title line has a fixed minimum height, so the rows do not move when «Meta: primera figura» gives way to the name of the perfect mood; in the approved mock they jumped by 6 px.
+  - The board: `WorkingSyllogism` (`board`, `selected`, `onselect(target | null)`, `locked`, `flash`; draws the reconverted conclusion as its own row under an arrow), `FirstFigureGoal`, `OperationsPanel` (`selected`, `settled`, `done`, `onconvert(kind)`, `ontranspose`, `onconclude`, `oncheck`, `onnext`), `FeedbackLine` (`tone: 'idle' | 'info' | 'ok' | 'bad'`, `text`, `onundo`), `StepList` (`steps`, `onundo`, `onrestart`; exports the type `StepItem`), `BoardHelp` (`onhint`, `onsolution`), `MoodLetters` (`mood`; the letters of the name, in a closed `<details>`), `ActionButton` (`variant: 'primary' | 'secondary' | 'small' | 'link'`).
+  - The components hold no state of the exercise: the page owns the `Board`, the steps, the selection and the feedback, and calls the engine and `reduccion.ts`. `src/routes/reduccion/boceto/+page.svelte` is the working example; its script is the starting point for the page of M5.
+  - `ModeCard.svelte` takes `ModeText<string>`.
+  - The static sketch of *ad absurdum* in the mock uses `SyllogismCard`, `Syllogism tagged` and `SyllogismRow` with `tag` and `marked`; its stepper, its question panel and its «contradice» box are still local to the mock and become components in M6.
+- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to the planning commit. The M1 to M4 commits are local.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -41,13 +48,12 @@ Nothing.
 
 ## Next actions
 
-1. **M4 Shared components** (Opus · medium), cut out of the mock and fed by `reduccion.ts`: prose with *S*, *M*, *P* as terms; a proposition inline; the syllogism in columns (rows that can be tiles, with a tag or a label above); the card around it; the working copy drawn from a `Board`, with the reconverted row; the operations panel; the feedback line; the step list; the letters of the name. Done when the mock is rebuilt from them and looks and behaves as before. `ModeCard.svelte` must take `ModeText<string>`.
-2. **M5 Reducción directa**: the real page at `/reduccion/directa` (progress, the weighted choice of the next mood and a way to pick one, focus, «Ver la solución» with the traditional reduction). It deletes `src/routes/reduccion/boceto/`.
-3. Then M6 (*ad absurdum*), M7 (Los modos), M8 (hub), M9 (QA and release).
+1. **M5 Reducción directa** (Opus · medium): the real page at `/reduccion/directa`, built from the components of M4 and the script of the mock. New in it: progress (`progress.record('directa', moodId, firstAttemptCorrect)`; decide what counts as a first attempt and write it in `DECISIONS.md`), the weighted choice of the next mood and a way to pick one, where the focus goes after each operation, «Ver la solución» with the traditional reduction, It deletes `src/routes/reduccion/boceto/`. The mock also holds the static sketch of *ad absurdum* that M6 is built from: before deleting it, write in this file the commit in which M6 can still read it.
+2. Then M6 (*ad absurdum*), M7 (Los modos), M8 (hub), M9 (QA and release).
 
 ## Waiting on the user
 
-- Go-ahead to push the M1, M2 and M3 commits on `phase-2-reduccion`.
+- Go-ahead to push the M1 to M4 commits on `phase-2-reduccion`.
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas
@@ -72,7 +78,9 @@ Nothing.
 - **Phase 2:** the search breaks ties by trying conversions before the transposition and the major before the minor (`CANDIDATES` in `reduction.ts`). The test "the search and the mnemonic agree" depends on that order.
 - **Phase 2:** `Board.conclusion` is the conclusion as it stands now. The conclusion the perfect mood drew is not stored: `drawnConclusion(board)` reads it off the premises, which no longer change once it is drawn. The board shows both when they differ.
 - **Phase 2:** to read every message of the reduction: `npx vitest run src/lib/content/reduccion.test.ts --silent=false`.
-- **Phase 2:** the mock shows the text of `reduccion.ts` (wired on 2026-12-02 so the user can read the wording in place). Its `prose` snippet, which sets *S*, *M*, *P* inside a message as terms, is the model for the component of M4.
+- **Phase 2:** in `SyllogismRow.svelte` a tile that is not selected has a transparent border and the ground of the paper; the border shows on hover, on selection and during the flash. That is the approved look, not an oversight.
+- **Phase 2:** after the conclusion is drawn the page selects it (the next thing to do is usually to reconvert it), so a script that clicks the conclusion tile then unselects it.
+- **Phase 2:** to compare a rebuilt page with an earlier one, put the earlier file at a temporary route (`git show <commit>:<path> > src/routes/…/+page.svelte`), measure both in the pane with the same script, and delete the route before `npm run verify`. Call `document.getAnimations().forEach((a) => a.finish())` before reading colours: the pane does not always advance transitions.
 - **Phase 2:** the mock route `/reduccion/boceto` is prerendered like any other route, so it is in `build/` while the folder exists. Delete the folder before the phase is merged to `main` (M5 at the latest).
 - **Phase 2:** on a 320 × 700 screen the working copy, the feedback line and the panel together are about 700 px high. Keep it so: the student should see all three without scrolling once the original has scrolled away.
 - **Phase 2:** the pane's screenshots of the mock can catch the 900 ms flash of a changed proposition; wait a second after an operation. `scroll-behavior: smooth` is on, so scroll with `scrollTo` after setting `scrollBehavior = 'auto'`.

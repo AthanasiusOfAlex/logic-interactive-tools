@@ -3,7 +3,7 @@
 	import type { RouteId } from '$app/types';
 	import { es, type ModeText } from '#lib/content/es.js';
 
-	let { mode }: { mode: ModeText } = $props();
+	let { mode }: { mode: ModeText<string> } = $props();
 </script>
 
 <a class="card" class:quiet={!mode.available} href={resolve(mode.href as RouteId)}>
