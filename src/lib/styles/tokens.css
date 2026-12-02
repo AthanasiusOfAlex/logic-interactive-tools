@@ -1,0 +1,134 @@
+/*
+ * Design tokens. Every colour, size and space in the app comes from here.
+ *
+ * Direction: a printed page. Warm paper, dark ink, one terracotta accent,
+ * thin rules, generous margins. A book serif carries the propositions and the
+ * headings; a quiet sans carries the interface.
+ *
+ * Reserved meanings:
+ *   --ok / --bad      correct and incorrect answers, nothing else
+ *   --open            «indeterminado»
+ *   --term-s/m/p      the terms S, M, P, as in the course figures
+ */
+
+:root {
+	color-scheme: light dark;
+
+	/* Surfaces */
+	--paper: #faf7f1;
+	--surface: #ffffff;
+	--surface-sunk: #f3eee4;
+
+	/* Ink */
+	--ink: #221e19;
+	--ink-soft: #5c554b;
+	--ink-faint: #766e62;
+
+	/* Rules and borders */
+	--rule: #e3dbcc;
+	--rule-strong: #c8bdaa;
+
+	/* Accent */
+	--accent: #9a4a1b;
+	--accent-strong: #7c3a13;
+	--accent-soft: #f4e5d6;
+	--on-accent: #ffffff;
+
+	/* Feedback */
+	--ok: #1f7a45;
+	--ok-soft: #e1f1e6;
+	--bad: #b3261e;
+	--bad-soft: #fbe5e2;
+	--open: #5f6b7a;
+	--open-soft: #e8ecf1;
+
+	/* Terms */
+	--term-s: #1d4ed8;
+	--term-m: #7c3aed;
+	--term-p: #15803d;
+
+	/* Type */
+	--font-serif: 'EB Garamond Variable', 'EB Garamond', Georgia, 'Times New Roman', serif;
+	--font-sans:
+		'Source Sans 3 Variable', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+	--text-xs: 0.8125rem;
+	--text-sm: 0.9375rem;
+	--text-base: 1.0625rem;
+	--text-lg: 1.25rem;
+	--text-xl: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
+	--text-2xl: clamp(2.125rem, 1.5rem + 2.6vw, 3.25rem);
+	/* Propositions are set in the serif, a step larger than the text around them. */
+	--text-proposition: clamp(1.1875rem, 1.05rem + 0.6vw, 1.4375rem);
+
+	--leading-tight: 1.15;
+	--leading-snug: 1.35;
+	--leading-body: 1.55;
+
+	/* Space */
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.5rem;
+	--space-6: 2rem;
+	--space-7: 3rem;
+	--space-8: 4.5rem;
+
+	/* Layout */
+	--page: 66rem;
+	--measure: 62ch;
+	--gutter: clamp(1rem, 4vw, 2.5rem);
+
+	/* Shape */
+	--radius-sm: 6px;
+	--radius: 10px;
+	--radius-lg: 16px;
+	--radius-pill: 999px;
+
+	--shadow-sm: 0 1px 2px rgb(60 45 20 / 0.06);
+	--shadow: 0 1px 2px rgb(60 45 20 / 0.05), 0 8px 24px -12px rgb(60 45 20 / 0.18);
+
+	--focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
+
+	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+	--fast: 120ms;
+	--medium: 220ms;
+
+	/* Smallest comfortable touch target. */
+	--tap: 2.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--paper: #16140f;
+		--surface: #201d17;
+		--surface-sunk: #100e0a;
+
+		--ink: #ede7dc;
+		--ink-soft: #b9b0a2;
+		--ink-faint: #958c7e;
+
+		--rule: #322e26;
+		--rule-strong: #4b453a;
+
+		--accent: #e3a36b;
+		--accent-strong: #f0b986;
+		--accent-soft: #3a2a1c;
+		--on-accent: #1c140c;
+
+		--ok: #74c492;
+		--ok-soft: #1b3325;
+		--bad: #f0887f;
+		--bad-soft: #40201d;
+		--open: #a9b4c2;
+		--open-soft: #262c34;
+
+		--term-s: #7aa2ff;
+		--term-m: #b79bff;
+		--term-p: #62c887;
+
+		--shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+		--shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -14px rgb(0 0 0 / 0.7);
+	}
+}

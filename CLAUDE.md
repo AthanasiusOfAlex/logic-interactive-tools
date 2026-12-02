@@ -15,7 +15,7 @@ One static web app with three tools for students of the Aristotelian logic cours
 
 ## Language
 
-- Everything the student sees is **Spanish**. All UI strings live in `src/lib/content/es.ts`; term pairs in `src/lib/content/terminos.ts`.
+- Everything the student sees is **Spanish**. All UI strings live in `src/lib/content/`: `es.ts` for the shell, one file per tool (`cuadro.ts`, …), and the term pairs in `terminos.ts`. No Spanish text is hard-coded in components.
 - Talk to the user in **English**. Code, comments, commit messages and docs are English.
 - Doctrine and wording must match the course. `docs/DOCTRINE.md` is the digest; the course notes in `../logic-mooc/course-notes/` are the authority.
 

@@ -1,0 +1,124 @@
+/**
+ * Spanish text of the app shell: home, navigation, placeholders.
+ * Text that belongs to one tool lives in that tool's own file (cuadro.ts, …).
+ */
+
+export type ToolId = 'cuadro' | 'reduccion' | 'resolucion';
+
+export interface ToolText {
+	id: ToolId;
+	href: `/${string}`;
+	numeral: string;
+	/** Short name for the navigation bar. */
+	short: string;
+	title: string;
+	description: string;
+	/** Where the course notes treat it. */
+	unit: string;
+	available: boolean;
+}
+
+export const tools: readonly ToolText[] = [
+	{
+		id: 'cuadro',
+		href: '/cuadro',
+		numeral: 'I',
+		short: 'Cuadro',
+		title: 'El cuadro de oposiciones',
+		description:
+			'Forma las cuatro enunciaciones del cuadro a partir de una de ellas e infiere el valor de verdad de las demás.',
+		unit: 'Unidad 3 · 3.5',
+		available: true
+	},
+	{
+		id: 'reduccion',
+		href: '/reduccion',
+		numeral: 'II',
+		short: 'Reducción',
+		title: 'La reducción de los modos imperfectos',
+		description:
+			'Reduce los silogismos de la segunda, la tercera y la cuarta figura a los modos perfectos de la primera.',
+		unit: 'Unidad 4 · 4.5',
+		available: false
+	},
+	{
+		id: 'resolucion',
+		href: '/resolucion',
+		numeral: 'III',
+		short: 'Resolución',
+		title: 'La resolución de silogismos',
+		description:
+			'Dadas dos premisas, halla la conclusión que se sigue de ellas o reconoce que no hay conclusión.',
+		unit: 'Unidad 4 · 4.4',
+		available: false
+	}
+];
+
+export type CuadroModeId = 'explorar' | 'construir' | 'inferir';
+
+export interface ModeText {
+	id: CuadroModeId;
+	href: `/${string}`;
+	title: string;
+	description: string;
+	available: boolean;
+}
+
+export const cuadroModes: readonly ModeText[] = [
+	{
+		id: 'construir',
+		href: '/cuadro/construir',
+		title: 'Construir el cuadro',
+		description: 'A partir de una enunciación, forma las otras tres del cuadro.',
+		available: false
+	},
+	{
+		id: 'inferir',
+		href: '/cuadro/inferir',
+		title: 'Inferir valores de verdad',
+		description:
+			'Conocido el valor de una enunciación, deduce el de las demás o reconoce que queda indeterminado.',
+		available: false
+	},
+	{
+		id: 'explorar',
+		href: '/cuadro/explorar',
+		title: 'Explorar el cuadro',
+		description: 'Consulta las relaciones, sus reglas y los valores de verdad según la materia.',
+		available: false
+	}
+];
+
+export const es = {
+	app: {
+		name: 'Lógica interactiva',
+		skipToContent: 'Saltar al contenido',
+		navLabel: 'Herramientas'
+	},
+	home: {
+		eyebrow: 'Lógica aristotélica',
+		heading: 'Lógica interactiva',
+		intro:
+			'Tres herramientas para ejercitar lo que se estudia en el curso: el cuadro de oposiciones, la reducción de los silogismos a la primera figura y la resolución de silogismos a partir de sus premisas.',
+		toolsHeading: 'Herramientas'
+	},
+	status: {
+		open: 'Abrir',
+		comingSoon: 'Próximamente'
+	},
+	cuadro: {
+		eyebrow: 'Unidad 3 · 3.5',
+		heading: 'El cuadro de oposiciones',
+		intro:
+			'El cuadro relaciona entre sí las cuatro especies de enunciación (A, E, I, O) y permite descubrir el valor de una a partir del valor de otra.',
+		modesHeading: 'Ejercicios'
+	},
+	placeholder: {
+		heading: 'En preparación',
+		body: 'Esta parte todavía no está disponible.',
+		back: 'Volver al inicio'
+	},
+	footer: {
+		note: 'Material de apoyo para el curso de Lógica.'
+	}
+} as const;
