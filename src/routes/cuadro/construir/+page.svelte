@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { resolve } from '$app/paths';
 	import { es, cuadroModes } from '#lib/content/es.js';
 	import { cuadro } from '#lib/content/cuadro.js';
 	import { terminos } from '#lib/content/terminos.js';
@@ -33,6 +32,10 @@
 	import SquareCorner from '#lib/components/SquareCorner.svelte';
 	import Proposition from '#lib/components/Proposition.svelte';
 	import PieceChoice from '#lib/components/PieceChoice.svelte';
+	import ExerciseHeader from '#lib/components/ExerciseHeader.svelte';
+	import AnswerPanel from '#lib/components/AnswerPanel.svelte';
+	import FeedbackList from '#lib/components/FeedbackList.svelte';
+	import ExerciseActions from '#lib/components/ExerciseActions.svelte';
 
 	const mode = cuadroModes.find((m) => m.id === 'construir')!;
 
@@ -60,9 +63,6 @@
 	/** Whether this exercise has been checked once already. */
 	let finished = false;
 
-	let feedbackHeading = $state<HTMLElement | null>(null);
-	let checkButton = $state<HTMLButtonElement | null>(null);
-
 	const terms = $derived(exercise?.terms ?? null);
 	const given = $derived(exercise?.given ?? null);
 	const targets = $derived(given ? othersOf(given) : []);
@@ -81,12 +81,20 @@
 	);
 
 	const cornerId = (s: Species) => `construir-${s}`;
+	const feedbackId = 'construir-feedback';
+	const checkId = 'construir-check';
+
+	async function focusById(id: string) {
+		await tick();
+		document.getElementById(id)?.focus();
+	}
 
 	/**
 	 * Hook for progress tracking, called once per exercise when it is first
 	 * checked. Intentionally empty for now.
 	 */
-	function finish(firstAttemptCorrect: boolean) {
+	function finish(caseKey: string, firstAttemptCorrect: boolean) {
+		void caseKey;
 		void firstAttemptCorrect;
 	}
 
@@ -145,10 +153,7 @@
 		answers[s] = { ...answers[s], ...piece };
 		if (!wasFormed && isFormed(answers[s])) {
 			selected = firstIncomplete(s);
-			if (selected === null) {
-				await tick();
-				checkButton?.focus();
-			}
+			if (selected === null) await focusById(checkId);
 		}
 	}
 
@@ -159,10 +164,9 @@
 		selected = null;
 		if (!finished) {
 			finished = true;
-			finish(allCorrect(verdicts));
+			finish(exercise.given, allCorrect(verdicts));
 		}
-		await tick();
-		feedbackHeading?.focus();
+		await focusById(feedbackId);
 	}
 
 	function retry() {
@@ -179,8 +183,7 @@
 	async function showSolution() {
 		for (const s of targets) answers[s] = buildFor(s);
 		phase = 'solution';
-		await tick();
-		feedbackHeading?.focus();
+		await focusById(feedbackId);
 	}
 
 	function next() {
@@ -205,8 +208,7 @@
 		return cuadro.ui.corner(s);
 	}
 
-	function feedbackText(target: Species, verdict: BuildVerdict): string {
-		if (!given) return '';
+	function feedbackText(given: Species, target: Species, verdict: BuildVerdict): string {
 		switch (verdict.status) {
 			case 'correct':
 				return cuadro.build.correct(target, given);
@@ -227,6 +229,26 @@
 
 	const allRight = $derived(phase === 'checked' && allCorrect(verdicts));
 
+	const feedback = $derived.by(() => {
+		const g = given;
+		if (!g || phase === 'building') return [];
+		return targets.map((target) => {
+			const verdict = verdicts[target];
+			if (phase === 'solution') {
+				return {
+					species: target,
+					status: 'shown' as const,
+					text: cuadro.ui.solutionItem(target, g)
+				};
+			}
+			return {
+				species: target,
+				status: verdict?.status === 'correct' ? ('ok' as const) : ('bad' as const),
+				text: verdict ? feedbackText(g, target, verdict) : ''
+			};
+		});
+	});
+
 	// Builder pieces for the selected corner.
 	const current = $derived(selected ? answers[selected] : EMPTY_BUILD);
 	const quantifierOptions = $derived(
@@ -246,27 +268,12 @@
 </svelte:head>
 
 <div class="page">
-	<header class="intro">
-		<a class="eyebrow back" href={resolve('/cuadro')}>{es.cuadro.heading}</a>
-		<h1>{mode.title}</h1>
-		<p class="lead">{cuadro.build.instructions}</p>
-		<div class="segmented" role="group" aria-label={cuadro.ui.termsLabel}>
-			<button
-				type="button"
-				aria-pressed={termsMode === 'concrete'}
-				onclick={() => setTermsMode('concrete')}
-			>
-				{cuadro.actions.concreteTerms}
-			</button>
-			<button
-				type="button"
-				aria-pressed={termsMode === 'abstract'}
-				onclick={() => setTermsMode('abstract')}
-			>
-				{cuadro.actions.abstractTerms}
-			</button>
-		</div>
-	</header>
+	<ExerciseHeader
+		title={mode.title}
+		instructions={cuadro.build.instructions}
+		{termsMode}
+		onterms={setTermsMode}
+	/>
 
 	<Square {activeEdges}>
 		{#snippet corner(s: Species)}
@@ -290,81 +297,47 @@
 	</Square>
 
 	{#if phase === 'building'}
-		<section class="panel" class:pending={!exercise}>
-			{#if exercise && selected}
-				<h2 class="panel-heading" aria-live="polite">
-					<span class="badge" aria-hidden="true">{selected}</span>
-					<span>{cuadro.ui.forming(selected)}</span>
-				</h2>
-				<PieceChoice
-					label={cuadro.build.groups.quantifier}
-					options={quantifierOptions}
-					value={current.quantifier}
-					onchange={(v) => choose({ quantifier: v as QuantifierChoice })}
-				/>
-				<PieceChoice
-					label={cuadro.build.groups.copula}
-					options={copulaOptions}
-					value={current.copula}
-					onchange={(v) => choose({ copula: v as CopulaChoice })}
-				/>
-				{#if nonCanonical}
-					<p class="note">{cuadro.build.nonCanonical}</p>
-				{/if}
-			{:else if exercise}
-				<p class="prompt">{cuadro.ui.allFormed}</p>
-			{/if}
-		</section>
+		<AnswerPanel
+			species={selected}
+			heading={selected ? cuadro.ui.forming(selected) : ''}
+			prompt={cuadro.ui.allFormed}
+			pending={!exercise}
+			note={nonCanonical ? cuadro.build.nonCanonical : null}
+		>
+			<PieceChoice
+				label={cuadro.build.groups.quantifier}
+				options={quantifierOptions}
+				value={current.quantifier}
+				onchange={(v) => choose({ quantifier: v as QuantifierChoice })}
+			/>
+			<PieceChoice
+				label={cuadro.build.groups.copula}
+				options={copulaOptions}
+				value={current.copula}
+				onchange={(v) => choose({ copula: v as CopulaChoice })}
+			/>
+		</AnswerPanel>
 	{/if}
 
-	<div class="feedback" class:idle={phase === 'building'} aria-live="polite">
-		{#if exercise && given && phase !== 'building'}
-			<h2 class="feedback-heading" tabindex="-1" bind:this={feedbackHeading}>
-				{cuadro.ui.feedbackHeading}
-			</h2>
-			{#if phase === 'solution'}
-				<p class="note">{cuadro.ui.solutionShown}</p>
-			{/if}
-			<ul>
-				{#each targets as target (target)}
-					{@const verdict = verdicts[target]}
-					{@const ok = phase === 'solution' || verdict?.status === 'correct'}
-					<li class:ok class:bad={!ok} class:shown={phase === 'solution'}>
-						<span class="badge" aria-hidden="true">{target}</span>
-						<span class="mark" aria-hidden="true">{ok ? '✓' : '✕'}</span>
-						<p>
-							{#if phase === 'solution'}
-								{cuadro.ui.solutionItem(target, given)}
-							{:else if verdict}
-								{feedbackText(target, verdict)}
-							{/if}
-						</p>
-					</li>
-				{/each}
-			</ul>
-		{/if}
-	</div>
+	<FeedbackList
+		items={feedback}
+		headingId={feedbackId}
+		note={phase === 'solution' ? cuadro.ui.solutionShown : null}
+	/>
 
-	<div class="actions">
-		{#if phase === 'building'}
-			<button
-				type="button"
-				class="primary"
-				bind:this={checkButton}
-				disabled={!allComplete}
-				onclick={check}
-			>
-				{cuadro.actions.check}
-			</button>
-		{:else if allRight || phase === 'solution'}
-			<button type="button" class="primary" onclick={next}>{cuadro.actions.next}</button>
-		{:else}
-			<button type="button" class="primary" onclick={retry}>{cuadro.actions.retry}</button>
-			<button type="button" class="secondary" onclick={showSolution}>
-				{cuadro.actions.solution}
-			</button>
-		{/if}
-	</div>
+	<ExerciseActions
+		step={phase === 'building'
+			? 'answering'
+			: allRight || phase === 'solution'
+				? 'passed'
+				: 'failed'}
+		canCheck={allComplete}
+		{checkId}
+		oncheck={check}
+		onnext={next}
+		onretry={retry}
+		onsolution={showSolution}
+	/>
 </div>
 
 <style>
@@ -374,265 +347,5 @@
 		gap: var(--space-6);
 		max-width: 44rem;
 		margin-inline: auto;
-	}
-
-	/* Heading */
-
-	.intro {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: var(--space-3);
-	}
-
-	.back {
-		text-decoration: none;
-	}
-
-	.back:hover {
-		color: var(--accent);
-	}
-
-	.lead {
-		max-width: var(--measure);
-		font-size: var(--text-lg);
-		color: var(--ink-soft);
-	}
-
-	.segmented {
-		display: inline-flex;
-		margin-top: var(--space-2);
-		padding: 3px;
-		border: 1px solid var(--rule-strong);
-		border-radius: var(--radius-pill);
-		background: var(--surface);
-	}
-
-	.segmented button {
-		min-height: calc(var(--tap) - 8px);
-		padding: 0 var(--space-4);
-		border: 0;
-		border-radius: var(--radius-pill);
-		background: transparent;
-		color: var(--ink-soft);
-		font-size: var(--text-sm);
-		font-weight: 600;
-		cursor: pointer;
-		transition:
-			background-color var(--fast) var(--ease),
-			color var(--fast) var(--ease);
-	}
-
-	.segmented button[aria-pressed='true'] {
-		background: var(--accent-soft);
-		color: var(--accent-strong);
-	}
-
-	.segmented button:focus-visible {
-		border-radius: var(--radius-pill);
-	}
-
-	/* Builder panel */
-
-	.panel {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-5);
-		padding: var(--space-5);
-		background: var(--surface);
-		border: 1px solid var(--rule);
-		border-radius: var(--radius-lg);
-	}
-
-	.panel.pending {
-		min-height: 14rem;
-	}
-
-	.panel-heading {
-		display: flex;
-		align-items: center;
-		gap: var(--space-3);
-		font-size: var(--text-lg);
-	}
-
-	.badge {
-		display: inline-grid;
-		place-items: center;
-		flex: none;
-		width: 1.75rem;
-		height: 1.75rem;
-		border: 1px solid var(--accent);
-		border-radius: var(--radius-sm);
-		background: var(--paper);
-		color: var(--accent);
-		font-family: var(--font-serif);
-		font-size: var(--text-lg);
-		font-weight: 500;
-		line-height: 1;
-	}
-
-	.note {
-		padding-left: var(--space-3);
-		border-left: 2px solid var(--rule-strong);
-		font-size: var(--text-sm);
-		color: var(--ink-soft);
-	}
-
-	.prompt {
-		color: var(--ink-soft);
-	}
-
-	/* Feedback */
-
-	/* Out of the flow while empty, so it adds no gap, but still a live region. */
-	.feedback.idle {
-		position: absolute;
-	}
-
-	.feedback {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-4);
-	}
-
-	.feedback-heading {
-		font-size: var(--text-xl);
-	}
-
-	.feedback-heading:focus-visible {
-		border-radius: var(--radius-sm);
-	}
-
-	ul {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-3);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	li {
-		display: grid;
-		grid-template-columns: auto auto 1fr;
-		align-items: start;
-		gap: var(--space-2) var(--space-3);
-		padding: var(--space-3) var(--space-4);
-		background: var(--surface);
-		border: 1px solid var(--rule);
-		border-left-width: 3px;
-		border-radius: var(--radius);
-	}
-
-	li .mark {
-		align-self: center;
-		font-weight: 700;
-		line-height: 1;
-	}
-
-	li p {
-		align-self: center;
-	}
-
-	li.ok {
-		border-left-color: var(--ok);
-	}
-
-	li.ok .badge,
-	li.ok .mark {
-		border-color: var(--ok);
-		color: var(--ok);
-	}
-
-	li.bad {
-		border-left-color: var(--bad);
-	}
-
-	li.bad .badge,
-	li.bad .mark {
-		border-color: var(--bad);
-		color: var(--bad);
-	}
-
-	/* The solution was shown, not found: no tick, neutral marks. */
-	li.shown {
-		grid-template-columns: auto 1fr;
-		border-left-color: var(--rule-strong);
-	}
-
-	li.shown .mark {
-		display: none;
-	}
-
-	li.shown .badge {
-		border-color: var(--rule-strong);
-		color: var(--ink);
-	}
-
-	/* Actions */
-
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-3);
-	}
-
-	.primary,
-	.secondary {
-		min-height: var(--tap);
-		padding: 0 var(--space-5);
-		border-radius: var(--radius-pill);
-		font-size: var(--text-base);
-		font-weight: 600;
-		cursor: pointer;
-		transition:
-			background-color var(--fast) var(--ease),
-			border-color var(--fast) var(--ease),
-			color var(--fast) var(--ease);
-	}
-
-	.primary {
-		border: 1px solid var(--accent);
-		background: var(--accent);
-		color: var(--on-accent);
-	}
-
-	.secondary {
-		border: 1px solid var(--rule-strong);
-		background: var(--surface);
-		color: var(--ink);
-	}
-
-	.primary:focus-visible,
-	.secondary:focus-visible {
-		border-radius: var(--radius-pill);
-	}
-
-	@media (hover: hover) {
-		.primary:hover:not(:disabled) {
-			border-color: var(--accent-strong);
-			background: var(--accent-strong);
-		}
-
-		.secondary:hover {
-			border-color: var(--accent);
-		}
-	}
-
-	.primary:disabled {
-		border-color: var(--rule-strong);
-		background: var(--surface-sunk);
-		color: var(--ink-faint);
-		cursor: not-allowed;
-	}
-
-	@media (max-width: 30rem) {
-		.panel {
-			padding: var(--space-4);
-		}
-
-		.actions > button {
-			flex: 1 1 auto;
-		}
 	}
 </style>

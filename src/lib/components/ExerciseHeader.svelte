@@ -1,0 +1,96 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import { es } from '#lib/content/es.js';
+	import { cuadro } from '#lib/content/cuadro.js';
+
+	/** Heading of an exercise of the square, with the concrete / abstract switch. */
+	let {
+		title,
+		instructions,
+		termsMode,
+		onterms
+	}: {
+		title: string;
+		instructions: string;
+		termsMode: 'concrete' | 'abstract';
+		onterms: (mode: 'concrete' | 'abstract') => void;
+	} = $props();
+</script>
+
+<header class="intro">
+	<a class="eyebrow back" href={resolve('/cuadro')}>{es.cuadro.heading}</a>
+	<h1>{title}</h1>
+	<p class="lead">{instructions}</p>
+	<div class="segmented" role="group" aria-label={cuadro.ui.termsLabel}>
+		<button
+			type="button"
+			aria-pressed={termsMode === 'concrete'}
+			onclick={() => onterms('concrete')}
+		>
+			{cuadro.actions.concreteTerms}
+		</button>
+		<button
+			type="button"
+			aria-pressed={termsMode === 'abstract'}
+			onclick={() => onterms('abstract')}
+		>
+			{cuadro.actions.abstractTerms}
+		</button>
+	</div>
+</header>
+
+<style>
+	.intro {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--space-3);
+	}
+
+	.back {
+		text-decoration: none;
+	}
+
+	.back:hover {
+		color: var(--accent);
+	}
+
+	.lead {
+		max-width: var(--measure);
+		font-size: var(--text-lg);
+		color: var(--ink-soft);
+	}
+
+	.segmented {
+		display: inline-flex;
+		margin-top: var(--space-2);
+		padding: 3px;
+		border: 1px solid var(--rule-strong);
+		border-radius: var(--radius-pill);
+		background: var(--surface);
+	}
+
+	.segmented button {
+		min-height: calc(var(--tap) - 8px);
+		padding: 0 var(--space-4);
+		border: 0;
+		border-radius: var(--radius-pill);
+		background: transparent;
+		color: var(--ink-soft);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		cursor: pointer;
+		transition:
+			background-color var(--fast) var(--ease),
+			color var(--fast) var(--ease);
+	}
+
+	.segmented button[aria-pressed='true'] {
+		background: var(--accent-soft);
+		color: var(--accent-strong);
+	}
+
+	.segmented button:focus-visible {
+		border-radius: var(--radius-pill);
+	}
+</style>

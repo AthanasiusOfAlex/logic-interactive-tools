@@ -78,7 +78,7 @@ export const cuadroModes: readonly ModeText[] = [
 		title: 'Inferir valores de verdad',
 		description:
 			'Conocido el valor de una enunciación, deduce el de las demás o reconoce que queda indeterminado.',
-		available: false
+		available: true
 	},
 	{
 		id: 'explorar',

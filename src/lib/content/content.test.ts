@@ -81,7 +81,7 @@ describe('cuadro', () => {
 				for (const value of VALUES) {
 					const { rule } = infer(given, value, target);
 					seen.add(rule);
-					const text = cuadro.rules[rule](given, target);
+					const text = cuadro.rules[rule](given, target, value);
 					expectClean(text, `${rule} ${given}→${target}`);
 					expect(text).toContain(given);
 					expect(text).toContain(target);
@@ -89,6 +89,27 @@ describe('cuadro', () => {
 			}
 		}
 		expect(seen.size).toBe(Object.keys(cuadro.rules).length);
+	});
+
+	it('states the case at hand in the contradictory rule', () => {
+		expect(cuadro.rules.contradictory('A', 'O', 'F')).toContain('Como A es falsa, O es verdadera.');
+		expect(cuadro.rules.contradictory('E', 'I', 'V')).toContain('Como E es verdadera, I es falsa.');
+	});
+
+	it('writes «e» instead of «y» before the letter I', () => {
+		expect(cuadro.rules.contradictory('E', 'I', 'F')).toMatch(/^E e I son contradictorias/);
+		expect(cuadro.rules['subcontrary-from-false']('O', 'I', 'F')).toMatch(
+			/^O e I son subcontrarias/
+		);
+		expect(cuadro.rules.contradictory('I', 'E', 'V')).toMatch(/^I y E son contradictorias/);
+	});
+
+	it('gives clean text for every inferred value of every corner', () => {
+		for (const s of SPECIES) {
+			expectClean(cuadro.infer.answering(s), s);
+			for (const value of ['V', 'F', 'ind'] as const)
+				expectClean(cuadro.infer.valueOf(s, value), s);
+		}
 	});
 
 	it('names the relation of each species to each other', () => {

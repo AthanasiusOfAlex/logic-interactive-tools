@@ -49,8 +49,11 @@ export interface MateriaText {
 	example: string;
 }
 
-/** Explanation of one inference rule, given the two species involved. */
-export type RuleText = (given: Species, target: Species) => string;
+/**
+ * Explanation of one inference rule, given the two species involved and the
+ * truth value of the given one.
+ */
+export type RuleText = (given: Species, target: Species, value: TruthValue) => string;
 
 const species = {
 	A: { name: 'universal afirmativa', form: '«Todo S es P»' },
@@ -148,17 +151,22 @@ const materia = {
 	}
 } as const satisfies Record<Materia, MateriaText>;
 
+/** «A y E», but «E e I»: the conjunction is «e» before the letter I. */
+function pair(first: Species, second: Species): string {
+	return `${first} ${second === 'I' ? 'e' : 'y'} ${second}`;
+}
+
 const rules = {
-	contradictory: (given, target) =>
-		`${given} y ${target} son contradictorias: no pueden ser ambas verdaderas ni ambas falsas. Si ${given} es verdadera, ${target} es falsa; si ${given} es falsa, ${target} es verdadera.`,
+	contradictory: (given, target, value) =>
+		`${pair(given, target)} son contradictorias: una es necesariamente verdadera y la otra necesariamente falsa. Como ${given} es ${truth[value].label}, ${target} es ${truth[value === 'V' ? 'F' : 'V'].label}.`,
 	'contrary-from-true': (given, target) =>
-		`${given} y ${target} son contrarias: no pueden ser ambas verdaderas. Si ${given} es verdadera, ${target} es falsa.`,
+		`${pair(given, target)} son contrarias: no pueden ser ambas verdaderas. Si ${given} es verdadera, ${target} es falsa.`,
 	'contrary-from-false': (given, target) =>
-		`${given} y ${target} son contrarias: pueden ser ambas falsas, así que la falsedad de ${given} no fija el valor de ${target}, que queda indeterminada.`,
+		`${pair(given, target)} son contrarias: pueden ser ambas falsas, así que la falsedad de ${given} no fija el valor de ${target}, que queda indeterminada.`,
 	'subcontrary-from-false': (given, target) =>
-		`${given} y ${target} son subcontrarias: no pueden ser ambas falsas. Si ${given} es falsa, ${target} es verdadera.`,
+		`${pair(given, target)} son subcontrarias: no pueden ser ambas falsas. Si ${given} es falsa, ${target} es verdadera.`,
 	'subcontrary-from-true': (given, target) =>
-		`${given} y ${target} son subcontrarias: pueden ser ambas verdaderas, así que la verdad de ${given} no fija el valor de ${target}, que queda indeterminada.`,
+		`${pair(given, target)} son subcontrarias: pueden ser ambas verdaderas, así que la verdad de ${given} no fija el valor de ${target}, que queda indeterminada.`,
 	'descent-from-true': (given, target) =>
 		`${target} es la subalternada de ${given}; si la subalternante es verdadera, la subalternada también lo es: la verdad desciende.`,
 	'descent-from-false': (given, target) =>
@@ -212,7 +220,19 @@ const infer = {
 	 * (`truthInMateria(materia, target)`).
 	 */
 	materiaAside: (m: Materia, value: TruthValue) =>
-		`La forma sola no determina su valor, pero la materia sí: estos términos son de materia ${materia[m].name}, y en materia ${materia[m].name} esta enunciación es ${truth[value].label}.`
+		`La forma sola no determina su valor, pero la materia sí: estos términos son de materia ${materia[m].name}, y en materia ${materia[m].name} esta enunciación es ${truth[value].label}.`,
+	/** Label of the group of answers. */
+	valueLabel: 'Valor de verdad',
+	/** Texts of the three answers. */
+	options: { V: 'Verdadera', F: 'Falsa', ind: 'Indeterminada' } satisfies Record<Inferred, string>,
+	/** Heading of the answer panel. */
+	answering: (s: Species) => `Valor de ${s}, la ${species[s].name}`,
+	/** Answer panel when the three corners have a value. */
+	allAnswered:
+		'Has indicado el valor de las tres enunciaciones. Compruébalas, o elige una de ellas para cambiar su valor.',
+	/** The right value of a corner, before the rule that settles it. */
+	valueOf: (target: Species, value: Inferred) =>
+		value === 'ind' ? `${target} queda indeterminada.` : `${target} es ${truth[value].label}.`
 };
 
 const explore = {
@@ -257,6 +277,8 @@ const ui = {
 		'Las tres enunciaciones están formadas. Compruébalas, o elige una de ellas para cambiarla.',
 	feedbackHeading: 'Resultado',
 	solutionShown: 'Se muestra la solución.',
+	/** Guillemets around a quoted enunciation. */
+	quotes: { open: '«', close: '»' },
 	/** One line of the solution, naming the relation. */
 	solutionItem: (target: Species, given: Species) =>
 		`${target} es la ${relationOf(target, given)} de ${given}.`
