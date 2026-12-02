@@ -16,6 +16,7 @@
 		figure,
 		done = false,
 		title,
+		headId,
 		children,
 		...rest
 	}: {
@@ -25,12 +26,14 @@
 		figure?: string;
 		done?: boolean;
 		title?: Snippet;
+		/** Id of the header, for an `aria-labelledby` on the section. */
+		headId?: string;
 		children: Snippet;
 	} & Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'title'> = $props();
 </script>
 
 <section class={variant} class:done {...rest}>
-	<header class="head">
+	<header class="head" id={headId}>
 		<p class="eyebrow">{eyebrow}</p>
 		<p class="title">
 			{#if title}

@@ -101,6 +101,17 @@ The wording of `src/lib/content/reduccion.ts` is approved by the user, with thes
 - **«Armar el Barbara»**, as the course figure says.
 - **Completion** says «… se reduce a Celarent, con los mismos términos», never «con la misma conclusión».
 
+## 2026-12-02 — Reducción directa (M5)
+
+Choices of the arbiter for the real page, **to be put to the user** when the page is shown:
+
+- **The next mood** is drawn with the weights of the progress store (weaker moods more often), never the same mood twice running. «Elegir otro modo», a closed list between the instructions and the board, lets the student pick any of the thirteen, grouped by figure.
+- **Progress is recorded once per exercise**, when the reduction is first checked as complete or when «Ver la solución» is used. The rule for a correct first attempt is the one of the planning. «Empezar de nuevo» does not give a second first attempt; a mood picked again from the list does. An exercise left unfinished is not recorded.
+- **«Ver la solución» shows the traditional reduction** (the one the name prescribes), from the start, with the neutral message «Se muestra la solución: repasa sus pasos.»; the green «Reducción completa» is kept for the student's own reduction.
+- **A valid reduction that is not the traditional one** is accepted in green like any other, and the traditional steps are listed after it. It is told by where it ends: the same premises in the same places as the traditional reduction (`isTraditional` in `reduction.ts`), so a detour on the traditional road still counts as traditional.
+- **Focus.** A new mood puts the focus on the original syllogism, so it is seen and announced. When the first-figure claim holds, the focus goes to the conclusion drawn and not to «Comprobar la reducción»: a keyboard user should look at the conclusion before checking it. When the reduction is complete, to «Siguiente modo».
+- **The page shows no statistics**; the hub will (M8), as in the square.
+
 ## Open, for later phases
 
 - Phase 3: check the actual extension of *P* rather than the shorthand in notes 4.4 line 18, which misfires in figures 2 and 4.

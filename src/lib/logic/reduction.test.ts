@@ -11,6 +11,7 @@ import {
 	hint,
 	isComplete,
 	isReconverted,
+	isTraditional,
 	operationsOf,
 	reconversionOf,
 	replay,
@@ -170,6 +171,50 @@ describe('the direct reductions on the board', () => {
 		]).at(-1) as Board;
 		expect(isComplete(b, bamalip.conclusion)).toBe(true);
 		expect(b.perfect).toBe('darii');
+	});
+
+	it('tells the traditional reduction from another valid one', () => {
+		// The search finds the traditional reduction of every mood.
+		for (const [id] of DIRECT) {
+			const mood = moodById(id);
+			const s = syllogismOf(mood);
+			const path = shortestPath(startBoard(s), s.conclusion) as Operation[];
+			const end = replay(startBoard(s), path).at(-1) as Board;
+			expect(isTraditional(mood, end), id).toBe(true);
+		}
+
+		// A detour does not matter: Cesare with its major converted three times.
+		const cesare = replay(startBoard(syl('cesare')), [
+			conv('major', 'simple'),
+			conv('major', 'simple'),
+			conv('major', 'simple'),
+			CONCLUDE
+		]).at(-1) as Board;
+		expect(isTraditional(moodById('cesare'), cesare)).toBe(true);
+
+		// Darapti through its major, and Bamalip through Darii, are valid and not traditional.
+		const darapti = replay(startBoard(syl('darapti')), [
+			conv('major', 'accidental'),
+			TRANSPOSE,
+			CONCLUDE,
+			conv('conclusion', 'simple')
+		]).at(-1) as Board;
+		expect(isComplete(darapti, syl('darapti').conclusion)).toBe(true);
+		expect(isTraditional(moodById('darapti'), darapti)).toBe(false);
+
+		const bamalip = replay(startBoard(syl('bamalip')), [
+			conv('major', 'accidental'),
+			conv('major', 'simple'),
+			TRANSPOSE,
+			CONCLUDE,
+			conv('conclusion', 'simple')
+		]).at(-1) as Board;
+		expect(isTraditional(moodById('bamalip'), bamalip)).toBe(false);
+
+		// Before the end the premises are not yet the traditional ones.
+		expect(isTraditional(moodById('camestres'), startBoard(syl('camestres')))).toBe(false);
+		// Baroco has no direct reduction at all.
+		expect(isTraditional(moodById('baroco'), startBoard(syl('baroco')))).toBe(false);
 	});
 
 	it('Baroco and Bocardo cannot be reduced directly', () => {

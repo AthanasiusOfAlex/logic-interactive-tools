@@ -254,6 +254,13 @@ const directa = {
 		letters: 'Las letras del nombre'
 	},
 
+	/** The list from which the student picks the mood to reduce. */
+	picker: {
+		toggle: 'Elegir otro modo',
+		/** Name of the group of moods, for assistive technology. */
+		label: 'Modos que se reducen directamente'
+	},
+
 	feedback: {
 		/** A conversion applied, on a premise or on the conclusion. */
 		converted: (t: Target, k: ConversionKind, from: Categorical, to: Categorical) =>

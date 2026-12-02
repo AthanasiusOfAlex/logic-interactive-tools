@@ -98,7 +98,7 @@ export const reduccionModes: readonly ModeText<ReduccionModeId>[] = [
 		title: 'Reducción directa',
 		description:
 			'Lleva cada modo imperfecto a la primera figura convirtiendo y transponiendo sus premisas.',
-		available: false
+		available: true
 	},
 	{
 		id: 'absurdum',

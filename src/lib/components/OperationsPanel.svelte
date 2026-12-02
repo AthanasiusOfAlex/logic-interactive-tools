@@ -20,6 +20,7 @@
 		oncheck,
 		onnext,
 		checkId,
+		nextId,
 		...rest
 	}: {
 		/** The proposition the conversions act on. */
@@ -33,6 +34,7 @@
 		oncheck: () => void;
 		onnext: () => void;
 		checkId?: string;
+		nextId?: string;
 	} & Omit<HTMLAttributes<HTMLElement>, 'class' | 'children'> = $props();
 
 	const { panel } = reduccion.directa;
@@ -40,7 +42,7 @@
 
 <section class="panel" {...rest}>
 	{#if done}
-		<ActionButton variant="primary" onclick={onnext}>{panel.next}</ActionButton>
+		<ActionButton variant="primary" id={nextId} onclick={onnext}>{panel.next}</ActionButton>
 	{:else}
 		<div class="group">
 			<p class="eyebrow">

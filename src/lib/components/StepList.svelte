@@ -10,7 +10,11 @@
 </script>
 
 <script lang="ts">
-	/** «Pasos»: the thread of the steps taken, each with its before and after. */
+	/**
+	 * «Pasos»: the thread of the steps taken, each with its before and after.
+	 * Without `onundo` and `onrestart` it is read-only; `heading` null drops the
+	 * heading (the list is then named from outside, e.g. by `aria-labelledby`).
+	 */
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { reduccion } from '#lib/content/reduccion.js';
 	import ActionButton from './ActionButton.svelte';
@@ -20,26 +24,34 @@
 		steps,
 		onundo,
 		onrestart,
+		heading = reduccion.directa.steps.heading,
 		...rest
 	}: {
 		steps: readonly StepItem[];
-		onundo: () => void;
-		onrestart: () => void;
+		onundo?: () => void;
+		onrestart?: () => void;
+		heading?: string | null;
 	} & Omit<HTMLAttributes<HTMLElement>, 'class' | 'children'> = $props();
 
 	const { steps: text } = reduccion.directa;
 </script>
 
 <section class="steps" {...rest}>
-	<header>
-		<h2>{text.heading}</h2>
-		<ActionButton variant="small" disabled={steps.length === 0} onclick={onundo}>
-			{text.undo}
-		</ActionButton>
-		<ActionButton variant="link" disabled={steps.length === 0} onclick={onrestart}>
-			{text.restart}
-		</ActionButton>
-	</header>
+	{#if heading !== null || onundo || onrestart}
+		<header>
+			{#if heading !== null}<h2>{heading}</h2>{/if}
+			{#if onundo}
+				<ActionButton variant="small" disabled={steps.length === 0} onclick={onundo}>
+					{text.undo}
+				</ActionButton>
+			{/if}
+			{#if onrestart}
+				<ActionButton variant="link" disabled={steps.length === 0} onclick={onrestart}>
+					{text.restart}
+				</ActionButton>
+			{/if}
+		</header>
+	{/if}
 	{#if steps.length === 0}
 		<p class="none">{text.none}</p>
 	{:else}

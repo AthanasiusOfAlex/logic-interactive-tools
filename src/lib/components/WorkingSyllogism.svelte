@@ -22,7 +22,8 @@
 		selected,
 		onselect,
 		locked = false,
-		flash = false
+		flash = false,
+		idPrefix
 	}: {
 		board: Board;
 		selected: Target | null;
@@ -31,6 +32,8 @@
 		locked?: boolean;
 		/** Rows play the «changed» animation when they are created. */
 		flash?: boolean;
+		/** When given, the tiles get the ids `${idPrefix}-major`, `-minor`, `-conclusion`. */
+		idPrefix?: string;
 	} = $props();
 
 	const { shared } = reduccion;
@@ -80,6 +83,7 @@
 					selected={selected === role}
 					disabled={locked || (settled && role !== 'conclusion')}
 					{flash}
+					id={idPrefix && `${idPrefix}-${role}`}
 					ariaLabel={shared.rowLabel(moved ? 'reconverted' : role, p)}
 					onselect={() => onselect(selected === role ? null : role)}
 					data-row={moved ? 'reconverted' : role}

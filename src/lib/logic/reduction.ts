@@ -24,6 +24,7 @@ import {
 	figureOf,
 	perfectOf,
 	sameProposition,
+	syllogismOf,
 	type Categorical,
 	type Figure,
 	type Mood,
@@ -403,4 +404,18 @@ export function traditionalReduction(mood: Mood): Traditional {
 			reconversion: conversions.find((m) => m.target === 'conclusion')?.kind ?? null
 		}
 	};
+}
+
+/**
+ * Whether a board stands where the traditional reduction of the mood ends:
+ * the same premises in the same places. A detour on the way does not matter;
+ * another pair of premises does. Only Darapti and Bamalip can be reduced to
+ * premises other than the traditional ones.
+ */
+export function isTraditional(mood: Mood, board: Board): boolean {
+	const traditional = traditionalReduction(mood);
+	if (traditional.kind !== 'direct') return false;
+	const boards = replay(startBoard(syllogismOf(mood)), operationsOf(traditional.reduction));
+	const end = boards[boards.length - 1];
+	return sameProposition(board.major, end.major) && sameProposition(board.minor, end.minor);
 }
