@@ -50,6 +50,30 @@ Dated log. Newest at the bottom. Do not reopen these without the user.
 - **`wrangler.jsonc` is required.** Without a config, `wrangler deploy` auto-configures the project for SvelteKit's Cloudflare adapter (rewrites the build script, points at `.svelte-kit/cloudflare`) and the deploy fails.
 - **Cloudflare recommends Workers Builds** for new Git-connected projects; we stay on Pages as the user chose. Revisit only if Pages is retired.
 
+## 2026-12-02 — Phase 2 planning (Reducción)
+
+Decided by the user:
+
+- **Terms are abstract:** *S*, *M*, *P*, coloured as in the figures of notes 4.5. Concrete syllogisms are in the backlog.
+- **Free board.** Every legal operation is applied and commented on; an illegal one is refused with its reason. Any valid reduction counts. Where the student's reduction is not the traditional one (possible only for Darapti and Bamalip), the traditional one is shown at the end.
+- **The board draws the conclusion.** The student declares that the syllogism is in the first figure; the board checks, names the perfect mood and draws its conclusion. The student must notice whether it is the original conclusion and reconvert it if not.
+
+Settled before this session and kept:
+
+- **Scope:** the fifteen imperfect moods, fourth figure included. Thirteen reduce directly; Baroco and Bocardo only *ad absurdum*, and *ad absurdum* is offered only for those two.
+- **No drag-and-drop.** Notes 4.5 imagine dragging terms; the app works by tap and keyboard.
+
+The arbiter's proposals, to be confirmed by the user when the board design is shown (M2):
+
+- **Three modes:** «Reducción directa» (the board), «Reducción ad absurdum» (Baroco and Bocardo, guided), «Los modos» (the 19 moods with each reduction step by step; the reference the notes point to).
+- **Legal operations follow notes 3.6.** Simple conversion of E and I; *por accidente* of A, and of E too, since the notes say it exists though it is not useful. Refused: any conversion of O, simple conversion of A, *por accidente* of I.
+- **Dead ends are said at once.** When an operation leaves a state from which the original conclusion can no longer be reached (for instance a premise weakened *por accidente*), the board says so and offers «Deshacer».
+- **The engine searches; it does not follow a script.** The reductions come from a search over the legal operations, and the tests hold them against the table in `DOCTRINE.md` and against the consonants of each name.
+- **Names are shown, the mnemonic is optional.** An exercise is headed by the name and figure of its mood, without the target. A switch reveals what the consonants mean.
+- **A first attempt is correct** when the reduction is finished with no refused operation, no dead end, no failed check, no hint and without «Ver la solución». A legal detour that still leads to the goal does not count against it.
+- **Term colours:** `--term-s/m/p` as in the course. *P* is green there, as it already is in the Euler diagrams of the square. Green and red are otherwise still reserved for correct and incorrect, so the course figure's green and red notes are not copied.
+- ***Ad absurdum* steps:** choose the contradictory of the conclusion; say which premise it replaces; place the two propositions as major and minor of the Barbara; the board draws its conclusion and the student says which granted premise it contradicts.
+
 ## Open, for later phases
 
 - Phase 3: check the actual extension of *P* rather than the shorthand in notes 4.4 line 18, which misfires in figures 2 and 4.

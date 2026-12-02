@@ -18,7 +18,26 @@ Tags: **F** = Fable (arbiter, main session); **O** = Opus subagent; **S** = Sonn
 
 ## Phase 2 — Reducción de los modos imperfectos
 
-Starts with its own planning session. The course's algorithmic method with step-by-step feedback (notes 4.5), all imperfect moods of the 19, *ad absurdum* for Baroco and Bocardo, mnemonic letters as an optional aid.
+Branch `phase-2-reduccion`. The course's algorithmic method with step-by-step feedback (notes 4.5), all fifteen imperfect moods of the 19, *ad absurdum* for Baroco and Bocardo, mnemonic letters as an optional aid. Doctrine in `DOCTRINE.md`; choices in `DECISIONS.md` (2026-12-02, Phase 2 planning).
+
+Routes: `/reduccion` (hub), `/reduccion/directa`, `/reduccion/absurdum`, `/reduccion/modos`.
+
+- [x] **M0 Planning** [F]: doctrine digest, decisions with the user, this list, branch.
+- [ ] **M1 Logic core** [F; tests S·low]. Pure TypeScript in `src/lib/logic/`:
+  - `syllogism.ts`: terms *S*, *M*, *P*; a categorical proposition with any two of them; figure from the place of the middle; the table of the 19 moods; recognition of the four perfect moods. Written to be shared with Phase 3.
+  - `conversion.ts`: simple and *por accidente*, with a reason code when a species does not admit it.
+  - `reduction.ts`: board state, the operations (convert a premise, transpose, reconvert the conclusion), the first-figure check with its verdicts, whether the original conclusion can still be reached, the shortest reduction from any state, and the decoding of the mnemonic consonants.
+  - `absurdum.ts`: for a mood with a premise in O, the contradictory of the conclusion, the premise to refute, the Barbara and the contradiction, derived and not written out by hand.
+  - `exercises/reduccion.ts` and `progress.ts`: case keys are mood ids; stats for `reduccion.directa` and `reduccion.absurdum` added without losing stored Phase 1 data.
+  - Done when the tests pass for: the figure and vowels of all 19 moods; the conversion table; the 13 shortest reductions equal to the table in `DOCTRINE.md` and to the decoded consonants of each name; no direct reduction for Baroco and Bocardo; the two Barbaras of notes 4.5 §5; old stored progress still loading.
+- [ ] **M2 Board design** [F designs; user approves]: the look of the syllogism board at 320 px and on a laptop, in light and dark: the original syllogism, the working copy, a selected proposition with its operations, the list of steps taken, the feedback line. Shown to the user in the browser before the components are built. The arbiter's proposals in `DECISIONS.md` are confirmed here.
+- [ ] **M3 Spanish content** [O·high]: `src/lib/content/reduccion.ts` (mode titles and instructions, operation labels, a message for every verdict and reason code of M1, the steps and prompts of *ad absurdum*, the reference texts on the figures and the consonants) and the `reduccionModes` list in `es.ts`. Wording from notes 4.5, 3.6 and 4.3. Done when a test renders every message for every mood and the user has approved the wording.
+- [ ] **M4 Shared components** [O·medium; store S·low]: a syllogism card (major, minor, rule, conclusion; coloured term letters; rows that can be selected by tap and keyboard), the operations panel, the step list; the progress store extended to the new exercises.
+- [ ] **M5 Reducción directa** [O·medium]: the free board for the 13 moods, with undo and restart, the «primera figura» check, the drawn conclusion and its reconversion, hints, «Ver la solución», weighted choice of the next mood and a way to pick one.
+- [ ] **M6 Reducción *ad absurdum*** [O·medium]: Baroco and Bocardo, guided step by step.
+- [ ] **M7 Los modos** [O·medium]: the 19 moods by figure; choosing one shows its reduction step by step; the mnemonic consonants explained, as an option.
+- [ ] **M8 Hub and shell** [S·medium]: `/reduccion` with its mode cards and progress summary; the home card and navigation marked available.
+- [ ] **M9 QA and release** [F; user gives the go-ahead]: 320 px, keyboard only, dark mode, production build; push the branch for a preview URL; merge to `main`.
 
 ## Phase 3 — Resolución de silogismos
 
@@ -29,3 +48,6 @@ Starts with its own planning session. The course's algorithm (notes 4.4), portin
 - Harder levels for the square: hide corner letters and relation labels; give the proposition unplaced.
 - A "con materia" variant of the inference exercise (legacy exercise part 2).
 - Combined exercises with conversion and equipollence.
+- Reduction with concrete syllogisms: about three true term triples for each mood, all nouns so that every conversion reads naturally.
+- Reduction, harder levels: the student builds the conclusion of the first-figure syllogism; the name of the mood is hidden.
+- *Ad absurdum* for the other imperfect moods (the notes say it works for all of them; the first-figure mood is then not always Barbara).

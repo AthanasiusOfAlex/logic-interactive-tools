@@ -1,37 +1,34 @@
 # Handoff
 
-**Updated:** 2026-12-02 · **Branch:** `main` (merged from `phase-1-cuadro`) · **Last commit:** "Record the Phase 1 release" (see `git log -1`)
+**Updated:** 2026-12-02 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Plan Phase 2: Reducción" (see `git log -1`)
 
 ## Where we are
 
-**Phase 1 is released.** The app is live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build) and was checked on the live URL on 2026-12-02. `npm run verify` passes (60 tests). The user has approved the look and all Spanish wording.
+**Phase 1 is released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
+
+**Phase 2 (Reducción) is planned; no code is written yet.** The planning session read notes 4.5, 4.3, 3.6 and the table of the 19 moods, digested the doctrine into `DOCTRINE.md`, settled three choices with the user (`DECISIONS.md`, 2026-12-02, Phase 2 planning) and wrote milestones M0–M9 in `ROADMAP.md`.
 
 The live URL is deliberately **not written anywhere in this repository**: the repository is public and the site is unlisted. Find it in the Cloudflare dashboard (Workers & Pages → `logic-interactive-tools`), or ask the user.
 
 ## Done and verified
 
-- **M0–M9**: working system, scaffold, design system and shell, logic core, Spanish content, the square diagram, Construir, Inferir, progress tracking, explore mode. See `ROADMAP.md`.
-- **M10 QA** (2026-12-02): no overflow at 320 px; a full exercise by keyboard alone; production build with deep links and a Spanish 404 page.
-- **M10 release** (2026-12-02): `main` pushed; Cloudflare build of commit c6f747e succeeded. On the live site all seven pages return 200 (deep links included), an unknown URL returns 404 with the Spanish page, every response carries `X-Robots-Tag: noindex, nofollow`, fonts load, an Inferir exercise is generated, and the console is clean.
-
-## How deployment works
-
-- A push to `main` triggers Workers Builds: `npm run build`, then `npx wrangler deploy`, which uploads `build/` as configured in `wrangler.jsonc`.
-- Pushes to other branches produce preview URLs, so a phase branch can be reviewed before merging.
-- The first build (commit e46e364) failed because the repository had no Wrangler config: `wrangler deploy` then tried to set the project up for SvelteKit's Cloudflare adapter and broke the build. `wrangler.jsonc` fixed it.
+- **Phase 1, M0–M10**: see `ROADMAP.md`. Released on 2026-12-02.
+- **Phase 2, M0 Planning** (2026-12-02). The engine idea was checked with a throwaway search over the legal operations (convert a premise simply or *por accidente*, transpose, reconvert the conclusion): it finds the traditional reduction of each of the 13 directly reducible moods as the shortest one, and none for Baroco and Bocardo. Only Darapti and Bamalip have a second valid reduction. The script was not kept; M1 writes the real engine with tests.
 
 ## In progress
 
-Nothing. One small commit is local and unpushed: explicit `workers_dev` / `preview_urls` in `wrangler.jsonc` (silences two deploy warnings) and these docs. It can go out with the next push.
+Nothing. `main` has one local commit that is not pushed ("Record the Phase 1 release": `wrangler.jsonc` warnings and docs). It can go out with the next push.
 
 ## Next actions
 
-1. **Phase 2 (Reducción)** starts with its own planning session, on a new branch from `main`. Sources: course notes 4.5 and `referencia-19-modos.md`; raw material in `laboratory/direct-reduction.html`. See the pointers in `DOCTRINE.md` and the open points in `DECISIONS.md`.
-2. Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask the user first; that repository may be public too.
+1. **M1 Logic core** (arbiter writes; tests go to a Sonnet subagent from the tables in `DOCTRINE.md`). Modules and acceptance tests are listed in `ROADMAP.md`. Read first: `src/lib/logic/proposition.ts`, `square.ts` (contradictories are there already), `progress.ts`, and the store in `src/lib/stores/progress.svelte.ts`, which is hard-wired to `data.cuadro` and must be widened.
+2. **M2 Board design**: a mock of the board in the browser for the user, at 320 px and laptop width, light and dark. The arbiter's proposals in `DECISIONS.md` are confirmed with the user at this point. The course figures to follow are `../logic-mooc/images/4.5-reduccion-directa.svg` and `4.5-reduccion-absurdum.svg`.
+3. Then M3 (Spanish content, Opus · high, user approves the wording) and the components.
 
 ## Waiting on the user
 
 - **GitHub Pages is switched on for the repository** (since June 2026, source: `main`, root). It publishes the repository's files, including the README and the old prototypes, at the account's `github.io` address, without noindex. It is not the app. The user may want to switch it off (GitHub → Settings → Pages).
+- Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas
 
@@ -46,5 +43,8 @@ Nothing. One small commit is local and unpushed: explicit `workers_dev` / `previ
 - The site is a Cloudflare **Worker with static assets** (`wrangler.jsonc`), not a Pages project. The Worker name in `wrangler.jsonc` must match the name in the dashboard. Never delete `wrangler.jsonc`: without it `wrangler deploy` reconfigures the project and fails.
 - The Cloudflare build log can be read in the browser pane (the user is signed in to dash.cloudflare.com there). Cloudflare reports nothing back to GitHub.
 - Unknown URLs get the top-level `404.html` (the adapter's `fallback: '404.html'`) through `not_found_handling: "404-page"`.
-- **A push to `main` deploys to the live site.** Every push needs the user's go-ahead.
+- **A push to `main` deploys to the live site.** Every push needs the user's go-ahead. A push of the phase branch produces a preview URL and also needs the go-ahead.
 - The copyright line in `LICENSE` uses the GitHub handle `AthanasiusOfAlex`; the user may want their own name there.
+- **Phase 2:** `render.ts` and `Proposition.svelte` assume the terms *S* and *P* (a `TermPair` or null). The reduction needs propositions over any two of *S*, *M*, *P*; build that beside the Phase 1 code and do not bend the square's rendering to it.
+- **Phase 2:** notes 4.5 §1 and 4.3 §6 speak of "diez modos directos" of the second and third figures as the imperfect ones; the tool also covers the five of the fourth figure (the notes' own figure and item 5 reduce Bamalip). Not a conflict, but do not write "diez" in the app.
+- **Phase 2:** the conclusion of the first-figure syllogism has the subject of the new minor and the predicate of the new major. After a transposition that is *P*–*S*, which is why it must be reconverted; the rule falls out of the engine and needs no special case.
