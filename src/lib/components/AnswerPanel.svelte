@@ -25,7 +25,7 @@
 	} = $props();
 </script>
 
-<section class="panel" class:pending>
+<section class="panel" class:pending data-answer-panel>
 	{#if !pending && species}
 		<h2 class="panel-heading" aria-live="polite">
 			<span class="badge" aria-hidden="true">{species}</span>

@@ -10,7 +10,9 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			// 404.html makes Cloudflare Pages answer unknown URLs with a real 404
+			// instead of falling back to the home page.
+			adapter: adapter({ fallback: '404.html' })
 		})
 	],
 	test: {

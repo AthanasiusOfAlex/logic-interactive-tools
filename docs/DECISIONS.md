@@ -30,7 +30,7 @@ Dated log. Newest at the bottom. Do not reopen these without the user.
 - **Fonts:** EB Garamond (headings, propositions) and Source Sans 3 (interface), self-hosted through Fontsource.
 - **Colour scheme** follows the device (`prefers-color-scheme`); there is no manual toggle.
 - **Content files:** `es.ts` (shell), `cuadro.ts` (the square), `terminos.ts` (term pairs). No Spanish is hard-coded in components.
-- **Builder labels:** «Cuantificador» and «Cópula». **Short form of «indeterminada»:** «Ind.». Both pending the user's confirmation.
+- **Builder labels:** «Cuantificador» and «Cópula». **Short form of «indeterminada»:** «Ind.». Confirmed by the user on 2026-12-02, together with all other wording in `src/lib/content/`.
 - **Term bank:** only pairs whose materia is beyond dispute; contingent pairs use true accidents only (place, colour, posture, state, occupation, origin). «atenienses / franceses» and «hombres / blancos» are left out.
 
 ## 2026-12-02 — Exercises, progress and explore mode
@@ -40,6 +40,12 @@ Dated log. Newest at the bottom. Do not reopen these without the user.
 - **Relation lines** follow the course figure without its red: contraries solid, subcontraries dotted, subalternation with arrows, contradictories dashed. Highlight is the accent colour.
 - **Progress** counts only the first check of each exercise; using "Ver la solución" counts as an attempt that was not correct. A case never attempted has weight 2; otherwise `1 + 3 × (1 − correct/attempts)`.
 - **Explore mode** uses selection where the notes say "al pasar el cursor", since the app must work by tap. Euler diagrams shade the portion of P that the enunciation puts in play, as in the course figure, using the term colours (S blue, P green).
+
+## 2026-12-02 — Release
+
+- **Cloudflare Pages settings:** preset None, build command `npm run build`, output `build`, Node from `.node-version` (22). The SvelteKit preset is wrong for a static-adapter build.
+- **404:** the build ships a `404.html` (adapter fallback) so unknown URLs get a real 404 page in Spanish rather than the home page.
+- **Cloudflare recommends Workers Builds** for new Git-connected projects; we stay on Pages as the user chose. Revisit only if Pages is retired.
 
 ## Open, for later phases
 

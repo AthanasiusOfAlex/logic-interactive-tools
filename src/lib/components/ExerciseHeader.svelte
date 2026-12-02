@@ -66,6 +66,13 @@
 		color: var(--ink-soft);
 	}
 
+	/* On a phone the instructions give way so the square sits higher on the screen. */
+	@media (max-width: 40rem) {
+		.lead {
+			font-size: var(--text-base);
+		}
+	}
+
 	.segmented {
 		display: inline-flex;
 		margin-top: var(--space-2);

@@ -1,44 +1,42 @@
 # Handoff
 
-**Updated:** 2026-12-02 · **Branch:** `phase-1-cuadro` · **Last commit:** "Add progress tracking and the explore mode of the square" (see `git log -1`)
+**Updated:** 2026-12-02 · **Branch:** `main` (merged from `phase-1-cuadro`) · **Last commit:** "Final QA: keyboard focus, 404 page, release notes" (see `git log -1`)
 
 ## Where we are
 
-Phase 1. Everything buildable for the square is built and verified (M0–M9): shell, logic, content, the square diagram, both exercises, progress tracking and the explore mode. `npm run verify` passes (60 tests). What remains is M10 (final QA and release), plus the user's review of the Spanish wording (M4), which can be applied at any time.
+Phase 1 is built, verified and QA'd (M0–M9, and the QA half of M10). `npm run verify` passes (60 tests). The user has approved the look and all Spanish wording. What remains is the release itself: pushing `main` and connecting Cloudflare Pages.
 
 ## Done and verified
 
-- **M0–M3**: working system, scaffold, design system and shell (look approved by the user), logic core.
-- **M5 Square** `src/lib/components/Square.svelte`, `SquareCorner.svelte`, `Proposition.svelte`, `PieceChoice.svelte`, `TruthBadge.svelte`.
-- **M6 Construir** `/cuadro/construir`: tested in the browser at 375 px and desktop, light and dark, concrete and abstract terms; non-canonical hint, feedback, retry, solution and focus handling all work.
-- **M7 Inferir** `/cuadro/inferir`: all eight cases answered in the live page from an independent copy of the course table and accepted; wrong answers get the right rule; materia remark appears only for indeterminate corners with concrete terms.
-- **M8 Progress** `src/lib/logic/progress.ts`, `src/lib/stores/progress.svelte.ts`, `ProgressSummary.svelte` on `/cuadro`: first-attempt results per case in localStorage (`logica-interactiva:v1`), weaker cases weighted up, terms setting remembered, two-step reset. Tested in the browser.
-- **M9 Explorar** `/cuadro/explorar`: materia selector with truth badges, selectable corners and relations, Euler diagrams, existential-import note. Tested in the browser.
-- Shared exercise components: `ExerciseHeader`, `AnswerPanel`, `FeedbackList`, `ExerciseActions`.
+- **M0–M9**: working system, scaffold, design system and shell, logic core, Spanish content, the square diagram, Construir, Inferir, progress tracking, explore mode. See `ROADMAP.md`.
+- **M10 QA** (2026-12-02):
+  - No horizontal overflow at 320 px on any page.
+  - Keyboard only: logical tab order, skip link, arrow keys in choice groups, visible focus; a full exercise can be done without a pointer, and focus follows the selection to the next corner.
+  - Production build (`npm run preview`): all pages and deep links return 200, unknown URLs get a Spanish 404 page with status 404, exercises work in the built bundle.
+  - Build output: seven pages plus `404.html`, `_headers` (noindex), `robots.txt`, about 1 MB.
 
 ## In progress
 
-Nothing half-finished.
+Release. `phase-1-cuadro` is merged into `main` locally. **Not pushed.**
 
 ## Next actions
 
-1. **Wording review (M4)**: apply the user's corrections to `src/lib/content/` (see "Waiting on the user"), then tick M4.
-2. **M10 QA** (Fable): keyboard-only pass through both exercises and the explore page; screen-reader labels; check at 320 px; reduced motion; a production build served with `npm run preview`.
-3. **M10 Release** (needs the user): merge `phase-1-cuadro` into `main`, push to GitHub, and connect the repo in the Cloudflare Pages dashboard (framework preset SvelteKit, build command `npm run build`, output directory `build`; confirm the Node version against Cloudflare's current docs). Then check the live URL: pages load, deep links work, `X-Robots-Tag: noindex` is served.
-4. Phase 2 (Reducción) starts with its own planning session.
+1. **Push `main`** to GitHub once the user has decided about the repository's visibility (see "Waiting on the user").
+2. **Connect Cloudflare Pages** (the user does this in their Cloudflare account):
+   1. Cloudflare dashboard → **Workers & Pages** → **Create application** → at the bottom, the link to continue to Pages (**Get started** / **Continue to Pages**) → **Import an existing Git repository** → **GitHub** → select `logic-interactive-tools` → **Begin setup**.
+   2. Production branch: `main`.
+   3. Framework preset: **None**. Do not use the SvelteKit preset: it assumes another adapter and sets the output to `.svelte-kit/cloudflare`.
+   4. Build command: `npm run build`. Build output directory: `build`.
+   5. Node version comes from `.node-version` (22; SvelteKit 3 needs 22.17 or later, and Cloudflare's default is 22.x).
+   6. Optional: Settings → Build → Branch control → set the preview branch to **None** to stop preview deployments for other branches.
+3. **Check the live site:** home, `/cuadro/inferir` opened directly, an unknown URL gives the 404 page, and `curl -I <url>` shows `X-Robots-Tag: noindex, nofollow`. Then tick M10 and put the URL in the course notes where 3.5 says "[insertar enlace]".
+4. **Phase 2 (Reducción)** starts with its own planning session, on a new branch from `main`.
 
 ## Waiting on the user
 
-- **Spanish wording**, all in `src/lib/content/`: `terminos.ts` (30 term pairs), `cuadro.ts` (doctrine, rules, exercise and explore text), `es.ts` (shell), `progreso.ts` (progress). Points flagged for the teacher:
-  - Builder group labels «Cuantificador» and «Cópula» («Signo» is the scholastic term but already means the linguistic sign in the course).
-  - Short form of «indeterminada»: «Ind.».
-  - Existential import is stated of the universal as such (body of the notes' warning box), not only of the universal affirmative (its heading).
-  - Materia descriptions (`cuadro.materia.*.description`) to be checked against notes 3.2.
-  - The four readings of the Euler diagrams (`cuadro.explore.euler`) and the diagrams themselves, which shade the portion of P that the enunciation puts in play, following `logic-mooc/images/3.3-extension-aeio.svg`.
-  - Pairs to check: `atenienses-griegos` (necessary), `virtudes-buenas`, `pinos-altos`; the bare-noun E form («Ninguna ballena es mamífero»).
-  - «atenienses / franceses» and «hombres / blancos» were left out of the bank on purpose.
+- **Repository visibility.** `AthanasiusOfAlex/logic-interactive-tools` is **public** on GitHub. Pushing publishes the source, the Spanish content, `docs/` and the prototypes. The site itself stays unlisted either way. The user decides: push as is, or make the repository private first (Cloudflare Pages can deploy from a private repository).
+- **Cloudflare:** connecting the repository (step 2 above).
 - **Leftover folder:** `.scaffold-tmp/` (120 MB, git-ignored) is still on disk; a subagent's attempt to delete it was denied by the permission system, so it is left for the user to delete.
-- **Release:** go-ahead to push and to connect Cloudflare Pages.
 
 ## Gotchas
 
@@ -49,5 +47,7 @@ Nothing half-finished.
 - To read all 120 rendered sentences: `npx vitest run src/lib/content --silent=false`.
 - A dev server may already be running on port 5173 (`.claude/launch.json`, name `dev`).
 - The square is in course unit **3** (`../logic-mooc/course-notes/03-enunciacion/3.5-cuadro-oposiciones.md`), not unit 4.
-- Local Node is v26; `.node-version` says 24. Check Cloudflare's supported versions at M10.
+- Local Node is v26; `.node-version` says 22 for Cloudflare. SvelteKit 3 requires Node 22.17 or later.
+- Cloudflare now recommends Workers Builds over Pages for new Git-connected projects. Pages still works and is what the user chose; a migration guide exists if it is ever needed.
+- Cloudflare Pages falls back to the home page for unknown URLs unless the build has a top-level `404.html`; the adapter's `fallback: '404.html'` provides it.
 - Nothing has been pushed. Do not push or deploy without the user's go-ahead.

@@ -118,6 +118,13 @@ export const es = {
 		body: 'Esta parte todavía no está disponible.',
 		back: 'Volver al inicio'
 	},
+	error: {
+		notFoundTitle: 'Página no encontrada',
+		notFoundBody: 'La página que buscas no existe o ha cambiado de lugar.',
+		otherTitle: 'Algo ha fallado',
+		otherBody: 'No se ha podido mostrar esta página. Vuelve a intentarlo dentro de un momento.',
+		back: 'Volver al inicio'
+	},
 	footer: {
 		note: 'Material de apoyo para el curso de Lógica.'
 	}

@@ -90,6 +90,14 @@
 		document.getElementById(id)?.focus();
 	}
 
+	/** After the selection moves on, put keyboard focus on the new corner's first choice. */
+	async function focusPanel() {
+		await tick();
+		document
+			.querySelector<HTMLElement>('[data-answer-panel] [role="radio"][tabindex="0"]')
+			?.focus();
+	}
+
 	/**
 	 * Records the result, once per exercise, when it is first checked.
 	 */
@@ -157,6 +165,7 @@
 		if (!wasFormed && isFormed(answers[s])) {
 			selected = firstIncomplete(s);
 			if (selected === null) await focusById(checkId);
+			else await focusPanel();
 		}
 	}
 
