@@ -22,6 +22,7 @@
 		isTraditional,
 		operationsOf,
 		replay,
+		revisited,
 		shortestPath,
 		startBoard,
 		traditionalReduction,
@@ -209,8 +210,15 @@
 		if (outcome === 'refused' || outcome === 'dead-end') clean = false;
 		if (!result.ok) return;
 		const after = result.board;
-		boards = [...boards, after];
-		steps = [...steps, stepOf(operation, before, after)];
+		const back = revisited(boards, after);
+		if (back >= 0) {
+			// The board stands as it did before: the steps taken since then are undone.
+			boards = boards.slice(0, back + 1);
+			steps = steps.slice(0, back);
+		} else {
+			boards = [...boards, after];
+			steps = [...steps, stepOf(operation, before, after)];
+		}
 		if (operation.type === 'conclude') {
 			// The claim button is gone: the conclusion drawn is looked at before checking.
 			selected = 'conclusion';

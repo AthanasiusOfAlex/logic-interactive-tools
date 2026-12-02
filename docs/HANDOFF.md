@@ -1,6 +1,6 @@
 # Handoff
 
-**Updated:** 2026-12-02 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Add the page of the direct reduction (M5)" (see `git log -1`)
+**Updated:** 2026-12-02 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Remove the steps that a return of the board undoes" (see `git log -1`)
 
 ## Where we are
 
@@ -43,12 +43,13 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - `src/routes/reduccion/directa/+page.svelte`: the exercise. The first mood is drawn in `onMount` (nothing but the intro is prerendered); «Siguiente modo» draws the next with the weights of the progress store; «Elegir otro modo» (a `<details>` with `MoodPicker`) picks any of the thirteen. The board is the approved one, measured equal to the mock.
   - Progress: the flags `clean` and `recorded` of the page. A refusal, a dead end, a failed check, a hint or the solution spoil `clean`; the exercise is recorded once, at the first successful check or at «Ver la solución».
   - «Ver la solución» lays out the traditional reduction (`operationsOf(traditionalReduction(mood).reduction)`) with a neutral message. After a valid reduction that does not end where the traditional one does (`isTraditional`, new in `reduction.ts` with tests; only Darapti and Bamalip allow it), the traditional steps are listed under the panel.
+  - A step that brings the board back to an earlier state cuts the history and «Pasos» back to that state (`revisited`, `sameBoard` in `reduction.ts`, with tests). A bug found by the user: reconverting the conclusion simply again and again added a step each time. Fixed in the commit after M5.
   - Focus: a new mood focuses the original card; a claim that holds, the conclusion tile; a complete reduction or the solution, «Siguiente modo»; «Empezar de nuevo» and an undo that removes its own button, the first tile that can take focus.
   - `src/lib/components/MoodPicker.svelte` (`moods`, `current`, `onpick`, `label`): moods as buttons, grouped by whatever figures they have. Meant for «Los modos» too.
   - Small additions to the components: `StepList` is read-only without `onundo` and `onrestart`, and `heading={null}` drops its heading; `SyllogismCard` takes `headId`; `OperationsPanel` takes `nextId`; `WorkingSyllogism` takes `idPrefix` (tile ids `…-major`, `…-minor`, `…-conclusion`).
   - `reduccion.directa.picker` (`toggle`, `label`) in the content; `reduccionModes` marks `directa` available.
   - Checked in the browser: a clean reduction, one with a refusal, the solution, a dead end after the conclusion, Darapti by the other road, the picker and the board by keyboard alone, 1280 px and 320 px, light and dark, no overflow, no console errors.
-- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to M4 (commit 050d5f2). The M5 commit is local.
+- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to M4 (commit 050d5f2). The M5 commit and the fix after it are local.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -57,14 +58,14 @@ Nothing.
 
 ## Next actions
 
-1. **Put the M5 choices to the user** (`DECISIONS.md`, "Reducción directa (M5)") and the two new strings, «Elegir otro modo» and its accessible name «Modos que se reducen directamente»; mark them confirmed or change them.
+1. **Get the user's answer on the M5 choices** (`DECISIONS.md`, "Reducción directa (M5)") and the two new strings, «Elegir otro modo» and its accessible name «Modos que se reducen directamente»; they were put to the user on 2026-12-02, who tried the page and reported a bug before answering. Mark them confirmed or change them. Also to confirm: that a return to *any* earlier state of the board cuts the steps back, not only a return to the state just before.
 2. **M6 Reducción *ad absurdum*** (Opus · medium): `/reduccion/absurdum`, Baroco and Bocardo in four guided steps. The text is ready (`reduccion.absurdum`), the engine too (`absurdumOf`), and the look is the static sketch at the bottom of the deleted mock (commit 050d5f2): a stepper, the original with its propositions tagged, the Barbara as a second card, the question panel, the «contradice» box in the `--open` colour. Turn the stepper, the question panel and the box into components. The intro of the page (back link, title, lead) is still local to `directa/+page.svelte`, because `ExerciseHeader` differs from it slightly (its lead shrinks below 40rem, not 30rem, and its back link changes colour on hover); with a second page using it, make it a component.
 3. Then M7 (Los modos), M8 (hub), M9 (QA and release).
 
 ## Waiting on the user
 
 - Approval of the M5 choices (see "Next actions", 1).
-- Go-ahead to push the M5 commit on `phase-2-reduccion`.
+- Go-ahead to push the M5 commit and the fix after it on `phase-2-reduccion`.
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas

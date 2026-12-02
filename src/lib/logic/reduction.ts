@@ -162,6 +162,26 @@ export function replay(board: Board, operations: readonly Operation[]): Board[] 
 	return boards;
 }
 
+// ----- a board that comes back to where it stood ------------------------------------
+
+/** The same propositions in the same places, and the same conclusion drawn. */
+export function sameBoard(a: Board, b: Board): boolean {
+	if (a.perfect !== b.perfect) return false;
+	if (!sameProposition(a.major, b.major) || !sameProposition(a.minor, b.minor)) return false;
+	if (a.conclusion === null || b.conclusion === null) return a.conclusion === b.conclusion;
+	return sameProposition(a.conclusion, b.conclusion);
+}
+
+/**
+ * Where in a history the board already stood as it stands now, or -1. A step
+ * that brings the board back there has undone every step taken since: a
+ * simple conversion made twice, or the premises transposed twice. The steps
+ * taken are then the history up to that point, not the round trip.
+ */
+export function revisited(history: readonly Board[], board: Board): number {
+	return history.findIndex((earlier) => sameBoard(earlier, board));
+}
+
 // ----- the conclusion drawn and the conclusion reconverted --------------------------
 
 /**

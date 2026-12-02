@@ -112,6 +112,10 @@ Choices of the arbiter for the real page, **to be put to the user** when the pag
 - **Focus.** A new mood puts the focus on the original syllogism, so it is seen and announced. When the first-figure claim holds, the focus goes to the conclusion drawn and not to «Comprobar la reducción»: a keyboard user should look at the conclusion before checking it. When the reduction is complete, to «Siguiente modo».
 - **The page shows no statistics**; the hub will (M8), as in the square.
 
+Decided by the user on 2026-12-02, from a bug they found (the conclusion reconverted simply several times left a step for each time):
+
+- **A step that takes the board back to where it stood before removes the steps taken since**, instead of adding one: a simple conversion made twice, the premises transposed twice, or a longer round trip. «Pasos» is then always the road from the original syllogism to the board as it stands, without returns. The feedback line still comments on the operation itself. The arbiter extended the user's case (the step just before) to any earlier state of the board; `revisited` and `sameBoard` in `reduction.ts`.
+
 ## Open, for later phases
 
 - Phase 3: check the actual extension of *P* rather than the shorthand in notes 4.4 line 18, which misfires in figures 2 and 4.

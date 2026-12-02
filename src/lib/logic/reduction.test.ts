@@ -15,6 +15,8 @@ import {
 	operationsOf,
 	reconversionOf,
 	replay,
+	revisited,
+	sameBoard,
 	shortestPath,
 	startBoard,
 	traditionalReduction,
@@ -456,6 +458,54 @@ describe('checkComplete', () => {
 			ok: false,
 			reason: 'unreachable'
 		});
+	});
+});
+
+describe('a board that comes back to where it stood', () => {
+	const camestres = [TRANSPOSE, conv('major', 'simple'), CONCLUDE];
+
+	it('compares the propositions, their places and the conclusion', () => {
+		const start = startBoard(syl('camestres'));
+		expect(sameBoard(start, startBoard(syl('camestres')))).toBe(true);
+		expect(sameBoard(start, replay(start, [TRANSPOSE]).at(-1) as Board)).toBe(false);
+		expect(sameBoard(start, replay(start, [conv('minor', 'simple')]).at(-1) as Board)).toBe(false);
+		// Before and after the claim the premises are the same; the conclusion is not.
+		const [, , settled, concluded] = replay(start, camestres);
+		expect(sameBoard(settled, concluded)).toBe(false);
+	});
+
+	it('finds the earlier state that a step returns to', () => {
+		const history = replay(startBoard(syl('camestres')), [
+			...camestres,
+			conv('conclusion', 'simple')
+		]);
+		const step = (board: Board, operation: Operation) => {
+			const result = applyOperation(board, operation);
+			if (!result.ok) throw new Error('refused');
+			return result.board;
+		};
+		// The conclusion converted simply a second time: back to the conclusion drawn.
+		const back = step(history[4], conv('conclusion', 'simple'));
+		expect(revisited(history, back)).toBe(3);
+		// A conversion por accidente leads somewhere new.
+		const weakened = step(history[4], conv('conclusion', 'accidental'));
+		expect(revisited(history, weakened)).toBe(-1);
+	});
+
+	it('finds a return that takes more than one step', () => {
+		const start = startBoard(syl('cesare'));
+		// Transposed twice: back at the start.
+		const twice = replay(start, [TRANSPOSE, TRANSPOSE]);
+		expect(revisited(twice.slice(0, 2), twice[2])).toBe(0);
+		// Major converted, transposed, the same premise converted back, transposed again.
+		const round = replay(start, [
+			conv('major', 'simple'),
+			TRANSPOSE,
+			conv('minor', 'simple'),
+			TRANSPOSE
+		]);
+		expect(revisited(round.slice(0, 4), round[4])).toBe(0);
+		expect(revisited(round.slice(0, 3), round[3])).toBe(-1);
 	});
 });
 
