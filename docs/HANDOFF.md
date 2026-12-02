@@ -1,12 +1,12 @@
 # Handoff
 
-**Updated:** 2026-12-02 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Add the reference page of the moods (M7)" (see `git log -1`)
+**Updated:** 2026-12-02 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Add the hub of the reduction (M8)" (see `git log -1`)
 
 ## Where we are
 
 **Phase 1 is released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
-**Phase 2 (Reducción): M0 to M7 are done.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content, Reducción directa, Reducción ad absurdum, Los modos). The three modes work: `/reduccion/directa`, `/reduccion/absurdum` and `/reduccion/modos`. `/reduccion` is still the placeholder page, so they are reached only by their addresses; the hub comes in M8. The mock is deleted.
+**Phase 2 (Reducción): M0 to M8 are done; only QA and the release (M9) are left.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content, Reducción directa, Reducción ad absurdum, Los modos, Hub). The three modes work (`/reduccion/directa`, `/reduccion/absurdum`, `/reduccion/modos`) and are reached from the hub at `/reduccion`; the home card and the navigation open it. The mock is deleted.
 
 The live URL is deliberately **not written anywhere in this repository**: the repository is public and the site is unlisted. Find it in the Cloudflare dashboard (Workers & Pages → `logic-interactive-tools`), or ask the user.
 
@@ -63,7 +63,12 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - `MoodPicker` takes `heading(figure)` and `note(figure)`: with them each figure is a section of an index (class `indexed`); without them it renders as before. `WorkingSyllogism` without `onselect` is read-only (plain rows, no buttons); `selected` is optional.
   - Content: `modos.listLabel`, `modos.vowels(mood)` («vocales A-E-E»; it replaced the unused label «Vocales»), `modos.reduced` («Silogismo reducido») and `modos.announce(mood, traditional)`, with tests. `reduccionModes` marks `modos` available.
   - Checked in the browser: the 19 moods one by one against the table in `DOCTRINE.md` (steps, reduced syllogism, reconversion arrow, the two Barbaras), 1024 px and 320 px, light and dark, no overflow for any mood, the focus kept on the pill, the live text, the scroll on a phone, both `<details>`, no console errors; and the directa page after the extraction (picker unchanged, «Ver la solución» for Camestres).
-- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to M4 (commit 050d5f2). The commits of M5, its fix, M6 and M7 are local.
+- **Phase 2, M8 Hub and shell** (2026-12-02). By the arbiter directly (the brief would have been as long as the code). `npm run verify` passes with 195 tests. The one choice is in `DECISIONS.md` ("Hub (M8)") and **has not been confirmed by the user yet**.
+  - `src/lib/components/ToolHub.svelte` (`eyebrow`, `heading`, `intro`, `modesHeading`, `modes`, `exercises`): the page of a tool, taken out of the square's hub; it loads the progress in `onMount`. `src/routes/cuadro/+page.svelte` and `src/routes/reduccion/+page.svelte` are now a few lines each.
+  - `ProgressSummary` takes `rows` (`{ id: ExerciseId; title }`); it no longer knows the square. Each hub passes its exercises: the modes but «Explorar el cuadro» and «Los modos».
+  - `tools` in `es.ts` marks `reduccion` available: the home card says «Abrir».
+  - Checked in the browser: the hub at 1024 px and 320 px (no overflow), its three links, the two lines of progress, the square's hub rendering as before, the home page, no console errors.
+- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to M4 (commit 050d5f2). The commits of M5, its fix, M6, M7 and M8 are local.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -72,14 +77,14 @@ Nothing.
 
 ## Next actions
 
-1. **Get the user's answer on the M7 choices** (`DECISIONS.md`, "Los modos (M7)"), above all the first: a reduction shown whole (mood, steps, reduced syllogism) and not walked through one board at a time. Mark them confirmed or change them.
-2. **M8 Hub and shell** (Sonnet · medium): `/reduccion` with its three mode cards (`reduccionModes`, `ModeCard`, `es.reduccion`) and the progress summary for `directa` and `absurdum` (`ProgressSummary`, `progress.summary`); the home card and the navigation marked available (`tools` in `es.ts`). The square's hub, `src/routes/cuadro/+page.svelte`, is the model. «Los modos» records nothing, so it has no line in the summary.
-3. Then M9 (QA and release).
+1. **Get the user's answer on the choices of M7 and M8** (`DECISIONS.md`, "Los modos (M7)" and "Hub (M8)"), above all the first of M7: a reduction shown whole (mood, steps, reduced syllogism) and not walked through one board at a time. Mark them confirmed or change them.
+2. **M9 QA and release** (arbiter; the user gives the go-ahead): the whole of Phase 2 at 320 px, by keyboard only, in dark mode and in the production build (`npm run build`, then the `preview` server of `.claude/launch.json`); read every page once as a student would, from the home page. Then, with the go-ahead, push `phase-2-reduccion` for a preview URL, and merge to `main` (a push to `main` deploys).
+3. After the release: the notes 4.5 of the course can link to the tool (ask first), and Phase 3 starts with its own planning session.
 
 ## Waiting on the user
 
-- Approval of the M7 choices (see "Next actions", 1).
-- Go-ahead to push the commits of M5, its fix, M6 and M7 on `phase-2-reduccion`.
+- Approval of the choices of M7 and M8 (see "Next actions", 1).
+- Go-ahead to push the commits of M5, its fix, M6, M7 and M8 on `phase-2-reduccion`.
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas
@@ -115,3 +120,4 @@ Nothing.
 - **Phase 2:** `absurdumOf` also finds a reduction for six other imperfect moods (not through Barbara) and none for the other seven, where it would end in a contrary or need a conversion besides. Only Baroco and Bocardo are offered.
 - **Phase 2:** `/reduccion/modos` shows only the traditional reduction, also for Darapti and Bamalip. A mood has no address of its own yet (no `#camestres`), and the exercises do not link to it.
 - **Phase 2:** in the pane, after «Ver la solución» in a test of the directa page, put the saved `localStorage` value back (read it before, write it after): the solution is recorded as a failed first attempt.
+- **«Borrar el progreso» clears every tool**, from whichever hub it is pressed (`progress.reset()`); its question says «todo el progreso de este dispositivo».

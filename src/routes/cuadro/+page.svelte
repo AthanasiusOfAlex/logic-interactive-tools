@@ -1,59 +1,22 @@
 <script lang="ts">
-	import { es, cuadroModes } from '#lib/content/es.js';
-	import { onMount } from 'svelte';
-	import { progress } from '#lib/stores/progress.svelte.js';
-	import ProgressSummary from '#lib/components/ProgressSummary.svelte';
-	import ModeCard from '#lib/components/ModeCard.svelte';
+	import { es, cuadroModes, type ModeText } from '#lib/content/es.js';
+	import ToolHub from '#lib/components/ToolHub.svelte';
 
-	onMount(() => progress.load());
+	/** «Explorar el cuadro» is not an exercise: it keeps no stats. */
+	const exercises = cuadroModes.filter(
+		(m): m is ModeText<'construir' | 'inferir'> => m.id !== 'explorar'
+	);
 </script>
 
 <svelte:head>
 	<title>{es.cuadro.heading} · {es.app.name}</title>
 </svelte:head>
 
-<section class="intro">
-	<p class="eyebrow">{es.cuadro.eyebrow}</p>
-	<h1>{es.cuadro.heading}</h1>
-	<p class="lead">{es.cuadro.intro}</p>
-</section>
-
-<section class="modes">
-	<h2>{es.cuadro.modesHeading}</h2>
-	<div class="list">
-		{#each cuadroModes as mode (mode.id)}
-			<ModeCard {mode} />
-		{/each}
-	</div>
-</section>
-
-<ProgressSummary />
-
-<style>
-	.intro {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-4);
-		margin-bottom: var(--space-7);
-	}
-
-	.lead {
-		max-width: var(--measure);
-		font-size: var(--text-lg);
-		color: var(--ink-soft);
-	}
-
-	.modes {
-		max-width: 44rem;
-	}
-
-	h2 {
-		margin-bottom: var(--space-5);
-	}
-
-	.list {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-4);
-	}
-</style>
+<ToolHub
+	eyebrow={es.cuadro.eyebrow}
+	heading={es.cuadro.heading}
+	intro={es.cuadro.intro}
+	modesHeading={es.cuadro.modesHeading}
+	modes={cuadroModes}
+	{exercises}
+/>

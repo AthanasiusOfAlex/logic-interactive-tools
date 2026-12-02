@@ -36,7 +36,7 @@ Routes: `/reduccion` (hub), `/reduccion/directa`, `/reduccion/absurdum`, `/reduc
 - [x] **M5 Reducción directa** [O·medium]: the free board for the 13 moods, with undo and restart, the «primera figura» check, the drawn conclusion and its reconversion, hints, «Ver la solución», weighted choice of the next mood and a way to pick one.
 - [x] **M6 Reducción *ad absurdum*** [O·medium]: Baroco and Bocardo, guided step by step.
 - [x] **M7 Los modos** [O·medium]: the 19 moods by figure; choosing one shows its reduction step by step; the mnemonic consonants explained, as an option. Verified on 2026-12-02.
-- [ ] **M8 Hub and shell** [S·medium]: `/reduccion` with its mode cards and progress summary; the home card and navigation marked available.
+- [x] **M8 Hub and shell** [S·medium]: `/reduccion` with its mode cards and progress summary; the home card and navigation marked available. Verified on 2026-12-02.
 - [ ] **M9 QA and release** [F; user gives the go-ahead]: 320 px, keyboard only, dark mode, production build; push the branch for a preview URL; merge to `main`.
 
 ## Phase 3 — Resolución de silogismos

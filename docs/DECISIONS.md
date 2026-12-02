@@ -142,6 +142,14 @@ Choices of the arbiter for the page, **to be put to the user** when it is shown.
 - **Choosing a mood leaves the focus on its button**, so the list can be gone through by keyboard; a screen reader is told what is now shown («Camestres se reduce a Celarent.»), and on a phone the page scrolls to the mood.
 - **No link from a mood to its exercise yet**, and no address for a single mood (`/reduccion/modos#camestres`); both are possible later.
 
+## 2026-12-02 — Hub (M8)
+
+Choice of the arbiter, **to be put to the user**:
+
+- **«Borrar el progreso» stays one reset for the whole app.** Each hub shows only the progress of its own exercises (the square: «Construir» and «Inferir»; the reduction: «Reducción directa» and «Reducción ad absurdum»), but the button clears everything, as its approved question says: «¿Borrar todo el progreso de este dispositivo?». The alternative, a reset for each tool, would need new wording and is easy to add later.
+
+The hub itself follows the square's: the heading and lead of `es.reduccion`, the three mode cards under «Ejercicios y consulta», and «Tu progreso». «Los modos» records nothing and has no line there.
+
 ## Open, for later phases
 
 - Phase 3: check the actual extension of *P* rather than the shorthand in notes 4.4 line 18, which misfires in figures 2 and 4.

@@ -1,9 +1,13 @@
 <script lang="ts">
-	import { cuadroModes } from '#lib/content/es.js';
+	/**
+	 * «Tu progreso»: one line for each exercise given, and the reset. The reset
+	 * clears the progress of every tool, as its question says.
+	 */
 	import { progreso } from '#lib/content/progreso.js';
+	import type { ExerciseId } from '#lib/logic/progress.js';
 	import { progress } from '#lib/stores/progress.svelte.js';
 
-	const rows = cuadroModes.filter((m) => m.id === 'construir' || m.id === 'inferir');
+	let { rows }: { rows: readonly { id: ExerciseId; title: string }[] } = $props();
 
 	let confirming = $state(false);
 	let done = $state(false);
@@ -14,7 +18,7 @@
 		done = true;
 	}
 
-	function summaryOf(id: 'construir' | 'inferir') {
+	function summaryOf(id: ExerciseId) {
 		const { attempts, correct } = progress.summary(id);
 		return progreso.summary(attempts, correct);
 	}
@@ -27,7 +31,7 @@
 			{#each rows as row (row.id)}
 				<div class="row">
 					<dt>{row.title}</dt>
-					<dd>{summaryOf(row.id as 'construir' | 'inferir')}</dd>
+					<dd>{summaryOf(row.id)}</dd>
 				</div>
 			{/each}
 		</dl>

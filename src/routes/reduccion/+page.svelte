@@ -1,12 +1,22 @@
 <script lang="ts">
-	import { es, tools } from '#lib/content/es.js';
-	import Placeholder from '#lib/components/Placeholder.svelte';
+	import { es, reduccionModes, type ModeText } from '#lib/content/es.js';
+	import ToolHub from '#lib/components/ToolHub.svelte';
 
-	const tool = tools.find((t) => t.id === 'reduccion')!;
+	/** «Los modos» is a page to consult: it keeps no stats. */
+	const exercises = reduccionModes.filter(
+		(m): m is ModeText<'directa' | 'absurdum'> => m.id !== 'modos'
+	);
 </script>
 
 <svelte:head>
-	<title>{tool.title} · {es.app.name}</title>
+	<title>{es.reduccion.heading} · {es.app.name}</title>
 </svelte:head>
 
-<Placeholder eyebrow={tool.unit} title={tool.title} />
+<ToolHub
+	eyebrow={es.reduccion.eyebrow}
+	heading={es.reduccion.heading}
+	intro={es.reduccion.intro}
+	modesHeading={es.reduccion.modesHeading}
+	modes={reduccionModes}
+	{exercises}
+/>

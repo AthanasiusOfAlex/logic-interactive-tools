@@ -39,7 +39,7 @@ export const tools: readonly ToolText[] = [
 		description:
 			'Reduce los silogismos de la segunda, la tercera y la cuarta figura a los modos perfectos de la primera.',
 		unit: 'Unidad 4 · 4.5',
-		available: false
+		available: true
 	},
 	{
 		id: 'resolucion',
