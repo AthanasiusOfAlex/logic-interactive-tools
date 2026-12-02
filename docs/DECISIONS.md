@@ -45,6 +45,7 @@ Dated log. Newest at the bottom. Do not reopen these without the user.
 
 - **Cloudflare Pages settings:** preset None, build command `npm run build`, output `build`, Node from `.node-version` (22). The SvelteKit preset is wrong for a static-adapter build.
 - **404:** the build ships a `404.html` (adapter fallback) so unknown URLs get a real 404 page in Spanish rather than the home page.
+- **Open source:** the repository is public under the MIT license, with a README (user's decision). The site itself stays unlisted and noindexed.
 - **Cloudflare recommends Workers Builds** for new Git-connected projects; we stay on Pages as the user chose. Revisit only if Pages is retired.
 
 ## Open, for later phases
