@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { emptyProgress, record, sanitize, summarize, weights } from './progress';
+import {
+	EXERCISE_IDS,
+	emptyProgress,
+	record,
+	sanitize,
+	statsOf,
+	summarize,
+	weights,
+	withStats,
+	type ExerciseId
+} from './progress';
 
 describe('record', () => {
 	it('adds the first attempt and does not mutate', () => {
@@ -58,9 +68,50 @@ describe('sanitize', () => {
 		const data = {
 			version: 1,
 			cuadro: { construir: { A: { attempts: 3, correct: 2 } }, inferir: {} },
+			reduccion: {
+				directa: { cesare: { attempts: 4, correct: 3 } },
+				absurdum: { baroco: { attempts: 1, correct: 0 } }
+			},
 			settings: { terms: 'abstract' }
 		};
 		expect(sanitize(data)).toEqual(data);
+	});
+
+	it('reads data stored by Phase 1, which has no reduccion part', () => {
+		const stored = {
+			version: 1,
+			cuadro: {
+				construir: { A: { attempts: 3, correct: 2 } },
+				inferir: { AV: { attempts: 1, correct: 1 } }
+			},
+			settings: { terms: 'abstract' }
+		};
+		expect(sanitize(stored)).toEqual({
+			...stored,
+			reduccion: { directa: {}, absurdum: {} }
+		});
+	});
+
+	it('drops malformed entries inside reduccion', () => {
+		const out = sanitize({
+			version: 1,
+			reduccion: {
+				directa: {
+					cesare: { attempts: 2, correct: 1 },
+					festino: { attempts: -1, correct: 0 },
+					darapti: { attempts: 1, correct: 2 },
+					fesapo: { attempts: '3', correct: 1 },
+					bamalip: null
+				},
+				absurdum: 'nope'
+			}
+		});
+		expect(out.reduccion.directa).toEqual({ cesare: { attempts: 2, correct: 1 } });
+		expect(out.reduccion.absurdum).toEqual({});
+		expect(sanitize({ version: 1, reduccion: 'nope' }).reduccion).toEqual({
+			directa: {},
+			absurdum: {}
+		});
 	});
 
 	it('drops malformed entries and keeps the rest', () => {
@@ -87,5 +138,45 @@ describe('sanitize', () => {
 	it('handles partial data', () => {
 		const out = sanitize({ version: 1, settings: { terms: 'abstract' } });
 		expect(out).toEqual({ ...emptyProgress(), settings: { terms: 'abstract' } });
+	});
+});
+
+describe('exercise stats', () => {
+	const sample = {
+		...emptyProgress(),
+		cuadro: {
+			construir: { A: { attempts: 1, correct: 1 } },
+			inferir: { AV: { attempts: 2, correct: 1 } }
+		},
+		reduccion: {
+			directa: { cesare: { attempts: 3, correct: 2 } },
+			absurdum: { baroco: { attempts: 1, correct: 0 } }
+		}
+	};
+
+	it('starts empty', () => {
+		expect(emptyProgress().reduccion).toEqual({ directa: {}, absurdum: {} });
+		expect(EXERCISE_IDS).toEqual(['construir', 'inferir', 'directa', 'absurdum']);
+	});
+
+	it('statsOf reads the right part', () => {
+		expect(statsOf(sample, 'construir')).toBe(sample.cuadro.construir);
+		expect(statsOf(sample, 'inferir')).toBe(sample.cuadro.inferir);
+		expect(statsOf(sample, 'directa')).toBe(sample.reduccion.directa);
+		expect(statsOf(sample, 'absurdum')).toBe(sample.reduccion.absurdum);
+	});
+
+	it('withStats changes only that exercise and does not mutate', () => {
+		const snapshot = JSON.stringify(sample);
+		const stats = { X: { attempts: 5, correct: 5 } };
+		for (const id of EXERCISE_IDS) {
+			const next = withStats(sample, id, stats);
+			expect(statsOf(next, id), id).toEqual(stats);
+			for (const other of EXERCISE_IDS.filter((e): e is ExerciseId => e !== id)) {
+				expect(statsOf(next, other), `${id}/${other}`).toEqual(statsOf(sample, other));
+			}
+			expect(next.settings).toEqual(sample.settings);
+		}
+		expect(JSON.stringify(sample)).toBe(snapshot);
 	});
 });

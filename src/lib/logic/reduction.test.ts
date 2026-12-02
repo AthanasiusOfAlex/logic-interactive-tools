@@ -1,0 +1,412 @@
+import { describe, expect, it } from 'vitest';
+import type { Species } from './proposition';
+import type { ConversionKind, ConversionRefusal } from './conversion';
+import {
+	applyOperation,
+	canReach,
+	checkComplete,
+	checkFirstFigure,
+	decodeName,
+	hint,
+	isComplete,
+	operationsOf,
+	replay,
+	shortestPath,
+	startBoard,
+	traditionalReduction,
+	type Board,
+	type Operation,
+	type Premise,
+	type Reduction
+} from './reduction';
+import {
+	categorical,
+	moodById,
+	MOODS,
+	syllogismOf,
+	type Categorical,
+	type MoodId,
+	type TermId
+} from './syllogism';
+
+/** 'A:M-P' as a proposition. */
+function p(text: string): Categorical {
+	const [species, terms] = text.split(':');
+	const [subject, predicate] = terms.split('-');
+	return categorical(species as Species, subject as TermId, predicate as TermId);
+}
+
+const syl = (id: MoodId) => syllogismOf(moodById(id));
+const conv = (target: Premise | 'conclusion', kind: ConversionKind): Operation => ({
+	type: 'convert',
+	target,
+	kind
+});
+const TRANSPOSE: Operation = { type: 'transpose' };
+const CONCLUDE: Operation = { type: 'conclude' };
+
+/** The board after the operations; throws when one is refused. */
+function after(id: MoodId, operations: Operation[]): Board {
+	return replay(startBoard(syl(id)), operations).at(-1) as Board;
+}
+
+const direct = (
+	conversions: [Premise, ConversionKind][],
+	transpose: boolean,
+	perfect: MoodId,
+	reconversion: ConversionKind | null
+): Reduction => ({
+	conversions: conversions.map(([target, kind]) => ({ target, kind })),
+	transpose,
+	perfect,
+	reconversion
+});
+
+/** The thirteen traditional direct reductions. */
+const DIRECT: [MoodId, Reduction][] = [
+	['cesare', direct([['major', 'simple']], false, 'celarent', null)],
+	['camestres', direct([['minor', 'simple']], true, 'celarent', 'simple')],
+	['festino', direct([['major', 'simple']], false, 'ferio', null)],
+	['darapti', direct([['minor', 'accidental']], false, 'darii', null)],
+	['felapton', direct([['minor', 'accidental']], false, 'ferio', null)],
+	['disamis', direct([['major', 'simple']], true, 'darii', 'simple')],
+	['datisi', direct([['minor', 'simple']], false, 'darii', null)],
+	['ferison', direct([['minor', 'simple']], false, 'ferio', null)],
+	['bamalip', direct([], true, 'barbara', 'accidental')],
+	['camenes', direct([], true, 'celarent', 'simple')],
+	['dimaris', direct([], true, 'darii', 'simple')],
+	[
+		'fesapo',
+		direct(
+			[
+				['major', 'simple'],
+				['minor', 'accidental']
+			],
+			false,
+			'ferio',
+			null
+		)
+	],
+	[
+		'fresison',
+		direct(
+			[
+				['major', 'simple'],
+				['minor', 'simple']
+			],
+			false,
+			'ferio',
+			null
+		)
+	]
+];
+
+describe('traditionalReduction', () => {
+	it('reads the thirteen direct reductions off the names', () => {
+		for (const [id, reduction] of DIRECT) {
+			expect(traditionalReduction(moodById(id)), id).toEqual({ kind: 'direct', reduction });
+		}
+	});
+
+	it('Baroco and Bocardo go ad absurdum through Barbara', () => {
+		for (const id of ['baroco', 'bocardo'] as const) {
+			expect(traditionalReduction(moodById(id)), id).toEqual({
+				kind: 'absurdum',
+				perfect: 'barbara'
+			});
+		}
+	});
+
+	it('the perfect moods need none', () => {
+		for (const id of ['barbara', 'celarent', 'darii', 'ferio'] as const) {
+			expect(traditionalReduction(moodById(id)), id).toEqual({ kind: 'perfect' });
+		}
+	});
+});
+
+describe('the direct reductions on the board', () => {
+	it('replay completes, through the perfect mood of the table', () => {
+		for (const [id, reduction] of DIRECT) {
+			const s = syl(id);
+			const boards = replay(startBoard(s), operationsOf(reduction));
+			const last = boards[boards.length - 1];
+			expect(isComplete(last, s.conclusion), id).toBe(true);
+			expect(last.perfect, id).toBe(reduction.perfect);
+			const concludeAt = operationsOf(reduction).findIndex((o) => o.type === 'conclude') + 1;
+			const drawn = boards[concludeAt].conclusion;
+			const expected = reduction.transpose ? 'PS' : 'SP';
+			expect(drawn ? drawn.subject + drawn.predicate : null, id).toBe(expected);
+		}
+	});
+
+	it('the search and the mnemonic agree', () => {
+		for (const [id, reduction] of DIRECT) {
+			const s = syl(id);
+			expect(shortestPath(startBoard(s), s.conclusion), id).toEqual(operationsOf(reduction));
+		}
+	});
+
+	it('longer valid reductions complete too', () => {
+		const darapti = syl('darapti');
+		const a = replay(startBoard(darapti), [
+			conv('major', 'accidental'),
+			TRANSPOSE,
+			CONCLUDE,
+			conv('conclusion', 'simple')
+		]).at(-1) as Board;
+		expect(isComplete(a, darapti.conclusion)).toBe(true);
+		expect(a.perfect).toBe('darii');
+
+		const bamalip = syl('bamalip');
+		const b = replay(startBoard(bamalip), [
+			conv('major', 'accidental'),
+			conv('major', 'simple'),
+			TRANSPOSE,
+			CONCLUDE,
+			conv('conclusion', 'simple')
+		]).at(-1) as Board;
+		expect(isComplete(b, bamalip.conclusion)).toBe(true);
+		expect(b.perfect).toBe('darii');
+	});
+
+	it('Baroco and Bocardo cannot be reduced directly', () => {
+		for (const id of ['baroco', 'bocardo'] as const) {
+			const s = syl(id);
+			const start = startBoard(s);
+			expect(shortestPath(start, s.conclusion), id).toBeNull();
+			expect(canReach(start, s.conclusion), id).toBe(false);
+			expect(hint(start, s.conclusion), id).toBeNull();
+		}
+	});
+
+	it('an empty path and no hint on a complete board', () => {
+		const s = syl('cesare');
+		const done = after('cesare', [conv('major', 'simple'), CONCLUDE]);
+		expect(shortestPath(done, s.conclusion)).toEqual([]);
+		expect(hint(done, s.conclusion)).toBeNull();
+	});
+});
+
+describe('decodeName', () => {
+	it('reads Camestres letter by letter', () => {
+		expect(decodeName(moodById('camestres'))).toEqual([
+			{ letter: 'C', meaning: { type: 'perfect', mood: 'celarent' } },
+			{ letter: 'a', meaning: { type: 'species', of: 'major', species: 'A' } },
+			{ letter: 'm', meaning: { type: 'transpose' } },
+			{ letter: 'e', meaning: { type: 'species', of: 'minor', species: 'E' } },
+			{ letter: 's', meaning: { type: 'convert', target: 'minor', kind: 'simple' } },
+			{ letter: 't', meaning: null },
+			{ letter: 'r', meaning: null },
+			{ letter: 'e', meaning: { type: 'species', of: 'conclusion', species: 'E' } },
+			{ letter: 's', meaning: { type: 'convert', target: 'conclusion', kind: 'simple' } }
+		]);
+	});
+
+	it('the perfect moods have no operation letters', () => {
+		for (const id of ['barbara', 'celarent', 'darii', 'ferio'] as const) {
+			for (const { meaning } of decodeName(moodById(id))) {
+				expect(['convert', 'transpose', 'absurdum']).not.toContain(meaning?.type);
+			}
+		}
+	});
+
+	it('Baroco and Bocardo each have exactly one absurdum letter', () => {
+		for (const id of ['baroco', 'bocardo'] as const) {
+			const count = decodeName(moodById(id)).filter((l) => l.meaning?.type === 'absurdum');
+			expect(count, id).toHaveLength(1);
+		}
+	});
+
+	it('the letters give back the name', () => {
+		for (const mood of MOODS) {
+			expect(
+				decodeName(mood)
+					.map((l) => l.letter)
+					.join(''),
+				mood.name
+			).toBe(mood.name);
+		}
+	});
+});
+
+describe('checkFirstFigure', () => {
+	it('names the figure the premises stand in', () => {
+		for (const id of ['cesare', 'darapti', 'bamalip'] as const) {
+			const s = syl(id);
+			const figure = moodById(id).figure;
+			expect(checkFirstFigure(s.major, s.minor), id).toEqual({
+				ok: false,
+				reason: 'middle-misplaced',
+				figure
+			});
+		}
+	});
+
+	it('names the faults of a first-figure pair that is not legitimate', () => {
+		expect(checkFirstFigure(p('A:M-S'), p('E:P-M'))).toEqual({
+			ok: false,
+			reason: 'not-legitimate',
+			faults: ['minor-negative']
+		});
+		expect(checkFirstFigure(p('I:M-P'), p('I:S-M'))).toEqual({
+			ok: false,
+			reason: 'not-legitimate',
+			faults: ['major-particular']
+		});
+		expect(checkFirstFigure(p('O:M-P'), p('E:S-M'))).toEqual({
+			ok: false,
+			reason: 'not-legitimate',
+			faults: ['major-particular', 'minor-negative']
+		});
+	});
+
+	it('accepts a perfect mood', () => {
+		const verdict = checkFirstFigure(p('E:M-P'), p('A:S-M'));
+		expect(verdict.ok).toBe(true);
+		if (verdict.ok) {
+			expect(verdict.mood.id).toBe('celarent');
+			expect(verdict.conclusion).toEqual(p('E:S-P'));
+		}
+	});
+});
+
+describe('applyOperation refusals', () => {
+	const refusal = (board: Board, operation: Operation) => {
+		const result = applyOperation(board, operation);
+		if (result.ok) throw new Error('not refused');
+		return result.refusal;
+	};
+
+	it('refuses conversions the species does not admit', () => {
+		const baroco = startBoard(syl('baroco'));
+		for (const kind of ['simple', 'accidental'] as const) {
+			expect(refusal(baroco, conv('minor', kind)), kind).toEqual({
+				reason: 'conversion',
+				why: 'o-not-convertible' satisfies ConversionRefusal,
+				species: 'O'
+			});
+		}
+		expect(refusal(baroco, conv('major', 'simple'))).toMatchObject({ why: 'a-not-simple' });
+		const ferio = startBoard(syl('ferio'));
+		expect(refusal(ferio, conv('minor', 'accidental'))).toMatchObject({
+			why: 'i-not-accidental'
+		});
+	});
+
+	it('refuses to convert a conclusion that is not drawn yet', () => {
+		expect(refusal(startBoard(syl('cesare')), conv('conclusion', 'simple'))).toEqual({
+			reason: 'no-conclusion'
+		});
+	});
+
+	it('refuses to conclude when the middle is misplaced', () => {
+		expect(refusal(startBoard(syl('cesare')), CONCLUDE)).toEqual({
+			reason: 'figure',
+			verdict: { ok: false, reason: 'middle-misplaced', figure: 2 }
+		});
+	});
+
+	it('settles the premises once the conclusion is drawn', () => {
+		const done = after('cesare', [conv('major', 'simple'), CONCLUDE]);
+		for (const operation of [
+			conv('major', 'simple'),
+			conv('minor', 'accidental'),
+			TRANSPOSE,
+			CONCLUDE
+		]) {
+			expect(refusal(done, operation), operation.type).toEqual({ reason: 'premises-settled' });
+		}
+	});
+
+	it('flags only E converted accidentally as degenerate', () => {
+		const festino = startBoard(syl('festino'));
+		const bad = applyOperation(festino, conv('major', 'accidental'));
+		expect(bad.ok && bad.degenerate).toBe(true);
+		const good = applyOperation(festino, conv('major', 'simple'));
+		expect(good.ok && good.degenerate).toBe(false);
+		const darapti = applyOperation(startBoard(syl('darapti')), conv('minor', 'accidental'));
+		expect(darapti.ok && darapti.degenerate).toBe(false);
+	});
+
+	it('does not mutate the board it is given', () => {
+		const start = startBoard(syl('camestres'));
+		const snapshot = JSON.stringify(start);
+		for (const operation of [conv('minor', 'simple'), TRANSPOSE, CONCLUDE]) {
+			applyOperation(start, operation);
+		}
+		expect(JSON.stringify(start)).toBe(snapshot);
+	});
+
+	it('transposing twice returns to the same premises', () => {
+		const start = startBoard(syl('camestres'));
+		const twice = after('camestres', [TRANSPOSE, TRANSPOSE]);
+		expect(twice).toEqual(start);
+	});
+});
+
+describe('dead ends', () => {
+	it('weakening a universal premise loses the universal conclusion', () => {
+		const cesare = syl('cesare');
+		const weakened = after('cesare', [conv('minor', 'accidental')]);
+		expect(canReach(weakened, cesare.conclusion)).toBe(false);
+		expect(hint(weakened, cesare.conclusion)).toBeNull();
+		const festino = syl('festino');
+		const bad = after('festino', [conv('major', 'accidental')]);
+		expect(canReach(bad, festino.conclusion)).toBe(false);
+	});
+
+	it('a transposition is not a dead end', () => {
+		const cesare = syl('cesare');
+		const board = after('cesare', [TRANSPOSE]);
+		expect(canReach(board, cesare.conclusion)).toBe(true);
+		expect(hint(board, cesare.conclusion)?.type).toBeDefined();
+		expect(hint(board, cesare.conclusion)).not.toBeNull();
+	});
+});
+
+describe('checkComplete', () => {
+	it('asks for the first-figure claim first', () => {
+		const s = syl('cesare');
+		expect(checkComplete(startBoard(s), s.conclusion)).toEqual({
+			ok: false,
+			reason: 'no-conclusion'
+		});
+	});
+
+	it('accepts a finished reduction', () => {
+		const s = syl('cesare');
+		expect(
+			checkComplete(after('cesare', [conv('major', 'simple'), CONCLUDE]), s.conclusion)
+		).toEqual({ ok: true });
+	});
+
+	it('asks for the reconversion of the conclusion', () => {
+		const camestres = syl('camestres');
+		expect(
+			checkComplete(
+				after('camestres', [conv('minor', 'simple'), TRANSPOSE, CONCLUDE]),
+				camestres.conclusion
+			)
+		).toEqual({ ok: false, reason: 'needs-reconversion', kind: 'simple' });
+		const bamalip = syl('bamalip');
+		expect(checkComplete(after('bamalip', [TRANSPOSE, CONCLUDE]), bamalip.conclusion)).toEqual({
+			ok: false,
+			reason: 'needs-reconversion',
+			kind: 'accidental'
+		});
+	});
+
+	it('a conclusion weakened by reconversion is unreachable', () => {
+		const camestres = syl('camestres');
+		const board = after('camestres', [
+			conv('minor', 'simple'),
+			TRANSPOSE,
+			CONCLUDE,
+			conv('conclusion', 'accidental')
+		]);
+		expect(checkComplete(board, camestres.conclusion)).toEqual({
+			ok: false,
+			reason: 'unreachable'
+		});
+	});
+});

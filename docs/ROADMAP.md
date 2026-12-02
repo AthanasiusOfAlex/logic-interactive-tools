@@ -23,7 +23,7 @@ Branch `phase-2-reduccion`. The course's algorithmic method with step-by-step fe
 Routes: `/reduccion` (hub), `/reduccion/directa`, `/reduccion/absurdum`, `/reduccion/modos`.
 
 - [x] **M0 Planning** [F]: doctrine digest, decisions with the user, this list, branch.
-- [ ] **M1 Logic core** [F; tests S·low]. Pure TypeScript in `src/lib/logic/`:
+- [x] **M1 Logic core** [F; tests S·medium]. Pure TypeScript in `src/lib/logic/`. Verified on 2026-12-02: 121 tests.
   - `syllogism.ts`: terms *S*, *M*, *P*; a categorical proposition with any two of them; figure from the place of the middle; the table of the 19 moods; recognition of the four perfect moods. Written to be shared with Phase 3.
   - `conversion.ts`: simple and *por accidente*, with a reason code when a species does not admit it.
   - `reduction.ts`: board state, the operations (convert a premise, transpose, reconvert the conclusion), the first-figure check with its verdicts, whether the original conclusion can still be reached, the shortest reduction from any state, and the decoding of the mnemonic consonants.

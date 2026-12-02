@@ -15,6 +15,7 @@ export type TermsSetting = 'concrete' | 'abstract';
 export interface ProgressData {
 	version: 1;
 	cuadro: { construir: ExerciseStats; inferir: ExerciseStats };
+	reduccion: { directa: ExerciseStats; absurdum: ExerciseStats };
 	settings: { terms: TermsSetting };
 }
 
@@ -22,8 +23,41 @@ export function emptyProgress(): ProgressData {
 	return {
 		version: 1,
 		cuadro: { construir: {}, inferir: {} },
+		reduccion: { directa: {}, absurdum: {} },
 		settings: { terms: 'concrete' }
 	};
+}
+
+/** Every exercise that keeps stats. The ids are unique across the tools. */
+export type ExerciseId = 'construir' | 'inferir' | 'directa' | 'absurdum';
+
+export const EXERCISE_IDS: readonly ExerciseId[] = ['construir', 'inferir', 'directa', 'absurdum'];
+
+export function statsOf(data: ProgressData, exercise: ExerciseId): ExerciseStats {
+	switch (exercise) {
+		case 'construir':
+		case 'inferir':
+			return data.cuadro[exercise];
+		case 'directa':
+		case 'absurdum':
+			return data.reduccion[exercise];
+	}
+}
+
+/** Returns new data in which one exercise has the given stats. */
+export function withStats(
+	data: ProgressData,
+	exercise: ExerciseId,
+	stats: ExerciseStats
+): ProgressData {
+	switch (exercise) {
+		case 'construir':
+		case 'inferir':
+			return { ...data, cuadro: { ...data.cuadro, [exercise]: stats } };
+		case 'directa':
+		case 'absurdum':
+			return { ...data, reduccion: { ...data.reduccion, [exercise]: stats } };
+	}
 }
 
 /** Returns a new stats object with one more attempt for `key`. */
@@ -85,13 +119,21 @@ function sanitizeStats(value: unknown): ExerciseStats {
 	return result;
 }
 
-/** Turns whatever was read from storage into valid data, dropping what is malformed. */
+/**
+ * Turns whatever was read from storage into valid data, dropping what is
+ * malformed. Data stored before a tool existed simply lacks its part, which
+ * comes out empty: the version does not change when a tool is added.
+ */
 export function sanitize(value: unknown): ProgressData {
 	const data = emptyProgress();
 	if (!isRecord(value) || value.version !== 1) return data;
 	if (isRecord(value.cuadro)) {
 		data.cuadro.construir = sanitizeStats(value.cuadro.construir);
 		data.cuadro.inferir = sanitizeStats(value.cuadro.inferir);
+	}
+	if (isRecord(value.reduccion)) {
+		data.reduccion.directa = sanitizeStats(value.reduccion.directa);
+		data.reduccion.absurdum = sanitizeStats(value.reduccion.absurdum);
 	}
 	if (isRecord(value.settings) && value.settings.terms === 'abstract') {
 		data.settings.terms = 'abstract';

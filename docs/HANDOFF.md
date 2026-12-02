@@ -1,33 +1,43 @@
 # Handoff
 
-**Updated:** 2026-12-02 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Plan Phase 2: Reducción" (see `git log -1`)
+**Updated:** 2026-12-02 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Add the logic core of the reduction (M1)" (see `git log -1`)
 
 ## Where we are
 
 **Phase 1 is released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
-**Phase 2 (Reducción) is planned; no code is written yet.** The planning session read notes 4.5, 4.3, 3.6 and the table of the 19 moods, digested the doctrine into `DOCTRINE.md`, settled three choices with the user (`DECISIONS.md`, 2026-12-02, Phase 2 planning) and wrote milestones M0–M9 in `ROADMAP.md`.
+**Phase 2 (Reducción): M0 and M1 are done.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02, Phase 2 planning). The logic core is written and tested; nothing of it is on screen yet. `/reduccion` is still the placeholder page.
 
 The live URL is deliberately **not written anywhere in this repository**: the repository is public and the site is unlisted. Find it in the Cloudflare dashboard (Workers & Pages → `logic-interactive-tools`), or ask the user.
 
 ## Done and verified
 
 - **Phase 1, M0–M10**: see `ROADMAP.md`. Released on 2026-12-02.
-- **Phase 2, M0 Planning** (2026-12-02). The engine idea was checked with a throwaway search over the legal operations (convert a premise simply or *por accidente*, transpose, reconvert the conclusion): it finds the traditional reduction of each of the 13 directly reducible moods as the shortest one, and none for Baroco and Bocardo. Only Darapti and Bamalip have a second valid reduction. The script was not kept; M1 writes the real engine with tests.
+- **Phase 2, M0 Planning** (2026-12-02).
+- **Phase 2, M1 Logic core** (2026-12-02). `npm run verify` passes with 121 tests. In `src/lib/logic/`:
+  - `syllogism.ts`: terms, `Categorical`, figures, the 19 moods (`MOODS`, `syllogismOf`, `moodOf`), `perfectOf`, `contradictoryOf`. Meant to be shared with Phase 3.
+  - `conversion.ts`: `convert(p, 'simple' | 'accidental')` with a refusal code; E *por accidente* succeeds with `degenerate: true`.
+  - `reduction.ts`: the `Board` (premises, then the drawn conclusion), `applyOperation` (convert, transpose, conclude) with typed refusals, `checkFirstFigure`, `checkComplete`, the search (`shortestPath`, `canReach`, `hint`), `decodeName` and `traditionalReduction` (the consonants of each name).
+  - `absurdum.ts`: `absurdumOf` finds the supposition, the refuted premise and the Barbara.
+  - `exercises/reduccion.ts`: `DIRECT_MOODS` (13), `ABSURDUM_MOODS` (2), `generateReduction`. `exercises/random.ts` now holds the seeded generator and the weighted pick, moved out of `exercises/cuadro.ts`.
+  - `progress.ts`: `reduccion: { directa, absurdum }`, `statsOf`, `withStats`. Stored Phase 1 data still loads; the storage version is still 1.
+  - The tests hold the search against the consonants of the names and both against the table in `DOCTRINE.md`.
+- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to the planning commit. The M1 commit is local.
+- **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
 
-Nothing. `main` has one local commit that is not pushed ("Record the Phase 1 release": `wrangler.jsonc` warnings and docs). It can go out with the next push.
+Nothing.
 
 ## Next actions
 
-1. **M1 Logic core** (arbiter writes; tests go to a Sonnet subagent from the tables in `DOCTRINE.md`). Modules and acceptance tests are listed in `ROADMAP.md`. Read first: `src/lib/logic/proposition.ts`, `square.ts` (contradictories are there already), `progress.ts`, and the store in `src/lib/stores/progress.svelte.ts`, which is hard-wired to `data.cuadro` and must be widened.
-2. **M2 Board design**: a mock of the board in the browser for the user, at 320 px and laptop width, light and dark. The arbiter's proposals in `DECISIONS.md` are confirmed with the user at this point. The course figures to follow are `../logic-mooc/images/4.5-reduccion-directa.svg` and `4.5-reduccion-absurdum.svg`.
-3. Then M3 (Spanish content, Opus · high, user approves the wording) and the components.
+1. **M2 Board design** (arbiter designs; user approves). A mock of the board in the browser, at 320 px and laptop width, light and dark: the original syllogism, the working copy, a selected proposition with its operations, the list of steps taken, the feedback line. The course figures to follow are `../logic-mooc/images/4.5-reduccion-directa.svg` and `4.5-reduccion-absurdum.svg`. Show it to the user, and at the same time have the user confirm the arbiter's proposals in `DECISIONS.md`.
+2. **M3 Spanish content** (Opus · high; user approves the wording): a message for every verdict and refusal code of `reduction.ts` and `conversion.ts`. Can run in parallel with M2: it touches only `src/lib/content/`.
+3. Then M4: the shared components, and the progress store widened with `statsOf` and `withStats` (the store in `src/lib/stores/progress.svelte.ts` is still hard-wired to `data.cuadro`).
 
 ## Waiting on the user
 
-- **GitHub Pages is switched on for the repository** (since June 2026, source: `main`, root). It publishes the repository's files, including the README and the old prototypes, at the account's `github.io` address, without noindex. It is not the app. The user may want to switch it off (GitHub → Settings → Pages).
+- Go-ahead to push the M1 commit on `phase-2-reduccion`.
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas
@@ -48,3 +58,6 @@ Nothing. `main` has one local commit that is not pushed ("Record the Phase 1 rel
 - **Phase 2:** `render.ts` and `Proposition.svelte` assume the terms *S* and *P* (a `TermPair` or null). The reduction needs propositions over any two of *S*, *M*, *P*; build that beside the Phase 1 code and do not bend the square's rendering to it.
 - **Phase 2:** notes 4.5 §1 and 4.3 §6 speak of "diez modos directos" of the second and third figures as the imperfect ones; the tool also covers the five of the fourth figure (the notes' own figure and item 5 reduce Bamalip). Not a conflict, but do not write "diez" in the app.
 - **Phase 2:** the conclusion of the first-figure syllogism has the subject of the new minor and the predicate of the new major. After a transposition that is *P*–*S*, which is why it must be reconverted; the rule falls out of the engine and needs no special case.
+- **Phase 2:** on the board `major` and `minor` mean whichever premise stands first and second now, not the original ones. `Reduction.conversions` are stated on the original premises, before the transposition.
+- **Phase 2:** the search breaks ties by trying conversions before the transposition and the major before the minor (`CANDIDATES` in `reduction.ts`). The test "the search and the mnemonic agree" depends on that order.
+- **Phase 2:** `absurdumOf` also finds a reduction for six other imperfect moods (not through Barbara) and none for the other seven, where it would end in a contrary or need a conversion besides. Only Baroco and Bocardo are offered.
