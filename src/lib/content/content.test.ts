@@ -98,9 +98,7 @@ describe('cuadro', () => {
 
 	it('writes «e» instead of «y» before the letter I', () => {
 		expect(cuadro.rules.contradictory('E', 'I', 'F')).toMatch(/^E e I son contradictorias/);
-		expect(cuadro.rules['subcontrary-from-false']('O', 'I', 'F')).toMatch(
-			/^O e I son subcontrarias/
-		);
+		expect(cuadro.rules['subcontrary-from-false']('O', 'I')).toMatch(/^O e I son subcontrarias/);
 		expect(cuadro.rules.contradictory('I', 'E', 'V')).toMatch(/^I y E son contradictorias/);
 	});
 
