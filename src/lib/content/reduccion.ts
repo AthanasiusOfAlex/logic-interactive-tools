@@ -1,0 +1,681 @@
+/**
+ * Spanish text of the reduction tool (course notes 4.5, with 3.6, 4.3 and
+ * referencia-19-modos.md): the wording of a proposition over S, M and P, the
+ * labels of the board, and the instructions and feedback of its three modes.
+ *
+ * The terms S, M and P stand alone as words in every string, so that the UI
+ * can set them in italics and in their colours. Quoted propositions are in
+ * guillemets. The functions at the bottom map every outcome of the engine
+ * (src/lib/logic/reduction.ts, absurdum.ts) to its message; their switches end
+ * in a `never` check, so a new outcome cannot be added without a message.
+ */
+
+import type { ConversionKind, ConversionRefusal } from '../logic/conversion';
+import type { Absurdum } from '../logic/absurdum';
+import type { Species } from '../logic/proposition';
+import {
+	canReach,
+	type Board,
+	type CompletionVerdict,
+	type FailedFigureVerdict,
+	type FirstFigureFault,
+	type LetterMeaning,
+	type Operation,
+	type OperationResult,
+	type Premise,
+	type Refusal,
+	type Target
+} from '../logic/reduction';
+import { relationBetween, subalternRole } from '../logic/square';
+import {
+	contradictoryOf,
+	moodById,
+	type Categorical,
+	type Figure,
+	type Mood,
+	type MoodId,
+	type TermId
+} from '../logic/syllogism';
+import { cuadro } from './cuadro';
+
+// ----- A. the wording of a proposition over S, M and P ----------------------------
+
+export interface SpeciesWords {
+	/** «Todo», «Ningún», «Algún». */
+	quantifier: string;
+	/** «es» or «no es». */
+	copula: string;
+}
+
+const words = {
+	A: { quantifier: 'Todo', copula: 'es' },
+	E: { quantifier: 'Ningún', copula: 'es' },
+	I: { quantifier: 'Algún', copula: 'es' },
+	O: { quantifier: 'Algún', copula: 'no es' }
+} as const satisfies Record<Species, SpeciesWords>;
+
+/** The four parts of a proposition, in the order they are written. */
+export interface PropositionParts {
+	quantifier: string;
+	subject: TermId;
+	copula: string;
+	predicate: TermId;
+}
+
+/** The parts of a proposition, for a component that sets each in its column. */
+export function parts(p: Categorical): PropositionParts {
+	const { quantifier, copula } = words[p.species];
+	return { quantifier, subject: p.subject, copula, predicate: p.predicate };
+}
+
+/** The proposition as plain text: «Todo S es P» without the guillemets. */
+export function sentence(p: Categorical): string {
+	const { quantifier, subject, copula, predicate } = parts(p);
+	return `${quantifier} ${subject} ${copula} ${predicate}`;
+}
+
+/** The proposition in guillemets, as it is quoted inside a message. */
+export function quoted(p: Categorical): string {
+	return `«${sentence(p)}»`;
+}
+
+// ----- B. shared labels ---------------------------------------------------------------
+
+const ordinals = { 1: '1.ª', 2: '2.ª', 3: '3.ª', 4: '4.ª' } as const satisfies Record<
+	Figure,
+	string
+>;
+
+/** The place of the middle in each figure (notes 4.3 §2). */
+const middlePlaces = {
+	1: 'sub-prae',
+	2: 'prae-prae',
+	3: 'sub-sub',
+	4: 'prae-sub'
+} as const satisfies Record<Figure, string>;
+
+/** Where the middle stands, as it completes «el medio es ___». */
+const middleWhere = {
+	1: 'sujeto en la mayor y predicado en la menor',
+	2: 'predicado en ambas premisas',
+	3: 'sujeto en ambas premisas',
+	4: 'predicado en la mayor y sujeto en la menor'
+} as const satisfies Record<Figure, string>;
+
+/** Row labels of a syllogism, as set in the role column. */
+const roles = {
+	major: 'Mayor',
+	minor: 'Menor',
+	conclusion: 'Concl.'
+} as const satisfies Record<Target, string>;
+
+/** The same, written out, for screen readers. */
+const rolesFull = {
+	major: 'Mayor',
+	minor: 'Menor',
+	conclusion: 'Conclusión'
+} as const satisfies Record<Target, string>;
+
+/** The roles inside a sentence. */
+const the = {
+	major: 'la mayor',
+	minor: 'la menor',
+	conclusion: 'la conclusión'
+} as const satisfies Record<Target, string>;
+
+/** The kind of a conversion, as in «Convertir la mayor (simple)». */
+const conversionKinds = {
+	simple: 'simple',
+	accidental: 'por accidente'
+} as const satisfies Record<ConversionKind, string>;
+
+/** The kind as an adverb, inside a sentence: «se convierte simplemente». */
+const conversionAdverbs = {
+	simple: 'simplemente',
+	accidental: 'por accidente'
+} as const satisfies Record<ConversionKind, string>;
+
+const terms = {
+	S: 'término menor',
+	M: 'medio',
+	P: 'término mayor'
+} as const satisfies Record<TermId, string>;
+
+const shared = {
+	/** «2.ª figura». */
+	figure: (f: Figure) => `${ordinals[f]} figura`,
+	/** Headings of the figures in «Los modos». */
+	figureNames: {
+		1: 'Primera figura',
+		2: 'Segunda figura',
+		3: 'Tercera figura',
+		4: 'Cuarta figura'
+	} satisfies Record<Figure, string>,
+	middlePlaces,
+	roles,
+	rolesFull,
+	the,
+	terms,
+	conversionKinds,
+	original: 'Silogismo original',
+	working: 'Tu reducción',
+	/** The empty conclusion row of the working copy. */
+	noConclusion: 'aún sin conclusión',
+	/** The row under the conclusion drawn, once it has been converted. */
+	reconverted: 'Conclusión reconvertida',
+	goal: 'Meta: primera figura',
+	/** Text alternative of the small sketch of sub-prae next to the goal. */
+	goalSketch: 'El medio, sujeto en la mayor y predicado en la menor: sub-prae.',
+	/** Accessible name of the arrow from the conclusion drawn to the reconverted one. */
+	reconversionArrow: (kind: ConversionKind) => `Conversión ${conversionKinds[kind]}`,
+	/** Screen-reader text of a row of the working copy: «Menor: Ningún S es M, seleccionada». */
+	rowLabel: (role: Target | 'reconverted', p: Categorical | null, selected = false) => {
+		const name = role === 'reconverted' ? 'Conclusión reconvertida' : rolesFull[role];
+		const text = p === null ? `${name}: todavía vacía` : `${name}: ${sentence(p)}`;
+		return selected ? `${text}, seleccionada` : text;
+	},
+	/** Screen-reader text of the term legend: «S, término menor». */
+	termLabel: (t: TermId) => `${t}, ${terms[t]}`,
+	next: 'Siguiente modo',
+	restart: 'Empezar de nuevo'
+};
+
+// ----- C. reducción directa -----------------------------------------------------------
+
+/** «convierte simplemente la mayor», «reconvierte por accidente la conclusión». */
+function convertImperative(target: Target, kind: ConversionKind): string {
+	const verb = target === 'conclusion' ? 'reconvierte' : 'convierte';
+	return `${verb} ${conversionAdverbs[kind]} ${the[target]}`;
+}
+
+/** The converse that a refused conversion would give, with the quantity kept. */
+function swapped(p: Categorical): Categorical {
+	return { species: p.species, subject: p.predicate, predicate: p.subject };
+}
+
+/**
+ * Why a species does not admit a conversion (notes 3.6 §4). `kind` is the
+ * conversion that was asked for.
+ */
+const conversionRefusals = {
+	'a-not-simple': (p: Categorical) =>
+		`La A no se convierte simplemente: ${quoted(swapped(p))} tomaría ${p.predicate} universalmente, cuando en ${quoted(p)} solo está tomado particularmente.`,
+	'i-not-accidental': () =>
+		'La I no se convierte por accidente: esa conversión rebaja una universal a particular, y la I ya es particular.',
+	'o-not-convertible': (p: Categorical, kind: ConversionKind) =>
+		kind === 'simple'
+			? `La O no se convierte, ni simplemente ni por accidente: ${quoted(swapped(p))} tomaría ${p.subject} universalmente, cuando en ${quoted(p)} solo está tomado particularmente.`
+			: 'La O no se convierte, ni simplemente ni por accidente: la conversión por accidente rebaja una universal a particular, y la O ya es particular.'
+} as const satisfies Record<ConversionRefusal, (p: Categorical, kind: ConversionKind) => string>;
+
+/** The special laws of the first figure (notes 4.3 §2), as they complete «donde ___». */
+const firstFigureLaws = {
+	'major-particular': 'la mayor no puede ser particular',
+	'minor-negative': 'la menor no puede ser negativa'
+} as const satisfies Record<FirstFigureFault, string>;
+
+const directa = {
+	title: 'Reducción directa',
+	instructions:
+		'Lleva el silogismo a un modo de la primera figura con los mismos términos: convierte y transpón las premisas hasta que el medio quede sub-prae. La reducción termina cuando llegas a la conclusión original.',
+
+	panel: {
+		/** Panel heading with nothing selected. */
+		convertHeading: 'Convertir',
+		/** Panel heading with a proposition selected: «Convertir la mayor». */
+		convert: (t: Target) => `Convertir ${the[t]}`,
+		/** Shown with nothing selected. */
+		prompt: 'Selecciona una proposición para convertirla.',
+		simple: 'Simplemente',
+		accidental: 'Por accidente',
+		premises: 'Las premisas',
+		transpose: 'Transponer',
+		conclude: 'Ya está en primera figura',
+		check: 'Comprobar la reducción',
+		next: shared.next
+	},
+
+	steps: {
+		heading: 'Pasos',
+		none: 'Todavía no has dado ningún paso.',
+		undo: 'Deshacer',
+		restart: shared.restart,
+		/** «Convertir la mayor (simple)», «Reconvertir la conclusión (simple)». */
+		convert: (t: Target, k: ConversionKind) =>
+			`${t === 'conclusion' ? 'Reconvertir' : 'Convertir'} ${the[t]} (${conversionKinds[k]})`,
+		transpose: 'Transponer las premisas',
+		/** «Primera figura: Celarent». */
+		conclude: (mood: MoodId) => `Primera figura: ${moodById(mood).name}`
+	},
+
+	help: {
+		hint: 'Pista',
+		solution: 'Ver la solución',
+		letters: 'Las letras del nombre'
+	},
+
+	feedback: {
+		/** A conversion applied, on a premise or on the conclusion. */
+		converted: (t: Target, k: ConversionKind, from: Categorical, to: Categorical) =>
+			t === 'conclusion'
+				? `La conclusión ${quoted(from)} se reconvierte ${conversionAdverbs[k]} en ${quoted(to)}.`
+				: `${t === 'major' ? 'La mayor' : 'La menor'}, ${quoted(from)}, se convierte ${conversionAdverbs[k]} en ${quoted(to)}.`,
+		/** E por accidente: legitimate, but it only weakens (notes 3.6, «conversiones degeneradas»). */
+		degenerate: (from: Categorical, to: Categorical) =>
+			`${quoted(from)} se convierte por accidente en ${quoted(to)}. Esa conversión existe, pero no es útil: solo debilita la proposición.`,
+		/** Deliberately silent about the conclusion: the student must notice that it will need reconverting. */
+		transposed:
+			'Premisas transpuestas: la que era la menor hace ahora de mayor, y la mayor de menor.',
+		/** The first-figure claim holds. */
+		concluded: (mood: MoodId, conclusion: Categorical) =>
+			`Así es: el medio está sub-prae y las premisas forman un ${moodById(mood).name}, que concluye ${quoted(conclusion)}.`,
+		refusals: {
+			conversion: conversionRefusals,
+			'premises-settled':
+				'La conclusión ya está sacada: las premisas no se modifican más. Para cambiarlas, deshaz los pasos necesarios.',
+			'no-conclusion':
+				'Aún no hay conclusión que convertir: la conclusión se saca cuando las premisas forman un modo de la primera figura.'
+		},
+		/** The first-figure claim fails: the middle is not sub-prae. The one message that names the figure. */
+		misplaced: (f: Exclude<Figure, 1>) =>
+			`El medio aún no está sub-prae: es ${middleWhere[f]}, así que las premisas están en la ${ordinals[f]} figura (${middlePlaces[f]}).`,
+		/** The first-figure claim fails: sub-prae, but not one of the four perfect moods. */
+		notLegitimate: (faults: readonly FirstFigureFault[]) => {
+			const lead =
+				'El medio está sub-prae, pero las premisas no forman un modo legítimo de la primera figura';
+			const major = faults.includes('major-particular');
+			const minor = faults.includes('minor-negative');
+			if (major && minor)
+				return `${lead}, donde la mayor no puede ser particular, ni la menor negativa.`;
+			if (major) return `${lead}, donde ${firstFigureLaws['major-particular']}.`;
+			if (minor) return `${lead}, donde ${firstFigureLaws['minor-negative']}.`;
+			return `${lead}.`;
+		},
+		/** Said at once after a legitimate operation that leaves the original conclusion out of reach. */
+		deadEnd: (degenerate: boolean) =>
+			degenerate
+				? 'La E se convierte por accidente, pero esa conversión no es útil: debilita la proposición, y desde aquí ya no se llega a la conclusión original. Deshaz el último paso.'
+				: 'El paso es legítimo, pero desde aquí ya no se puede llegar a la conclusión original. Deshaz el último paso.',
+		completion: {
+			'no-conclusion':
+				'La reducción aún no está terminada: las premisas todavía no han dado ninguna conclusión.',
+			/** «Falta reconvertir la conclusión»; which conversion is left to the hint. */
+			'needs-reconversion': (now: Categorical, goal: Categorical) =>
+				`Falta reconvertir la conclusión: ${quoted(now)} todavía no es la conclusión original, ${quoted(goal)}.`,
+			unreachable: (now: Categorical, goal: Categorical) =>
+				`De ${quoted(now)} ya no se puede llegar a la conclusión original, ${quoted(goal)}. Deshaz pasos o empieza de nuevo.`
+		},
+		/** The reduction is finished. */
+		complete: (mood: MoodId, perfect: MoodId) =>
+			`Reducción completa: ${moodById(mood).name} se reduce a ${moodById(perfect).name}, con los mismos términos.`,
+		/**
+		 * After a valid reduction that is not the traditional one (only Darapti and
+		 * Bamalip allow it); the page then lists the traditional steps.
+		 */
+		traditional: (mood: MoodId, perfect: MoodId) =>
+			`Tu reducción es válida, aunque no es la tradicional. La tradicional reduce ${moodById(mood).name} a ${moodById(perfect).name} con estos pasos:`,
+		/** After «Ver la solución». */
+		solutionShown: 'Se muestra la solución: repasa sus pasos.'
+	},
+
+	/** The hint for each kind of next operation (`hint` in reduction.ts). */
+	hints: {
+		convert: (t: Target, k: ConversionKind) => `Pista: ${convertImperative(t, k)}.`,
+		transpose: 'Pista: transpón las premisas.',
+		conclude: 'Pista: las premisas ya están en la primera figura.',
+		check: 'Pista: ya tienes la conclusión original. Comprueba la reducción.',
+		deadEnd:
+			'Pista: desde aquí ya no se puede llegar a la conclusión original. Deshaz pasos o empieza de nuevo.'
+	},
+
+	/** The letters of the name (notes 4.3 §4 and the box of 4.5 §2). */
+	letters: {
+		heading: 'Las letras del nombre',
+		optional:
+			'Las letras del nombre son un recurso opcional: indican cómo reducir el modo, pero se puede reducir sin ellas.',
+		/** Screen-reader text of the spelled name. */
+		spelled: (mood: MoodId) => `Las letras de ${moodById(mood).name}`
+	}
+};
+
+/** What one letter of a name says, as a line of the list next to the letter. */
+export function letterText(meaning: LetterMeaning, mood: Mood): string {
+	switch (meaning.type) {
+		case 'perfect':
+			return meaning.mood === mood.id
+				? 'la inicial de un modo perfecto: no hay nada que reducir'
+				: `el modo perfecto al que se reduce: ${moodById(meaning.mood).name}`;
+		case 'species':
+			return `${the[meaning.of]}: ${meaning.species}, ${cuadro.species[meaning.species].name}`;
+		case 'convert':
+			return `${meaning.target === 'conclusion' ? 'reconvertir' : 'convertir'} ${conversionAdverbs[meaning.kind]} ${the[meaning.target]}`;
+		case 'transpose':
+			return 'transponer las premisas (mutare)';
+		case 'absurdum':
+			return 'solo cabe la reducción ad absurdum';
+		default: {
+			const unreachable: never = meaning;
+			return unreachable;
+		}
+	}
+}
+
+/** The label of an operation in the list of steps. `perfect` names the mood a claim reached. */
+export function stepLabel(operation: Operation, perfect: MoodId | null): string {
+	switch (operation.type) {
+		case 'convert':
+			return directa.steps.convert(operation.target, operation.kind);
+		case 'transpose':
+			return directa.steps.transpose;
+		case 'conclude':
+			return perfect === null ? 'Primera figura' : directa.steps.conclude(perfect);
+		default: {
+			const unreachable: never = operation;
+			return unreachable;
+		}
+	}
+}
+
+/** The reason a refused operation was refused. `before` is the board it was tried on. */
+export function refusalText(refusal: Refusal, operation: Operation, before: Board): string {
+	switch (refusal.reason) {
+		case 'conversion': {
+			if (operation.type !== 'convert') throw new Error('Only a conversion is refused as one');
+			const p = before[operation.target];
+			if (p === null) throw new Error('A refused conversion needs a proposition');
+			return conversionRefusals[refusal.why](p, operation.kind);
+		}
+		case 'premises-settled':
+			return directa.feedback.refusals['premises-settled'];
+		case 'no-conclusion':
+			return directa.feedback.refusals['no-conclusion'];
+		case 'figure':
+			return figureRefusalText(refusal.verdict);
+		default: {
+			const unreachable: never = refusal;
+			return unreachable;
+		}
+	}
+}
+
+function figureRefusalText(verdict: FailedFigureVerdict): string {
+	switch (verdict.reason) {
+		case 'middle-misplaced':
+			return directa.feedback.misplaced(verdict.figure);
+		case 'not-legitimate':
+			return directa.feedback.notLegitimate(verdict.faults);
+		default: {
+			const unreachable: never = verdict;
+			return unreachable;
+		}
+	}
+}
+
+/**
+ * What the feedback line says after an operation, and of what kind it is:
+ *  - applied: a conversion or a transposition was made;
+ *  - concluded: the first-figure claim held;
+ *  - refused: the operation was not made;
+ *  - dead-end: it was made, but the original conclusion is now out of reach.
+ */
+export type OperationOutcome = 'applied' | 'concluded' | 'refused' | 'dead-end';
+
+export interface OperationFeedback {
+	outcome: OperationOutcome;
+	text: string;
+}
+
+export function operationFeedback(
+	before: Board,
+	operation: Operation,
+	result: OperationResult,
+	goal: Categorical
+): OperationFeedback {
+	if (!result.ok) {
+		return { outcome: 'refused', text: refusalText(result.refusal, operation, before) };
+	}
+	const after = result.board;
+	if (!canReach(after, goal)) {
+		return { outcome: 'dead-end', text: directa.feedback.deadEnd(result.degenerate) };
+	}
+	switch (operation.type) {
+		case 'convert': {
+			const from = before[operation.target];
+			const to = after[operation.target];
+			if (from === null || to === null) throw new Error('A conversion needs a proposition');
+			const text = result.degenerate
+				? directa.feedback.degenerate(from, to)
+				: directa.feedback.converted(operation.target, operation.kind, from, to);
+			return { outcome: 'applied', text };
+		}
+		case 'transpose':
+			return { outcome: 'applied', text: directa.feedback.transposed };
+		case 'conclude': {
+			if (after.perfect === null || after.conclusion === null) {
+				throw new Error('A claim that holds draws a conclusion');
+			}
+			return {
+				outcome: 'concluded',
+				text: directa.feedback.concluded(after.perfect, after.conclusion)
+			};
+		}
+		default: {
+			const unreachable: never = operation;
+			return unreachable;
+		}
+	}
+}
+
+/** The answer to «Comprobar la reducción». */
+export function completionText(
+	verdict: CompletionVerdict,
+	mood: Mood,
+	board: Board,
+	goal: Categorical
+): string {
+	if (verdict.ok) {
+		if (board.perfect === null) throw new Error('A complete reduction has a perfect mood');
+		return directa.feedback.complete(mood.id, board.perfect);
+	}
+	switch (verdict.reason) {
+		case 'no-conclusion':
+			return directa.feedback.completion['no-conclusion'];
+		case 'needs-reconversion':
+		case 'unreachable': {
+			if (board.conclusion === null) throw new Error('The verdict needs a conclusion');
+			return directa.feedback.completion[verdict.reason](board.conclusion, goal);
+		}
+		default: {
+			const unreachable: never = verdict;
+			return unreachable;
+		}
+	}
+}
+
+/**
+ * The hint for the next operation of a shortest way to the goal (`hint` in
+ * reduction.ts). `complete` tells a finished board (no operation left) from a
+ * dead end (no operation possible).
+ */
+export function hintText(next: Operation | null, complete: boolean): string {
+	if (next === null) return complete ? directa.hints.check : directa.hints.deadEnd;
+	switch (next.type) {
+		case 'convert':
+			return directa.hints.convert(next.target, next.kind);
+		case 'transpose':
+			return directa.hints.transpose;
+		case 'conclude':
+			return directa.hints.conclude;
+		default: {
+			const unreachable: never = next;
+			return unreachable;
+		}
+	}
+}
+
+// ----- D. reducción ad absurdum -------------------------------------------------------
+
+/**
+ * Why a proposition over the terms of the conclusion, other than its
+ * contradictory, does not suppose the conclusion false. Uses the vocabulary of
+ * the square (notes 3.5).
+ */
+function notTheSupposition(chosen: Categorical, conclusion: Categorical): string {
+	if (chosen.species === conclusion.species) {
+		return `${quoted(chosen)} es la conclusión misma. Suponerla falsa es tomar su contradictoria.`;
+	}
+	const relation = relationBetween(chosen.species, conclusion.species);
+	const name = cuadro.relationOf(chosen.species, conclusion.species);
+	const lead = `${quoted(chosen)} es la ${name} de la conclusión`;
+	const take = 'Hay que tomar la contradictoria de la conclusión.';
+	switch (relation) {
+		case 'contradictory':
+			throw new Error('The contradictory is the right answer');
+		case 'contrary':
+			return `${lead}: pueden ser falsas las dos a la vez, así que suponerla dice más que negar la conclusión. ${take}`;
+		case 'subcontrary':
+			return `${lead}: pueden ser verdaderas las dos a la vez, así que suponerla no niega la conclusión. ${take}`;
+		case 'subalternation':
+			return subalternRole(chosen.species) === 'subalternant'
+				? `${lead}: si fuera verdadera, también lo sería la conclusión. ${take}`
+				: `${lead}: pueden ser verdaderas las dos a la vez, así que suponerla no niega la conclusión. ${take}`;
+		default: {
+			const unreachable: never = relation;
+			return unreachable;
+		}
+	}
+}
+
+const absurdum = {
+	title: 'Reducción ad absurdum',
+	instructions:
+		'Baroco y Bocardo solo se reducen ad absurdum. Supón falsa la conclusión y muestra que, con las premisas concedidas, eso lleva a una contradicción.',
+
+	/** The four steps, as named in the stepper. */
+	stepNames: [
+		'Negar la conclusión',
+		'La premisa que se refuta',
+		'Armar el Barbara',
+		'La contradicción'
+	] as const,
+	/** «Paso 2». */
+	step: (n: number) => `Paso ${n}`,
+	/** Screen-reader text of the stepper: «Paso 2 de 4: La premisa que se refuta». */
+	stepOf: (n: number, total: number, name: string) => `Paso ${n} de ${total}: ${name}`,
+	/** Screen-reader state of a step already done. */
+	stepDone: 'hecho',
+
+	/** Tags of the rows. */
+	tags: {
+		granted: 'concedida',
+		refuted: 'se refuta',
+		supposedFalse: 'se supone falsa',
+		grantedPremise: 'premisa concedida',
+		supposition: 'contradictoria de la conclusión'
+	},
+	newSyllogism: 'Silogismo nuevo',
+	contradicts: 'contradice',
+	/** Labels of the two premises as answers. */
+	premises: { major: 'La mayor', minor: 'La menor' } satisfies Record<Premise, string>,
+
+	/** Step 1: the contradictory of the conclusion, among the four species over its terms. */
+	negate: {
+		prompt: (conclusion: Categorical) =>
+			`Supón que la conclusión ${quoted(conclusion)} es falsa. ¿Qué proposición tienes que tomar entonces como verdadera?`,
+		right: (a: Absurdum) =>
+			`Correcto: ${quoted(a.supposition)} es la contradictoria de la conclusión. Si la conclusión es falsa, su contradictoria es verdadera.`,
+		wrong: (chosen: Categorical, a: Absurdum) => notTheSupposition(chosen, a.original.conclusion)
+	},
+
+	/** Step 2: the premise that will be refuted. */
+	refute: {
+		prompt: (a: Absurdum) =>
+			`${quoted(a.supposition)} se combinará con una de las premisas, que se conserva, para refutar la otra. ¿Qué premisa se refuta?`,
+		right: (a: Absurdum) =>
+			`Correcto: se refuta ${the[a.refuted]}, la premisa en O. Su contradictoria, ${quoted(contradictoryOf(a.original[a.refuted]))}, es una A, y será la conclusión del Barbara.`,
+		wrong: (chosen: Premise, a: Absurdum) => {
+			const contradictory = contradictoryOf(a.original[chosen]);
+			return `La contradictoria de ${the[chosen]}, ${quoted(contradictory)}, es una ${contradictory.species}, y en un Barbara todo está en A. Se refuta la premisa en O.`;
+		}
+	},
+
+	/** Step 3: the premise kept and the supposition as major and minor of the Barbara. */
+	place: {
+		prompt:
+			'Arma el Barbara con la premisa concedida y la contradictoria de la conclusión. ¿Cuál de las dos hace de mayor?',
+		right: (a: Absurdum) =>
+			`Correcto: ${quoted(a.syllogism.major)} hace de mayor y ${quoted(a.syllogism.minor)} de menor. El medio, ${a.middle}, queda sub-prae.`,
+		/** The truco of notes 4.5 §5: the roles are read off the conclusion to be reached. */
+		wrong: (a: Absurdum) =>
+			`Así el medio, ${a.middle}, no queda sub-prae. El Barbara ha de concluir ${quoted(a.syllogism.conclusion)}: su predicado, ${a.syllogism.conclusion.predicate}, es el término mayor, y hace de mayor la premisa que lo tiene.`
+	},
+
+	/** Step 4: the premise the conclusion of the Barbara contradicts. */
+	contradiction: {
+		prompt: (a: Absurdum) =>
+			`El Barbara concluye ${quoted(a.syllogism.conclusion)}. ¿Qué premisa concedida contradice?`,
+		right: (a: Absurdum) =>
+			`Correcto: ${quoted(a.syllogism.conclusion)} es la contradictoria de ${the[a.refuted]}, ${quoted(a.original[a.refuted])}.`,
+		wrong: (chosen: Premise, a: Absurdum) =>
+			`${quoted(a.syllogism.conclusion)} no contradice ${the[chosen]}, ${quoted(a.original[chosen])}: no tienen los mismos términos. Dos contradictorias tienen los mismos términos y difieren a la vez en cualidad y en cantidad.`
+	},
+
+	/** The closing, under the two propositions that clash. */
+	absurd: 'Absurdo',
+	closing: (a: Absurdum) =>
+		`Absurdo: ${the[a.refuted]} se había concedido como verdadera, y el Barbara concluye su contradictoria. Luego la conclusión ${quoted(a.original.conclusion)} no podía ser falsa.`,
+	/** Why these two moods have no direct reduction (notes 4.5 §4). */
+	noDirect: (mood: Mood, a: Absurdum) =>
+		`${mood.name} no se reduce directamente: ${the[a.refuted]} está en O, y la O no se convierte, así que el medio no puede llevarse a sub-prae.`,
+	complete: (mood: MoodId) =>
+		`Reducción completa: la validez de ${moodById(mood).name} queda probada ad absurdum, mediante un Barbara.`,
+	next: shared.next,
+	restart: shared.restart
+};
+
+// ----- E. los modos -----------------------------------------------------------------
+
+const modos = {
+	title: 'Los modos',
+	intro:
+		'Los diecinueve modos legítimos, por figura, con la reducción de cada modo imperfecto. Es una tabla de consulta: no se pide memorizar los nombres, sino saber reducir.',
+	/** One line under each figure heading (referencia-19-modos.md). */
+	schemes: {
+		1: 'El medio es sujeto en la mayor y predicado en la menor. Son los modos perfectos.',
+		2: 'El medio es predicado en las dos premisas. La conclusión es siempre negativa.',
+		3: 'El medio es sujeto en las dos premisas. La conclusión es siempre particular.',
+		4: 'El medio es predicado en la mayor y sujeto en la menor: es la primera figura invertida.'
+	} satisfies Record<Figure, string>,
+	/** Heading of a figure: «Segunda figura (prae-prae)». */
+	figureHeading: (f: Figure) => `${shared.figureNames[f]} (${middlePlaces[f]})`,
+	vowels: 'Vocales',
+	perfect: 'Modo perfecto',
+	perfectNote: 'Es un modo perfecto: no hay nada que reducir.',
+	/** Heading of the steps of a direct reduction. */
+	reductionHeading: 'Reducción',
+	/** Before the steps of a direct reduction (reuse `directa.steps` for each step). */
+	reducesTo: (mood: MoodId, perfect: MoodId) =>
+		`${moodById(mood).name} se reduce a ${moodById(perfect).name}.`,
+	absurdumOnly: 'Solo ad absurdum',
+	/** Baroco and Bocardo, in one sentence. */
+	absurdumSummary: (a: Absurdum) =>
+		`Se supone falsa la conclusión: ${quoted(a.supposition)}. Con ${the[a.kept]} forma un Barbara que concluye ${quoted(a.syllogism.conclusion)}, la contradictoria de ${the[a.refuted]}.`,
+	/** The consonants (notes 4.5 §2, box). */
+	consonants: {
+		heading: 'Las consonantes',
+		optional: directa.letters.optional,
+		initial: 'La inicial (B, C, D, F) señala el modo perfecto al que se reduce.',
+		s: 's: convertir simplemente la proposición de la vocal anterior.',
+		p: 'p: convertirla por accidente.',
+		m: 'm: transponer las premisas (mutare).',
+		c: 'c, fuera de la inicial: solo cabe la reducción ad absurdum.'
+	}
+};
+
+export const reduccion = {
+	words,
+	shared,
+	directa,
+	absurdum,
+	modos
+} as const;

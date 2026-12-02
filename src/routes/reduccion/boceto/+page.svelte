@@ -1,17 +1,26 @@
 <script lang="ts">
 	/*
-	 * MOCK of the reduction board (Phase 2, M2), for the user's approval of the
-	 * look and the interaction. It runs on the real engine of M1, but it is one
-	 * throwaway file: no shared components, draft wording (./draft.ts), no
-	 * progress. M4 and M5 build the real thing from it and delete this folder.
+	 * MOCK of the reduction board (Phase 2, M2), approved by the user as the look
+	 * and the interaction of the tool. It runs on the real engine of M1 and
+	 * shows the real text of M3 (src/lib/content/reduccion.ts), but it is one
+	 * throwaway file: no shared components, no progress. M4 and M5 build the
+	 * real thing from it and delete this folder.
 	 */
 	import { resolve } from '$app/paths';
-	import { es } from '#lib/content/es.js';
+	import { es, tools } from '#lib/content/es.js';
+	import {
+		completionText,
+		hintText,
+		letterText,
+		operationFeedback,
+		reduccion,
+		stepLabel
+	} from '#lib/content/reduccion.js';
+	import { absurdumOf } from '#lib/logic/absurdum.js';
 	import type { ConversionKind } from '#lib/logic/conversion.js';
 	import { DIRECT_MOODS } from '#lib/logic/exercises/reduccion.js';
 	import {
 		applyOperation,
-		canReach,
 		checkComplete,
 		decodeName,
 		drawnConclusion,
@@ -21,18 +30,18 @@
 		startBoard,
 		type Board,
 		type Operation,
-		type Refusal,
 		type Target
 	} from '#lib/logic/reduction.js';
 	import {
-		categorical,
 		moodById,
 		syllogismOf,
 		TERMS,
 		type Categorical,
 		type Mood
 	} from '#lib/logic/syllogism.js';
-	import { draft, WORDS } from './draft.js';
+
+	const { words: WORDS, shared, directa, absurdum } = reduccion;
+	const tool = tools.find((t) => t.id === 'reduccion')!;
 
 	type Tone = 'info' | 'ok' | 'bad';
 	interface Step {
@@ -48,6 +57,9 @@
 
 	const ROLES: readonly Target[] = ['major', 'minor', 'conclusion'];
 	const KINDS: readonly ConversionKind[] = ['simple', 'accidental'];
+
+	/** Prose cut at the terms, so that S, M and P can be set as terms: odd indices. */
+	const cut = (text: string) => text.split(/(?<!\p{L})([SMP])(?!\p{L})/u);
 
 	let mood = $state.raw<Mood>(moodById('camestres'));
 	let boards = $state.raw<Board[]>([startBoard(syllogismOf(moodById('camestres')))]);
@@ -75,62 +87,40 @@
 		done = false;
 	}
 
-	function refusalText(refusal: Refusal, operation: Operation, before: Board): string {
-		if (refusal.reason === 'conversion' && operation.type === 'convert') {
-			return draft.feedback.refused[refusal.why](before[operation.target] as Categorical);
-		}
-		if (refusal.reason === 'figure') {
-			return refusal.verdict.reason === 'middle-misplaced'
-				? draft.feedback.misplaced(refusal.verdict.figure)
-				: draft.feedback.notLegitimate(refusal.verdict.faults);
-		}
-		return '';
-	}
-
 	function act(operation: Operation) {
 		if (done) return;
 		const before = board;
 		const result = applyOperation(before, operation);
-		if (!result.ok) {
-			note = { tone: 'bad', text: refusalText(result.refusal, operation, before) };
-			return;
-		}
+		const { outcome, text } = operationFeedback(before, operation, result, goal);
+		note = {
+			tone: outcome === 'applied' ? 'info' : outcome === 'concluded' ? 'ok' : 'bad',
+			text,
+			undo: outcome === 'dead-end'
+		};
+		if (!result.ok) return;
 		const after = result.board;
-		let step: Step;
+		const step: Step = { label: stepLabel(operation, after.perfect) };
 		if (operation.type === 'convert') {
-			const from = before[operation.target] as Categorical;
-			const to = after[operation.target] as Categorical;
-			step = { label: draft.steps.convert(operation.target, operation.kind), from, to };
-			note = {
-				tone: 'info',
-				text: draft.feedback.converted(operation.target, operation.kind, from, to)
-			};
-		} else if (operation.type === 'transpose') {
-			step = { label: draft.steps.transpose };
-			note = { tone: 'info', text: draft.feedback.transposed };
-		} else {
-			const name = moodById(after.perfect!).name;
-			step = { label: draft.steps.conclude(name), to: after.conclusion! };
-			note = { tone: 'ok', text: draft.feedback.concluded(name, after.conclusion!) };
+			step.from = before[operation.target] ?? undefined;
+			step.to = after[operation.target] ?? undefined;
+		} else if (operation.type === 'conclude') {
+			step.to = after.conclusion ?? undefined;
 			selected = 'conclusion';
 		}
 		boards = [...boards, after];
 		steps = [...steps, step];
-		if (!canReach(after, goal)) {
-			note = { tone: 'bad', text: draft.feedback.deadEnd, undo: true };
-		}
 	}
 
 	function check() {
 		const verdict = checkComplete(board, goal);
+		note = {
+			tone: verdict.ok ? 'ok' : 'bad',
+			text: completionText(verdict, mood, board, goal),
+			undo: !verdict.ok && verdict.reason === 'unreachable'
+		};
 		if (verdict.ok) {
 			done = true;
 			selected = null;
-			note = { tone: 'ok', text: draft.feedback.complete(mood.name, perfect?.name ?? '') };
-		} else if (verdict.reason === 'needs-reconversion' && board.conclusion) {
-			note = { tone: 'bad', text: draft.feedback.needsReconversion(board.conclusion, goal) };
-		} else {
-			note = { tone: 'bad', text: draft.feedback.deadEnd, undo: true };
 		}
 	}
 
@@ -147,20 +137,11 @@
 
 	function showHint() {
 		const path = shortestPath(board, goal);
-		if (path === null) {
-			note = { tone: 'bad', text: draft.feedback.deadEnd, undo: true };
-			return;
-		}
-		const [first] = path;
-		const text =
-			first === undefined
-				? draft.panel.check
-				: first.type === 'convert'
-					? draft.steps.convert(first.target, first.kind)
-					: first.type === 'transpose'
-						? draft.steps.transpose
-						: draft.panel.conclude;
-		note = { tone: 'info', text: draft.feedback.hint(text) };
+		note = {
+			tone: path === null ? 'bad' : 'info',
+			text: hintText(path?.[0] ?? null, path !== null),
+			undo: path === null
+		};
 	}
 
 	function showSolution() {
@@ -203,53 +184,22 @@
 	// ----- the letters of the name --------------------------------------------------
 
 	const letters = $derived(
-		decodeName(mood).map(({ letter, meaning }) => {
-			if (meaning === null) return { letter, text: null, strong: false };
-			switch (meaning.type) {
-				case 'perfect':
-					return {
-						letter,
-						text: draft.letters.perfect(moodById(meaning.mood).name),
-						strong: true
-					};
-				case 'species':
-					return {
-						letter,
-						text: draft.letters.species(meaning.of, meaning.species),
-						strong: false
-					};
-				case 'convert':
-					return {
-						letter,
-						text: draft.letters.convert(meaning.target, meaning.kind),
-						strong: true
-					};
-				case 'transpose':
-					return { letter, text: draft.letters.transpose, strong: true };
-				case 'absurdum':
-					return { letter, text: draft.letters.absurdum, strong: true };
-			}
-		})
+		decodeName(mood).map(({ letter, meaning }) => ({
+			letter,
+			text: meaning === null ? null : letterText(meaning, mood),
+			strong: meaning !== null && meaning.type !== 'species'
+		}))
 	);
 
 	// ----- the static sketch of ad absurdum (Baroco) --------------------------------
 
 	const baroco = syllogismOf(moodById('baroco'));
-	const barbara = {
-		major: baroco.major,
-		minor: categorical('A', 'S', 'P'),
-		conclusion: categorical('A', 'S', 'M')
-	};
-	const ABSURDUM_STEPS = [
-		'Negar la conclusión',
-		'La premisa que se refuta',
-		'Armar el Barbara',
-		'La contradicción'
-	];
+	const proof = absurdumOf(baroco)!;
+	const barbara = proof.syllogism;
 </script>
 
 <svelte:head>
-	<title>Boceto · {draft.title} · {es.app.name}</title>
+	<title>Boceto · {directa.title} · {es.app.name}</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
@@ -258,6 +208,9 @@
 
 <!-- prettier-ignore -->
 {#snippet inline(p: Categorical)}<span class="inline">{WORDS[p.species].quantifier} <span class="t t-{p.subject}">{p.subject}</span> {WORDS[p.species].copula} <span class="t t-{p.predicate}">{p.predicate}</span></span>{/snippet}
+
+<!-- prettier-ignore -->
+{#snippet prose(text: string)}{#each cut(text) as part, i (i)}{#if i % 2 === 1}<span class="t t-{part}">{part}</span>{:else}{part}{/if}{/each}{/snippet}
 
 {#snippet skeleton()}
 	<span class="skeleton" aria-hidden="true">
@@ -289,37 +242,37 @@
 	</aside>
 
 	<header class="intro">
-		<a class="eyebrow back" href={resolve('/reduccion')}>{draft.back}</a>
-		<h1>{draft.title}</h1>
-		<p class="lead">{draft.instructions}</p>
+		<a class="eyebrow back" href={resolve('/reduccion')}>{tool.short}</a>
+		<h1>{directa.title}</h1>
+		<p class="lead">{directa.instructions}</p>
 	</header>
 
 	<div class="board">
 		<!-- The original syllogism: printed, not touched. -->
 		<section class="original">
 			<header class="card-head">
-				<p class="eyebrow">{draft.original}</p>
+				<p class="eyebrow">{shared.original}</p>
 				<p class="card-title">
 					<span class="mood-name">{mood.name}</span>
-					<span class="figure">{draft.figure(mood.figure)}</span>
+					<span class="figure">{shared.figure(mood.figure)}</span>
 				</p>
 			</header>
 			<div class="syllogism">
 				{#each ROLES as role (role)}
 					{#if role === 'conclusion'}<div class="rule"></div>{/if}
 					<div class="row">
-						<span class="role">{draft.role[role]}</span>
+						<span class="role">{shared.roles[role]}</span>
 						{@render prop(syllogism[role])}
 					</div>
 				{/each}
 			</div>
 			<p class="legend">
 				{#each TERMS as term (term)}
-					<span><span class="t t-{term}">{term}</span> {draft.terms[term]}</span>
+					<span><span class="t t-{term}">{term}</span> {shared.terms[term]}</span>
 				{/each}
 			</p>
 			<details class="letters">
-				<summary>{draft.help.letters}</summary>
+				<summary>{directa.help.letters}</summary>
 				<p class="spelled" aria-hidden="true">
 					{#each letters as l, i (i)}<span class:strong={l.strong} class:mute={l.text === null}>
 							{l.letter}
@@ -338,16 +291,16 @@
 		<!-- The working copy. -->
 		<section class="working" class:done>
 			<header class="card-head">
-				<p class="eyebrow">{draft.working}</p>
+				<p class="eyebrow">{shared.working}</p>
 				{#if perfect}
 					<p class="card-title">
 						<span class="mood-name">{perfect.name}</span>
-						<span class="figure">{draft.figure(1)}</span>
+						<span class="figure">{shared.figure(1)}</span>
 						{#if done}<span class="mark" aria-hidden="true">✓</span>{/if}
 					</p>
 				{:else}
 					<p class="card-title goal">
-						<span>{draft.goal}</span>
+						<span>{shared.goal}</span>
 						{@render skeleton()}
 					</p>
 				{/if}
@@ -358,19 +311,21 @@
 					{#if role === 'conclusion'}<div class="rule"></div>{/if}
 					{#if p === null}
 						<div class="row empty">
-							<span class="role">{draft.role[role]}</span>
-							<span class="pending">{draft.noConclusion}</span>
+							<span class="role">{shared.roles[role]}</span>
+							<span class="pending">{shared.noConclusion}</span>
 						</div>
 					{:else}
 						{@const moved = role === 'conclusion' && reconverted}
 						{#if moved && drawn}
 							<div class="row">
-								<span class="role">{draft.role.conclusion}</span>
+								<span class="role">{shared.roles.conclusion}</span>
 								{@render prop(drawn)}
 							</div>
 							<div class="arrow">
 								<span class="shaft" aria-hidden="true">↓</span>
-								{#if reconversion}<span class="how">{draft.kind[reconversion]}</span>{/if}
+								{#if reconversion}<span class="how">
+										{shared.conversionKinds[reconversion]}
+									</span>{/if}
 							</div>
 						{/if}
 						{#key `${p.species}${p.subject}${p.predicate}`}
@@ -384,10 +339,10 @@
 								onclick={() => (selected = selected === role ? null : role)}
 							>
 								{#if moved}
-									<span class="over">{draft.reconverted}</span>
+									<span class="over">{shared.reconverted}</span>
 									<span></span>
 								{:else}
-									<span class="role">{draft.role[role]}</span>
+									<span class="role">{shared.roles[role]}</span>
 								{/if}
 								{@render prop(p)}
 							</button>
@@ -404,9 +359,9 @@
 					{note.tone === 'ok' ? '✓' : note.tone === 'bad' ? '✕' : '→'}
 				</span>
 				<p>
-					{note.text}
+					{@render prose(note.text)}
 					{#if note.undo}
-						<button type="button" class="link" onclick={undo}>{draft.steps.undo}</button>
+						<button type="button" class="link" onclick={undo}>{directa.steps.undo}</button>
 					{/if}
 				</p>
 			{/if}
@@ -415,11 +370,11 @@
 		<!-- The operations. -->
 		<section class="panel">
 			{#if done}
-				<button type="button" class="primary" onclick={() => reset()}>{draft.panel.next}</button>
+				<button type="button" class="primary" onclick={() => reset()}>{directa.panel.next}</button>
 			{:else}
 				<div class="group">
 					<p class="eyebrow">
-						{selected ? draft.panel.convert(selected) : draft.panel.convert('major').split(' ')[0]}
+						{selected ? directa.panel.convert(selected) : directa.panel.convertHeading}
 					</p>
 					{#if selected}
 						<div class="buttons">
@@ -429,26 +384,26 @@
 									class="secondary"
 									onclick={() => act({ type: 'convert', target: selected!, kind })}
 								>
-									{draft.panel[kind]}
+									{directa.panel[kind]}
 								</button>
 							{/each}
 						</div>
 					{:else}
-						<p class="prompt">{draft.panel.prompt}</p>
+						<p class="prompt">{directa.panel.prompt}</p>
 					{/if}
 				</div>
 				{#if settled}
-					<button type="button" class="primary" onclick={check}>{draft.panel.check}</button>
+					<button type="button" class="primary" onclick={check}>{directa.panel.check}</button>
 				{:else}
 					<div class="group">
-						<p class="eyebrow">{draft.panel.premises}</p>
+						<p class="eyebrow">{directa.panel.premises}</p>
 						<div class="buttons">
 							<button type="button" class="secondary" onclick={() => act({ type: 'transpose' })}>
 								<span aria-hidden="true">⇅</span>
-								{draft.panel.transpose}
+								{directa.panel.transpose}
 							</button>
 							<button type="button" class="primary" onclick={() => act({ type: 'conclude' })}>
-								{draft.panel.conclude}
+								{directa.panel.conclude}
 							</button>
 						</div>
 					</div>
@@ -458,24 +413,24 @@
 
 		{#if !done}
 			<p class="help">
-				<button type="button" class="link" onclick={showHint}>{draft.help.hint}</button>
-				<button type="button" class="link" onclick={showSolution}>{draft.help.solution}</button>
+				<button type="button" class="link" onclick={showHint}>{directa.help.hint}</button>
+				<button type="button" class="link" onclick={showSolution}>{directa.help.solution}</button>
 			</p>
 		{/if}
 
 		<!-- The steps taken. -->
 		<section class="steps">
 			<header>
-				<h2>{draft.steps.heading}</h2>
+				<h2>{directa.steps.heading}</h2>
 				<button type="button" class="small" disabled={steps.length === 0} onclick={undo}>
-					{draft.steps.undo}
+					{directa.steps.undo}
 				</button>
 				<button type="button" class="link" disabled={steps.length === 0} onclick={() => reset()}>
-					{draft.steps.restart}
+					{directa.steps.restart}
 				</button>
 			</header>
 			{#if steps.length === 0}
-				<p class="none">{draft.steps.none}</p>
+				<p class="none">{directa.steps.none}</p>
 			{:else}
 				<ol>
 					{#each steps as step, i (i)}
@@ -504,7 +459,7 @@
 	</aside>
 
 	<ol class="stepper">
-		{#each ABSURDUM_STEPS as name, i (name)}
+		{#each absurdum.stepNames as name, i (name)}
 			<li class:past={i < 3} aria-current={i === 3 ? 'step' : undefined}>
 				<span class="n">{i < 3 ? '✓' : i + 1}</span>
 				{name}
@@ -515,54 +470,54 @@
 	<div class="absurdum">
 		<section class="original">
 			<header class="card-head">
-				<p class="eyebrow">{draft.original}</p>
+				<p class="eyebrow">{shared.original}</p>
 				<p class="card-title">
 					<span class="mood-name">Baroco</span>
-					<span class="figure">{draft.figure(2)}</span>
+					<span class="figure">{shared.figure(2)}</span>
 				</p>
 			</header>
 			<div class="syllogism">
 				<div class="row">
-					<span class="role">{draft.role.major}</span>
+					<span class="role">{shared.roles.major}</span>
 					{@render prop(baroco.major)}
-					<span class="tag">concedida</span>
+					<span class="tag">{absurdum.tags.granted}</span>
 				</div>
 				<div class="row refuted">
-					<span class="role">{draft.role.minor}</span>
+					<span class="role">{shared.roles.minor}</span>
 					{@render prop(baroco.minor)}
-					<span class="tag">concedida · se refuta</span>
+					<span class="tag">{absurdum.tags.granted} · {absurdum.tags.refuted}</span>
 				</div>
 				<div class="rule"></div>
 				<div class="row">
-					<span class="role">{draft.role.conclusion}</span>
+					<span class="role">{shared.roles.conclusion}</span>
 					{@render prop(baroco.conclusion)}
-					<span class="tag">se supone falsa</span>
+					<span class="tag">{absurdum.tags.supposedFalse}</span>
 				</div>
 			</div>
 		</section>
 
 		<section class="working">
 			<header class="card-head">
-				<p class="eyebrow">Silogismo nuevo</p>
+				<p class="eyebrow">{absurdum.newSyllogism}</p>
 				<p class="card-title">
 					<span class="mood-name">Barbara</span>
-					<span class="figure">{draft.figure(1)}</span>
+					<span class="figure">{shared.figure(1)}</span>
 				</p>
 			</header>
 			<div class="syllogism">
 				<div class="row">
-					<span class="role">{draft.role.major}</span>
+					<span class="role">{shared.roles.major}</span>
 					{@render prop(barbara.major)}
-					<span class="tag">premisa concedida</span>
+					<span class="tag">{absurdum.tags.grantedPremise}</span>
 				</div>
 				<div class="row">
-					<span class="role">{draft.role.minor}</span>
+					<span class="role">{shared.roles.minor}</span>
 					{@render prop(barbara.minor)}
-					<span class="tag">contradictoria de la conclusión</span>
+					<span class="tag">{absurdum.tags.supposition}</span>
 				</div>
 				<div class="rule"></div>
 				<div class="row">
-					<span class="role">{draft.role.conclusion}</span>
+					<span class="role">{shared.roles.conclusion}</span>
 					{@render prop(barbara.conclusion)}
 				</div>
 			</div>
@@ -570,14 +525,15 @@
 
 		<section class="panel">
 			<div class="group">
-				<p class="eyebrow">Paso 4</p>
+				<p class="eyebrow">{absurdum.step(4)}</p>
 				<p class="question">
-					El Barbara concluye «{@render inline(barbara.conclusion)}». ¿A cuál de las premisas
-					concedidas contradice?
+					{@render prose(absurdum.contradiction.prompt(proof))}
 				</p>
 				<div class="buttons">
-					<button type="button" class="secondary">La mayor</button>
-					<button type="button" class="secondary" aria-pressed="true">La menor</button>
+					<button type="button" class="secondary">{absurdum.premises.major}</button>
+					<button type="button" class="secondary" aria-pressed="true">
+						{absurdum.premises.minor}
+					</button>
 				</div>
 			</div>
 		</section>
@@ -585,13 +541,11 @@
 		<div class="clash">
 			<p class="pair">
 				<span>{@render inline(barbara.conclusion)}</span>
-				<span class="versus">contradice</span>
+				<span class="versus">{absurdum.contradicts}</span>
 				<span>{@render inline(baroco.minor)}</span>
 			</p>
 			<p>
-				Absurdo: la menor se había concedido. Luego la conclusión «{@render inline(
-					baroco.conclusion
-				)}» no podía ser falsa.
+				{@render prose(absurdum.closing(proof))}
 			</p>
 		</div>
 	</div>

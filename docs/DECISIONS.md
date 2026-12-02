@@ -89,6 +89,18 @@ Approved by the user on the mock at `/reduccion/boceto`:
 - ***Ad absurdum*:** a stepper of four steps, the original with its propositions tagged, the Barbara as a second card, and the contradiction in the `--open` colour, not in red.
 - **Vocabulary.** The words of the mock (`boceto/draft.ts`) are approved as the vocabulary of the tool: «Tu reducción», «Silogismo original», «Mayor / Menor / Concl.», «Simplemente / Por accidente», «Transponer», «Ya está en primera figura», «Comprobar la reducción», «Pasos», «Deshacer», «Empezar de nuevo», «Pista», «Ver la solución», «Las letras del nombre», «Conclusión reconvertida». The full sentences of M3 still go to the user.
 
+## 2026-12-02 — Spanish content (M3)
+
+The wording of `src/lib/content/reduccion.ts` is approved by the user, with these points put to them expressly:
+
+- **Panel prompt:** «Selecciona una proposición para convertirla.» (not «Toca una premisa…»: the panel also converts the conclusion, and the app works by keyboard).
+- **A failed first-figure claim names the figure** the premises stand in and where the middle is. It is the only message that does; no other message says the present figure, and none but the hints gives away the next step.
+- ***Ad absurdum* asks one thing at each step:** the contradictory of the conclusion; «¿Qué premisa se refuta?»; «¿Cuál de las dos hace de mayor?»; which granted premise the Barbara contradicts. This replaces "say which premise it replaces, then place the two propositions" of the planning: the supposition always takes the place of the refuted premise, so asking it would answer the next step.
+- **A wrong supposition in step 1** is explained by the square: the subcontrary can be true together with the conclusion; the subalternant would make the conclusion true.
+- **«Proposición» and «premisa»** in this tool, as notes 4.5 say; the square keeps «enunciación».
+- **«Armar el Barbara»**, as the course figure says.
+- **Completion** says «… se reduce a Celarent, con los mismos términos», never «con la misma conclusión».
+
 ## Open, for later phases
 
 - Phase 3: check the actual extension of *P* rather than the shorthand in notes 4.4 line 18, which misfires in figures 2 and 4.

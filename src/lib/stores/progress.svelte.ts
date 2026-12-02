@@ -2,15 +2,16 @@ import {
 	emptyProgress,
 	record,
 	sanitize,
+	statsOf,
 	summarize,
 	weights,
+	withStats,
+	type ExerciseId,
 	type ProgressData,
 	type TermsSetting
 } from '#lib/logic/progress.js';
 
 const STORAGE_KEY = 'logica-interactiva:v1';
-
-type Exercise = 'construir' | 'inferir';
 
 /** Shared progress, kept in localStorage when it is available. Browser only. */
 class ProgressStore {
@@ -29,8 +30,9 @@ class ProgressStore {
 		this.ready = true;
 	}
 
-	record(exercise: Exercise, key: string, firstAttemptCorrect: boolean) {
-		this.data.cuadro[exercise] = record(this.data.cuadro[exercise], key, firstAttemptCorrect);
+	record(exercise: ExerciseId, key: string, firstAttemptCorrect: boolean) {
+		const stats = record(statsOf(this.data, exercise), key, firstAttemptCorrect);
+		this.data = withStats(this.data, exercise, stats);
 		this.save();
 	}
 
@@ -47,12 +49,12 @@ class ProgressStore {
 		this.save();
 	}
 
-	weightsFor(exercise: Exercise, keys: readonly string[]) {
-		return weights(this.data.cuadro[exercise], keys);
+	weightsFor(exercise: ExerciseId, keys: readonly string[]) {
+		return weights(statsOf(this.data, exercise), keys);
 	}
 
-	summary(exercise: Exercise) {
-		return summarize(this.data.cuadro[exercise]);
+	summary(exercise: ExerciseId) {
+		return summarize(statsOf(this.data, exercise));
 	}
 
 	private save() {

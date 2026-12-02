@@ -55,9 +55,11 @@ export const tools: readonly ToolText[] = [
 ];
 
 export type CuadroModeId = 'explorar' | 'construir' | 'inferir';
+export type ReduccionModeId = 'directa' | 'absurdum' | 'modos';
 
-export interface ModeText {
-	id: CuadroModeId;
+/** A mode of a tool. `Id` defaults to the square's modes, which the existing code relies on. */
+export interface ModeText<Id extends string = CuadroModeId> {
+	id: Id;
 	href: `/${string}`;
 	title: string;
 	description: string;
@@ -89,6 +91,33 @@ export const cuadroModes: readonly ModeText[] = [
 	}
 ];
 
+export const reduccionModes: readonly ModeText<ReduccionModeId>[] = [
+	{
+		id: 'directa',
+		href: '/reduccion/directa',
+		title: 'Reducción directa',
+		description:
+			'Lleva cada modo imperfecto a la primera figura convirtiendo y transponiendo sus premisas.',
+		available: false
+	},
+	{
+		id: 'absurdum',
+		href: '/reduccion/absurdum',
+		title: 'Reducción ad absurdum',
+		description:
+			'Prueba Baroco y Bocardo suponiendo falsa la conclusión hasta llegar a una contradicción.',
+		available: false
+	},
+	{
+		id: 'modos',
+		href: '/reduccion/modos',
+		title: 'Los modos',
+		description:
+			'Consulta los diecinueve modos por figura y la reducción de cada uno, paso a paso.',
+		available: false
+	}
+];
+
 export const es = {
 	app: {
 		name: 'Lógica interactiva',
@@ -112,6 +141,13 @@ export const es = {
 		intro:
 			'El cuadro relaciona entre sí las cuatro especies de enunciación (A, E, I, O) y permite descubrir el valor de una a partir del valor de otra.',
 		modesHeading: 'Ejercicios'
+	},
+	reduccion: {
+		eyebrow: 'Unidad 4 · 4.5',
+		heading: 'La reducción de los modos imperfectos',
+		intro:
+			'Reducir un modo imperfecto es transformarlo, con los mismos términos, en un modo de la primera figura que dé la misma conclusión o una equivalente por conversión. Trece modos se reducen directamente; Baroco y Bocardo, solo ad absurdum.',
+		modesHeading: 'Ejercicios y consulta'
 	},
 	placeholder: {
 		heading: 'En preparación',
