@@ -114,7 +114,7 @@ export const reduccionModes: readonly ModeText<ReduccionModeId>[] = [
 		title: 'Los modos',
 		description:
 			'Consulta los diecinueve modos por figura y la reducción de cada uno, paso a paso.',
-		available: false
+		available: true
 	}
 ];
 

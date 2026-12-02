@@ -9,8 +9,7 @@
 		completionText,
 		hintText,
 		operationFeedback,
-		reduccion,
-		stepLabel
+		reduccion
 	} from '#lib/content/reduccion.js';
 	import type { ConversionKind } from '#lib/logic/conversion.js';
 	import { mulberry32, type Rng } from '#lib/logic/exercises/random.js';
@@ -20,7 +19,6 @@
 		checkComplete,
 		isTraditional,
 		operationsOf,
-		replay,
 		revisited,
 		shortestPath,
 		startBoard,
@@ -30,7 +28,7 @@
 		type Reduction,
 		type Target
 	} from '#lib/logic/reduction.js';
-	import { moodById, syllogismOf, type Categorical, type Mood } from '#lib/logic/syllogism.js';
+	import { moodById, syllogismOf, type Mood } from '#lib/logic/syllogism.js';
 	import { progress } from '#lib/stores/progress.svelte.js';
 	import BoardHelp from '#lib/components/BoardHelp.svelte';
 	import FeedbackLine from '#lib/components/FeedbackLine.svelte';
@@ -39,6 +37,7 @@
 	import MoodPicker from '#lib/components/MoodPicker.svelte';
 	import OperationsPanel from '#lib/components/OperationsPanel.svelte';
 	import PageIntro from '#lib/components/PageIntro.svelte';
+	import { stepOf, stepsOf, type StepItem } from '#lib/components/reduction-steps.js';
 	import StepList from '#lib/components/StepList.svelte';
 	import Syllogism from '#lib/components/Syllogism.svelte';
 	import SyllogismCard from '#lib/components/SyllogismCard.svelte';
@@ -56,13 +55,6 @@
 		undo?: boolean;
 	}
 
-	/** A step, as StepList's `StepItem` (typed lint cannot follow a type exported from a component). */
-	interface StepItem {
-		label: string;
-		from?: Categorical;
-		to?: Categorical;
-	}
-
 	const ROLES: readonly Target[] = ['major', 'minor', 'conclusion'];
 
 	const originalId = 'directa-original';
@@ -70,25 +62,6 @@
 	const tileIds = 'directa-tile';
 	const nextId = 'directa-next';
 	const traditionalLeadId = 'directa-traditional-lead';
-
-	/** The step a list shows for an operation that took `before` to `after`. */
-	function stepOf(operation: Operation, before: Board, after: Board): StepItem {
-		const step: StepItem = { label: stepLabel(operation, after.perfect) };
-		if (operation.type === 'convert') {
-			step.from = before[operation.target] ?? undefined;
-			step.to = after[operation.target] ?? undefined;
-		} else if (operation.type === 'conclude') {
-			step.to = after.conclusion ?? undefined;
-		}
-		return step;
-	}
-
-	/** The boards and the steps of a sequence of operations, from the start of a mood. */
-	function stepsOf(mood: Mood, operations: readonly Operation[]) {
-		const boards = replay(startBoard(syllogismOf(mood)), operations);
-		const steps = operations.map((op, i) => stepOf(op, boards[i], boards[i + 1]));
-		return { boards, steps };
-	}
 
 	/** The traditional reduction of a mood that reduces directly. */
 	function traditionalOf(mood: Mood): Reduction {

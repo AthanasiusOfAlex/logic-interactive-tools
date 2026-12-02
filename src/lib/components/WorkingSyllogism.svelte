@@ -4,7 +4,8 @@
 	 * conclusion are tiles that select a target; once the conclusion is drawn the
 	 * premises settle. A reconverted conclusion hangs, by an arrow that names the
 	 * conversion, from the conclusion drawn, and is the row the `conclusion`
-	 * target selects.
+	 * target selects. Without `onselect` the rows are read-only: plain rows,
+	 * not tiles.
 	 */
 	import { reduccion } from '#lib/content/reduccion.js';
 	import {
@@ -19,15 +20,16 @@
 
 	let {
 		board,
-		selected,
+		selected = null,
 		onselect,
 		locked = false,
 		flash = false,
 		idPrefix
 	}: {
 		board: Board;
-		selected: Target | null;
-		onselect: (target: Target | null) => void;
+		selected?: Target | null;
+		/** Makes the rows tiles that select a target; without it the rows are read-only. */
+		onselect?: (target: Target | null) => void;
 		/** No tile can be selected (the reduction is done). */
 		locked?: boolean;
 		/** Rows play the «changed» animation when they are created. */
@@ -75,19 +77,31 @@
 				</div>
 			{/if}
 			{#key `${p.species}${p.subject}${p.predicate}`}
-				<SyllogismRow
-					label={moved ? '' : shared.roles[role]}
-					over={moved ? shared.reconverted : undefined}
-					proposition={p}
-					ruled={role === 'conclusion' && !moved}
-					selected={selected === role}
-					disabled={locked || (settled && role !== 'conclusion')}
-					{flash}
-					id={idPrefix && `${idPrefix}-${role}`}
-					ariaLabel={shared.rowLabel(moved ? 'reconverted' : role, p)}
-					onselect={() => onselect(selected === role ? null : role)}
-					data-row={moved ? 'reconverted' : role}
-				/>
+				{#if onselect}
+					<SyllogismRow
+						label={moved ? '' : shared.roles[role]}
+						over={moved ? shared.reconverted : undefined}
+						proposition={p}
+						ruled={role === 'conclusion' && !moved}
+						selected={selected === role}
+						disabled={locked || (settled && role !== 'conclusion')}
+						{flash}
+						id={idPrefix && `${idPrefix}-${role}`}
+						ariaLabel={shared.rowLabel(moved ? 'reconverted' : role, p)}
+						onselect={() => onselect(selected === role ? null : role)}
+						data-row={moved ? 'reconverted' : role}
+					/>
+				{:else}
+					<SyllogismRow
+						label={moved ? '' : shared.roles[role]}
+						over={moved ? shared.reconverted : undefined}
+						proposition={p}
+						ruled={role === 'conclusion' && !moved}
+						{flash}
+						id={idPrefix && `${idPrefix}-${role}`}
+						data-row={moved ? 'reconverted' : role}
+					/>
+				{/if}
 			{/key}
 		{/if}
 	{/each}

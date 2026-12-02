@@ -2,21 +2,29 @@
 	/**
 	 * A list of moods to pick from, grouped by figure (in the order of the
 	 * figures, only those the given moods have). The current mood is marked.
+	 * With `heading` (and optionally `note`) each group reads as a section of a
+	 * reference index: a serif heading, a line under it, more room between groups.
 	 */
 	import { reduccion } from '#lib/content/reduccion.js';
-	import { FIGURES, type Mood, type MoodId } from '#lib/logic/syllogism.js';
+	import { FIGURES, type Figure, type Mood, type MoodId } from '#lib/logic/syllogism.js';
 
 	let {
 		moods,
 		current,
 		onpick,
-		label
+		label,
+		heading,
+		note
 	}: {
 		moods: readonly Mood[];
 		current: MoodId | null;
 		onpick: (mood: Mood) => void;
 		/** Accessible name of the whole group. */
 		label: string;
+		/** The heading of a figure, in place of the eyebrow «Primera figura». */
+		heading?: (figure: Figure) => string;
+		/** A line under the heading of a figure (only with `heading`). */
+		note?: (figure: Figure) => string;
 	} = $props();
 
 	const uid = $props.id();
@@ -29,11 +37,16 @@
 	);
 </script>
 
-<div class="picker" role="group" aria-label={label}>
+<div class="picker" class:indexed={heading !== undefined} role="group" aria-label={label}>
 	{#each groups as group (group.figure)}
 		{@const headingId = `${uid}-figure-${group.figure}`}
 		<div class="figure">
-			<h2 class="eyebrow" id={headingId}>{reduccion.shared.figure(group.figure)}</h2>
+			{#if heading}
+				<h2 class="heading" id={headingId}>{heading(group.figure)}</h2>
+				{#if note}<p class="note">{note(group.figure)}</p>{/if}
+			{:else}
+				<h2 class="eyebrow" id={headingId}>{reduccion.shared.figure(group.figure)}</h2>
+			{/if}
 			<ul aria-labelledby={headingId}>
 				{#each group.moods as mood (mood.id)}
 					<li>
@@ -62,6 +75,22 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
+	}
+
+	/* ----- as a reference index ----- */
+
+	.picker.indexed {
+		gap: var(--space-5);
+	}
+
+	.heading {
+		font-size: var(--text-lg);
+	}
+
+	.note {
+		max-width: var(--measure);
+		font-size: var(--text-sm);
+		color: var(--ink-soft);
 	}
 
 	ul {

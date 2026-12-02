@@ -1,12 +1,12 @@
 # Handoff
 
-**Updated:** 2026-12-02 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Add the page of the reduction ad absurdum (M6)" (see `git log -1`)
+**Updated:** 2026-12-02 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Add the reference page of the moods (M7)" (see `git log -1`)
 
 ## Where we are
 
 **Phase 1 is released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
-**Phase 2 (Reducción): M0 to M6 are done.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content, Reducción directa, Reducción ad absurdum). Two of the three modes work: `/reduccion/directa` and `/reduccion/absurdum`. `/reduccion` is still the placeholder page, so the exercises are reached only by their addresses; the hub comes in M8. The mock is deleted.
+**Phase 2 (Reducción): M0 to M7 are done.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content, Reducción directa, Reducción ad absurdum, Los modos). The three modes work: `/reduccion/directa`, `/reduccion/absurdum` and `/reduccion/modos`. `/reduccion` is still the placeholder page, so they are reached only by their addresses; the hub comes in M8. The mock is deleted.
 
 The live URL is deliberately **not written anywhere in this repository**: the repository is public and the site is unlisted. Find it in the Cloudflare dashboard (Workers & Pages → `logic-interactive-tools`), or ask the user.
 
@@ -49,13 +49,21 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - Small additions to the components: `StepList` is read-only without `onundo` and `onrestart`, and `heading={null}` drops its heading; `SyllogismCard` takes `headId`; `OperationsPanel` takes `nextId`; `WorkingSyllogism` takes `idPrefix` (tile ids `…-major`, `…-minor`, `…-conclusion`).
   - `reduccion.directa.picker` (`toggle`, `label`) in the content; `reduccionModes` marks `directa` available.
   - Checked in the browser: a clean reduction, one with a refusal, the solution, a dead end after the conclusion, Darapti by the other road, the picker and the board by keyboard alone, 1280 px and 320 px, light and dark, no overflow, no console errors.
-- **Phase 2, M6 Reducción *ad absurdum*** (2026-12-02). The page and its components by an Opus subagent, reviewed and tested in the browser by the arbiter. `npm run verify` passes with 195 tests. The arbiter's choices are in `DECISIONS.md` ("Reducción ad absurdum (M6)") and **have not been confirmed by the user yet**.
+- **Phase 2, M6 Reducción *ad absurdum*** (2026-12-02). The page and its components by an Opus subagent, reviewed and tested in the browser by the arbiter. `npm run verify` passes with 195 tests. The arbiter's choices are in `DECISIONS.md` ("Reducción ad absurdum (M6)") and were **confirmed by the user on 2026-12-02**.
   - `src/routes/reduccion/absurdum/+page.svelte`: Baroco or Bocardo in four questions, one at a time. State: the mood, its `Absurdum` (from `absurdumOf`), `step` (0 to 3, then 4 for done), the options tried wrongly in the current step, the feedback. The mood is drawn in `onMount`; «Siguiente modo» gives the other one. No new strings were needed.
   - The grid has two children, the original card and a column (`.side`) with the new syllogism, the feedback line, the «contradice» box, the panel and the help link; each carries `data-part` (`original`, `new`, `feedback`, `clash`, `panel`, `help`). The parts that are absent at a given step leave no gap that way.
   - New components: `PageIntro` (`back: { href, label }`, `title`, `lead`; now used by the directa page too, which renders as before), `Stepper` (`steps`, `current`), `QuestionPanel` (`eyebrow`, `question`, `options`, `onchoose`, `questionId`; an option already tried is `aria-disabled`, dimmed and inert, and keeps the focus), `Contradiction` (`first`, `second`, `closing`; the `--open` box).
   - Progress: `clean` and `recorded` as in the directa page; any wrong answer spoils the first attempt; recorded once, at the end.
   - Checked in the browser: both moods to the end with a wrong answer at every step (every message read), a clean run, a restart half-way and after the end (no second record), 1280 px and 320 px, light and dark, no overflow at any step, answers by keyboard (Enter and Space, focus kept on a tried option, moved to the next question), no console errors.
-- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to M4 (commit 050d5f2). The commits of M5, its fix and M6 are local.
+- **Phase 2, M7 Los modos** (2026-12-02). The page by an Opus subagent, reviewed and tested in the browser by the arbiter; four small strings by the arbiter. `npm run verify` passes with 195 tests. The arbiter's choices are in `DECISIONS.md` ("Los modos (M7)") and **have not been confirmed by the user yet**.
+  - `src/routes/reduccion/modos/+page.svelte`: the index (the 19 moods by figure, through `MoodPicker`, and «Las consonantes» in a closed `<details>`) and the detail of the chosen mood (`data-part`: `index`, `consonants`, `detail`, `mood`, then `perfect`, or `reduction` and `reduced`, or `absurdum`, `new` and `clash`). The only state is `current` (a `MoodId`, Barbara at first) and the text of the live region; the page is prerendered whole and has no `onMount`.
+  - A reduction is shown whole: the mood's card, the steps of the traditional reduction (`StepList` read-only), and the «Silogismo reducido» (the last board, through `WorkingSyllogism` read-only). Baroco and Bocardo show the end state of the *ad absurdum* exercise (the tagged Barbara and `Contradiction`).
+  - A pick leaves the focus on the pill, sets the live region (`modos.announce`) and scrolls the detail into view when its top is above the window or below 60 % of its height.
+  - `src/lib/components/reduction-steps.ts` (`StepItem`, `stepOf`, `stepsOf`): moved out of the directa page, which now imports them.
+  - `MoodPicker` takes `heading(figure)` and `note(figure)`: with them each figure is a section of an index (class `indexed`); without them it renders as before. `WorkingSyllogism` without `onselect` is read-only (plain rows, no buttons); `selected` is optional.
+  - Content: `modos.listLabel`, `modos.vowels(mood)` («vocales A-E-E»; it replaced the unused label «Vocales»), `modos.reduced` («Silogismo reducido») and `modos.announce(mood, traditional)`, with tests. `reduccionModes` marks `modos` available.
+  - Checked in the browser: the 19 moods one by one against the table in `DOCTRINE.md` (steps, reduced syllogism, reconversion arrow, the two Barbaras), 1024 px and 320 px, light and dark, no overflow for any mood, the focus kept on the pill, the live text, the scroll on a phone, both `<details>`, no console errors; and the directa page after the extraction (picker unchanged, «Ver la solución» for Camestres).
+- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to M4 (commit 050d5f2). The commits of M5, its fix, M6 and M7 are local.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -64,14 +72,14 @@ Nothing.
 
 ## Next actions
 
-1. **Get the user's answer on the M6 choices** (`DECISIONS.md`, "Reducción ad absurdum (M6)"); mark them confirmed or change them.
-2. **M7 Los modos** (Opus · medium): `/reduccion/modos`, the 19 moods by figure; choosing one shows its reduction step by step, and the consonants of the names explained as an option. The text is in `reduccion.modos` (read it first: `intro`, `figureHeading`, `schemes`, `perfectNote`, `reducesTo`, `absurdumOnly`, `absurdumSummary`, `consonants`); the pieces exist: `MoodPicker` (groups any moods by figure), `StepList` read-only, `SyllogismCard` / `Syllogism` / `SyllogismRow`, `MoodLetters`, `PageIntro`. Decide first how a reduction is shown (a static list of steps with the syllogism before and after, or a walk through the boards one step at a time) and put the choice to the user with the page.
-3. Then M8 (hub), M9 (QA and release).
+1. **Get the user's answer on the M7 choices** (`DECISIONS.md`, "Los modos (M7)"), above all the first: a reduction shown whole (mood, steps, reduced syllogism) and not walked through one board at a time. Mark them confirmed or change them.
+2. **M8 Hub and shell** (Sonnet · medium): `/reduccion` with its three mode cards (`reduccionModes`, `ModeCard`, `es.reduccion`) and the progress summary for `directa` and `absurdum` (`ProgressSummary`, `progress.summary`); the home card and the navigation marked available (`tools` in `es.ts`). The square's hub, `src/routes/cuadro/+page.svelte`, is the model. «Los modos» records nothing, so it has no line in the summary.
+3. Then M9 (QA and release).
 
 ## Waiting on the user
 
-- Approval of the M6 choices (see "Next actions", 1).
-- Go-ahead to push the commits of M5, its fix and M6 on `phase-2-reduccion`.
+- Approval of the M7 choices (see "Next actions", 1).
+- Go-ahead to push the commits of M5, its fix, M6 and M7 on `phase-2-reduccion`.
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas
@@ -105,3 +113,5 @@ Nothing.
 - **Phase 2:** on a 320 × 700 screen the working copy, the feedback line and the panel together are about 700 px high. Keep it so: the student should see all three without scrolling once the original has scrolled away.
 - **Phase 2:** the pane's screenshots of the mock can catch the 900 ms flash of a changed proposition; wait a second after an operation. `scroll-behavior: smooth` is on, so scroll with `scrollTo` after setting `scrollBehavior = 'auto'`.
 - **Phase 2:** `absurdumOf` also finds a reduction for six other imperfect moods (not through Barbara) and none for the other seven, where it would end in a contrary or need a conversion besides. Only Baroco and Bocardo are offered.
+- **Phase 2:** `/reduccion/modos` shows only the traditional reduction, also for Darapti and Bamalip. A mood has no address of its own yet (no `#camestres`), and the exercises do not link to it.
+- **Phase 2:** in the pane, after «Ver la solución» in a test of the directa page, put the saved `localStorage` value back (read it before, write it after): the solution is recorded as a failed first attempt.

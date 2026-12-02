@@ -118,7 +118,7 @@ Decided by the user on 2026-12-02, from a bug they found (the conclusion reconve
 
 ## 2026-12-02 — Reducción ad absurdum (M6)
 
-Choices of the arbiter for the page, **to be put to the user** when it is shown. The four questions and every sentence were approved in M3, and the look in M2 (the sketch under the mock, commit 050d5f2).
+Choices of the arbiter for the page, **confirmed by the user on 2026-12-02**. The four questions and every sentence were approved in M3, and the look in M2 (the sketch under the mock, commit 050d5f2).
 
 - **One question at a time, and a right answer moves on at once.** The feedback line says why the answer was right while the panel already asks the next thing. A wrong answer is explained in red, and that option can no longer be chosen; there is no hint and no «Ver la solución», since each wrong answer already says what to look at.
 - **Step 1 offers the four propositions** over the terms of the conclusion (A, E, I, O), in an order drawn anew each time: in both moods the conclusion is an O and the answer an A.
@@ -129,6 +129,18 @@ Choices of the arbiter for the page, **to be put to the user** when it is shown.
 - **Why not directly** («Baroco no se reduce directamente: …») is said from the start, under the original syllogism.
 - **«Siguiente modo» alternates** between Baroco and Bocardo; with only two moods there is no list to pick from. «Empezar de nuevo» begins the same mood again.
 - **Progress:** a first attempt is correct when the four questions are answered right at the first try. Recorded once, at the end; «Empezar de nuevo» gives no second first attempt.
+
+## 2026-12-02 — Los modos (M7)
+
+Choices of the arbiter for the page, **to be put to the user** when it is shown. The strings of `reduccion.modos` were approved in M3; four small ones were added by the arbiter (`listLabel`, `vowels`, `reduced`, `announce`).
+
+- **A reduction is shown whole, not walked through:** the mood as it is written, the steps of its traditional reduction (the same «Pasos» list as on the board, each conversion with its before and after), and the first-figure syllogism it arrives at, with the reconverted conclusion under its arrow where there is one. It is the view «Ver la solución» gives in the exercise, so the tool has one picture of a reduction. The alternative weighed and set aside: a walk through the boards one step at a time with «Anterior» and «Siguiente»; it shows the transposition happening, but a table of consultation should be read at a glance, and the exercise is where the steps are taken one by one.
+- **Index and detail.** The nineteen moods by figure, each figure with its heading («Segunda figura (prae-prae)») and its line from the reference table; the chosen mood beside them from 54rem, under them on a phone. The page opens on Barbara, the first of the table, so it is never empty and is prerendered whole.
+- **Every mood has the same card:** the figure, the name, «vocales A-E-E», the syllogism in columns, the legend of the terms and «Las letras del nombre» (closed). Under it: «Modo perfecto» with its note; or «Reducción» with the steps and the «Silogismo reducido»; or «Solo ad absurdum» with why it has no direct reduction, the summary, the Barbara with its tagged premises and the «contradice» box, as at the end of the exercise.
+- **Only the traditional reduction is shown**, also for Darapti and Bamalip, which have a second valid one.
+- **The consonants twice, both closed:** the general key («Las consonantes») under the list, and the letters of the chosen name in its card.
+- **Choosing a mood leaves the focus on its button**, so the list can be gone through by keyboard; a screen reader is told what is now shown («Camestres se reduce a Celarent.»), and on a phone the page scrolls to the mood.
+- **No link from a mood to its exercise yet**, and no address for a single mood (`/reduccion/modos#camestres`); both are possible later.
 
 ## Open, for later phases
 

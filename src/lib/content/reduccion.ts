@@ -24,7 +24,8 @@ import {
 	type OperationResult,
 	type Premise,
 	type Refusal,
-	type Target
+	type Target,
+	type Traditional
 } from '../logic/reduction';
 import { relationBetween, subalternRole } from '../logic/square';
 import {
@@ -655,7 +656,10 @@ const modos = {
 	} satisfies Record<Figure, string>,
 	/** Heading of a figure: «Segunda figura (prae-prae)». */
 	figureHeading: (f: Figure) => `${shared.figureNames[f]} (${middlePlaces[f]})`,
-	vowels: 'Vocales',
+	/** Accessible name of the list of the moods. */
+	listLabel: 'Los diecinueve modos',
+	/** Next to the name of a mood: «vocales A-E-E». */
+	vowels: (mood: Mood) => `vocales ${mood.vowels.join('-')}`,
 	perfect: 'Modo perfecto',
 	perfectNote: 'Es un modo perfecto: no hay nada que reducir.',
 	/** Heading of the steps of a direct reduction. */
@@ -663,6 +667,8 @@ const modos = {
 	/** Before the steps of a direct reduction (reuse `directa.steps` for each step). */
 	reducesTo: (mood: MoodId, perfect: MoodId) =>
 		`${moodById(mood).name} se reduce a ${moodById(perfect).name}.`,
+	/** Over the first-figure syllogism a direct reduction arrives at. */
+	reduced: 'Silogismo reducido',
 	absurdumOnly: 'Solo ad absurdum',
 	/** Baroco and Bocardo, in one sentence. */
 	absurdumSummary: (a: Absurdum) =>
@@ -676,6 +682,21 @@ const modos = {
 		p: 'p: convertirla por accidente.',
 		m: 'm: transponer las premisas (mutare).',
 		c: 'c, fuera de la inicial: solo cabe la reducción ad absurdum.'
+	},
+	/** Said to a screen reader when a mood is chosen: what the page now shows of it. */
+	announce: (mood: Mood, traditional: Traditional): string => {
+		switch (traditional.kind) {
+			case 'perfect':
+				return `${mood.name}: modo perfecto.`;
+			case 'direct':
+				return `${mood.name} se reduce a ${moodById(traditional.reduction.perfect).name}.`;
+			case 'absurdum':
+				return `${mood.name}: solo ad absurdum.`;
+			default: {
+				const unreachable: never = traditional;
+				return unreachable;
+			}
+		}
 	}
 };
 

@@ -402,6 +402,10 @@ describe('reducción ad absurdum', () => {
 describe('los modos', () => {
 	it.each(MOODS.map((m) => [m.name, m] as const))('%s: renders its texts', (_, mood) => {
 		const traditional = traditionalReduction(mood);
+		expectClean(modos.vowels(mood), mood.name);
+		expect(modos.vowels(mood)).toMatch(/^vocales [AEIO]-[AEIO]-[AEIO]$/);
+		expectSentence(modos.announce(mood, traditional), mood.name);
+		expect(modos.announce(mood, traditional)).toContain(mood.name);
 		switch (traditional.kind) {
 			case 'perfect':
 				expectSentence(modos.perfectNote, mood.name);
