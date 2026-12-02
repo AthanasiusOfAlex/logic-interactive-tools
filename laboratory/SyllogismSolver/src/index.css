@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .font-serif-academic {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+}

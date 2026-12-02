@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/advancedchallenge.tsx","./src/components/guidedwalkthrough.tsx","./src/components/header.tsx","./src/components/premisedisplay.tsx","./src/components/referencemodal.tsx","./src/logic/syllogism.test.ts","./src/logic/syllogism.ts","./src/logic/termbank.ts"],"version":"5.6.3"}
