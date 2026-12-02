@@ -4,7 +4,6 @@
 	 * reducible moods to the first figure on a free board.
 	 */
 	import { onMount, tick } from 'svelte';
-	import { resolve } from '$app/paths';
 	import { es, tools } from '#lib/content/es.js';
 	import {
 		completionText,
@@ -39,6 +38,7 @@
 	import MoodLetters from '#lib/components/MoodLetters.svelte';
 	import MoodPicker from '#lib/components/MoodPicker.svelte';
 	import OperationsPanel from '#lib/components/OperationsPanel.svelte';
+	import PageIntro from '#lib/components/PageIntro.svelte';
 	import StepList from '#lib/components/StepList.svelte';
 	import Syllogism from '#lib/components/Syllogism.svelte';
 	import SyllogismCard from '#lib/components/SyllogismCard.svelte';
@@ -309,11 +309,11 @@
 {/snippet}
 
 <div class="page">
-	<header class="intro">
-		<a class="eyebrow back" href={resolve('/reduccion')}>{tool.short}</a>
-		<h1>{directa.title}</h1>
-		<p class="lead">{directa.instructions}</p>
-	</header>
+	<PageIntro
+		back={{ href: '/reduccion', label: tool.short }}
+		title={directa.title}
+		lead={directa.instructions}
+	/>
 
 	{#if mood && syllogism && board}
 		<details class="picker" data-part="picker" bind:open={pickerOpen}>
@@ -438,25 +438,6 @@
 		margin-inline: auto;
 	}
 
-	/* ----- heading, as in ExerciseHeader ----- */
-
-	.intro {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: var(--space-3);
-	}
-
-	.back {
-		text-decoration: none;
-	}
-
-	.lead {
-		max-width: var(--measure);
-		font-size: var(--text-lg);
-		color: var(--ink-soft);
-	}
-
 	/* ----- the choice of a mood: a quiet link, as the links of the board ----- */
 
 	.picker {
@@ -517,10 +498,6 @@
 	}
 
 	@media (max-width: 30rem) {
-		.lead {
-			font-size: var(--text-base);
-		}
-
 		.traditional-lead {
 			padding-inline: var(--space-1);
 		}

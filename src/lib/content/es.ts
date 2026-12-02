@@ -106,7 +106,7 @@ export const reduccionModes: readonly ModeText<ReduccionModeId>[] = [
 		title: 'Reducción ad absurdum',
 		description:
 			'Prueba Baroco y Bocardo suponiendo falsa la conclusión hasta llegar a una contradicción.',
-		available: false
+		available: true
 	},
 	{
 		id: 'modos',

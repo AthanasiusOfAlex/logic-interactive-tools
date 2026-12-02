@@ -1,12 +1,12 @@
 # Handoff
 
-**Updated:** 2026-12-02 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Remove the steps that a return of the board undoes" (see `git log -1`)
+**Updated:** 2026-12-02 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Add the page of the reduction ad absurdum (M6)" (see `git log -1`)
 
 ## Where we are
 
 **Phase 1 is released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
-**Phase 2 (Reducción): M0 to M5 are done.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content, Reducción directa). The first of the three modes works: `/reduccion/directa`. `/reduccion` is still the placeholder page, so the exercise is reached only by its address; the hub comes in M8. The mock is deleted.
+**Phase 2 (Reducción): M0 to M6 are done.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content, Reducción directa, Reducción ad absurdum). Two of the three modes work: `/reduccion/directa` and `/reduccion/absurdum`. `/reduccion` is still the placeholder page, so the exercises are reached only by their addresses; the hub comes in M8. The mock is deleted.
 
 The live URL is deliberately **not written anywhere in this repository**: the repository is public and the site is unlisted. Find it in the Cloudflare dashboard (Workers & Pages → `logic-interactive-tools`), or ask the user.
 
@@ -39,7 +39,7 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - The components hold no state of the exercise: the page owns the `Board`, the steps, the selection and the feedback, and calls the engine and `reduccion.ts`. `src/routes/reduccion/directa/+page.svelte` is the working example.
   - `ModeCard.svelte` takes `ModeText<string>`.
   - The static sketch of *ad absurdum* in the mock uses `SyllogismCard`, `Syllogism tagged` and `SyllogismRow` with `tag` and `marked`; its stepper, its question panel and its «contradice» box are still local to the mock and become components in M6.
-- **Phase 2, M5 Reducción directa** (2026-12-02). The page by an Opus subagent, reviewed and tested in the browser by the arbiter; the engine function and the two new strings by the arbiter. `npm run verify` passes with 192 tests. The arbiter's choices are in `DECISIONS.md` ("Reducción directa (M5)") and **have not been put to the user yet**.
+- **Phase 2, M5 Reducción directa** (2026-12-02). The page by an Opus subagent, reviewed and tested in the browser by the arbiter; the engine function and the two new strings by the arbiter. `npm run verify` passes with 192 tests. The arbiter's choices are in `DECISIONS.md` ("Reducción directa (M5)"); the user confirmed them on 2026-12-02 after trying the page.
   - `src/routes/reduccion/directa/+page.svelte`: the exercise. The first mood is drawn in `onMount` (nothing but the intro is prerendered); «Siguiente modo» draws the next with the weights of the progress store; «Elegir otro modo» (a `<details>` with `MoodPicker`) picks any of the thirteen. The board is the approved one, measured equal to the mock.
   - Progress: the flags `clean` and `recorded` of the page. A refusal, a dead end, a failed check, a hint or the solution spoil `clean`; the exercise is recorded once, at the first successful check or at «Ver la solución».
   - «Ver la solución» lays out the traditional reduction (`operationsOf(traditionalReduction(mood).reduction)`) with a neutral message. After a valid reduction that does not end where the traditional one does (`isTraditional`, new in `reduction.ts` with tests; only Darapti and Bamalip allow it), the traditional steps are listed under the panel.
@@ -49,7 +49,13 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - Small additions to the components: `StepList` is read-only without `onundo` and `onrestart`, and `heading={null}` drops its heading; `SyllogismCard` takes `headId`; `OperationsPanel` takes `nextId`; `WorkingSyllogism` takes `idPrefix` (tile ids `…-major`, `…-minor`, `…-conclusion`).
   - `reduccion.directa.picker` (`toggle`, `label`) in the content; `reduccionModes` marks `directa` available.
   - Checked in the browser: a clean reduction, one with a refusal, the solution, a dead end after the conclusion, Darapti by the other road, the picker and the board by keyboard alone, 1280 px and 320 px, light and dark, no overflow, no console errors.
-- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to M4 (commit 050d5f2). The M5 commit and the fix after it are local.
+- **Phase 2, M6 Reducción *ad absurdum*** (2026-12-02). The page and its components by an Opus subagent, reviewed and tested in the browser by the arbiter. `npm run verify` passes with 195 tests. The arbiter's choices are in `DECISIONS.md` ("Reducción ad absurdum (M6)") and **have not been confirmed by the user yet**.
+  - `src/routes/reduccion/absurdum/+page.svelte`: Baroco or Bocardo in four questions, one at a time. State: the mood, its `Absurdum` (from `absurdumOf`), `step` (0 to 3, then 4 for done), the options tried wrongly in the current step, the feedback. The mood is drawn in `onMount`; «Siguiente modo» gives the other one. No new strings were needed.
+  - The grid has two children, the original card and a column (`.side`) with the new syllogism, the feedback line, the «contradice» box, the panel and the help link; each carries `data-part` (`original`, `new`, `feedback`, `clash`, `panel`, `help`). The parts that are absent at a given step leave no gap that way.
+  - New components: `PageIntro` (`back: { href, label }`, `title`, `lead`; now used by the directa page too, which renders as before), `Stepper` (`steps`, `current`), `QuestionPanel` (`eyebrow`, `question`, `options`, `onchoose`, `questionId`; an option already tried is `aria-disabled`, dimmed and inert, and keeps the focus), `Contradiction` (`first`, `second`, `closing`; the `--open` box).
+  - Progress: `clean` and `recorded` as in the directa page; any wrong answer spoils the first attempt; recorded once, at the end.
+  - Checked in the browser: both moods to the end with a wrong answer at every step (every message read), a clean run, a restart half-way and after the end (no second record), 1280 px and 320 px, light and dark, no overflow at any step, answers by keyboard (Enter and Space, focus kept on a tried option, moved to the next question), no console errors.
+- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to M4 (commit 050d5f2). The commits of M5, its fix and M6 are local.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -58,14 +64,14 @@ Nothing.
 
 ## Next actions
 
-1. **Get the user's answer on the M5 choices** (`DECISIONS.md`, "Reducción directa (M5)") and the two new strings, «Elegir otro modo» and its accessible name «Modos que se reducen directamente»; they were put to the user on 2026-12-02, who tried the page and reported a bug before answering. Mark them confirmed or change them. Also to confirm: that a return to *any* earlier state of the board cuts the steps back, not only a return to the state just before.
-2. **M6 Reducción *ad absurdum*** (Opus · medium): `/reduccion/absurdum`, Baroco and Bocardo in four guided steps. The text is ready (`reduccion.absurdum`), the engine too (`absurdumOf`), and the look is the static sketch at the bottom of the deleted mock (commit 050d5f2): a stepper, the original with its propositions tagged, the Barbara as a second card, the question panel, the «contradice» box in the `--open` colour. Turn the stepper, the question panel and the box into components. The intro of the page (back link, title, lead) is still local to `directa/+page.svelte`, because `ExerciseHeader` differs from it slightly (its lead shrinks below 40rem, not 30rem, and its back link changes colour on hover); with a second page using it, make it a component.
-3. Then M7 (Los modos), M8 (hub), M9 (QA and release).
+1. **Get the user's answer on the M6 choices** (`DECISIONS.md`, "Reducción ad absurdum (M6)"); mark them confirmed or change them.
+2. **M7 Los modos** (Opus · medium): `/reduccion/modos`, the 19 moods by figure; choosing one shows its reduction step by step, and the consonants of the names explained as an option. The text is in `reduccion.modos` (read it first: `intro`, `figureHeading`, `schemes`, `perfectNote`, `reducesTo`, `absurdumOnly`, `absurdumSummary`, `consonants`); the pieces exist: `MoodPicker` (groups any moods by figure), `StepList` read-only, `SyllogismCard` / `Syllogism` / `SyllogismRow`, `MoodLetters`, `PageIntro`. Decide first how a reduction is shown (a static list of steps with the syllogism before and after, or a walk through the boards one step at a time) and put the choice to the user with the page.
+3. Then M8 (hub), M9 (QA and release).
 
 ## Waiting on the user
 
-- Approval of the M5 choices (see "Next actions", 1).
-- Go-ahead to push the M5 commit and the fix after it on `phase-2-reduccion`.
+- Approval of the M6 choices (see "Next actions", 1).
+- Go-ahead to push the commits of M5, its fix and M6 on `phase-2-reduccion`.
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas
@@ -93,7 +99,8 @@ Nothing.
 - **Phase 2:** in `SyllogismRow.svelte` a tile that is not selected has a transparent border and the ground of the paper; the border shows on hover, on selection and during the flash. That is the approved look, not an oversight.
 - **Phase 2:** after the conclusion is drawn the page selects it (the next thing to do is usually to reconvert it), so a script that clicks the conclusion tile then unselects it.
 - **Phase 2:** to compare a rebuilt page with an earlier one, put the earlier file at a temporary route (`git show <commit>:<path> > src/routes/…/+page.svelte`), measure both in the pane with the same script, and delete the route before `npm run verify`. Call `document.getAnimations().forEach((a) => a.finish())` before reading colours: the pane does not always advance transitions.
-- **Phase 2:** the test origin of the dev server keeps real progress in `localStorage` (`logica-interactiva:v1`). After testing the exercise in the pane, empty `reduccion.directa` again, or the weights of the next test are skewed.
+- **Phase 2:** the test origin of the dev server keeps real progress in `localStorage` (`logica-interactiva:v1`). After testing an exercise in the pane, empty `reduccion.directa` and `reduccion.absurdum` again, or the weights of the next test are skewed.
+- **Phase 2:** in the Barbara of an *ad absurdum* the terms keep their letters and colours but not their roles: for Bocardo its middle is *S*. The legend under the original («*S* término menor…») speaks of the original syllogism only.
 - **Phase 2:** in the pane, a scripted click on «Elegir otro modo» or «Siguiente modo» moves the focus to the original card a tick later, and the page scrolls with it; scroll for a screenshot after that.
 - **Phase 2:** on a 320 × 700 screen the working copy, the feedback line and the panel together are about 700 px high. Keep it so: the student should see all three without scrolling once the original has scrolled away.
 - **Phase 2:** the pane's screenshots of the mock can catch the 900 ms flash of a changed proposition; wait a second after an operation. `scroll-behavior: smooth` is on, so scroll with `scrollTo` after setting `scrollBehavior = 'auto'`.

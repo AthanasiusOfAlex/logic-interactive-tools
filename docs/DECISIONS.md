@@ -103,7 +103,7 @@ The wording of `src/lib/content/reduccion.ts` is approved by the user, with thes
 
 ## 2026-12-02 — Reducción directa (M5)
 
-Choices of the arbiter for the real page, **to be put to the user** when the page is shown:
+Choices of the arbiter for the real page, **confirmed by the user on 2026-12-02** after trying it:
 
 - **The next mood** is drawn with the weights of the progress store (weaker moods more often), never the same mood twice running. «Elegir otro modo», a closed list between the instructions and the board, lets the student pick any of the thirteen, grouped by figure.
 - **Progress is recorded once per exercise**, when the reduction is first checked as complete or when «Ver la solución» is used. The rule for a correct first attempt is the one of the planning. «Empezar de nuevo» does not give a second first attempt; a mood picked again from the list does. An exercise left unfinished is not recorded.
@@ -114,7 +114,21 @@ Choices of the arbiter for the real page, **to be put to the user** when the pag
 
 Decided by the user on 2026-12-02, from a bug they found (the conclusion reconverted simply several times left a step for each time):
 
-- **A step that takes the board back to where it stood before removes the steps taken since**, instead of adding one: a simple conversion made twice, the premises transposed twice, or a longer round trip. «Pasos» is then always the road from the original syllogism to the board as it stands, without returns. The feedback line still comments on the operation itself. The arbiter extended the user's case (the step just before) to any earlier state of the board; `revisited` and `sameBoard` in `reduction.ts`.
+- **A step that takes the board back to where it stood before removes the steps taken since**, instead of adding one: a simple conversion made twice, the premises transposed twice, or a longer round trip. «Pasos» is then always the road from the original syllogism to the board as it stands, without returns. The feedback line still comments on the operation itself. The arbiter extended the user's case (the step just before) to any earlier state of the board, and the user accepted that; `revisited` and `sameBoard` in `reduction.ts`.
+
+## 2026-12-02 — Reducción ad absurdum (M6)
+
+Choices of the arbiter for the page, **to be put to the user** when it is shown. The four questions and every sentence were approved in M3, and the look in M2 (the sketch under the mock, commit 050d5f2).
+
+- **One question at a time, and a right answer moves on at once.** The feedback line says why the answer was right while the panel already asks the next thing. A wrong answer is explained in red, and that option can no longer be chosen; there is no hint and no «Ver la solución», since each wrong answer already says what to look at.
+- **Step 1 offers the four propositions** over the terms of the conclusion (A, E, I, O), in an order drawn anew each time: in both moods the conclusion is an O and the answer an A.
+- **Steps 2 and 4** are answered with «La mayor» or «La menor» of the original; **step 3** with one of the two propositions of the new syllogism.
+- **The original is tagged from the start:** the premises «concedida», the conclusion «se supone falsa». When step 2 is answered, the refuted premise becomes «concedida · se refuta» and is marked in the `--open` colour.
+- **The new syllogism is built in sight.** Its card appears when step 1 is answered, with the supposition alone; step 2 adds the premise that is kept; neither has a role yet. When step 3 is answered they take their places as major and minor, the board draws the conclusion, and the card is headed «Barbara, 1.ª figura».
+- **The end.** The feedback line confirms the contradiction; the two propositions that clash and the closing «Absurdo: …» stand in the `--open` box; under it «Reducción completa: …» and «Siguiente modo».
+- **Why not directly** («Baroco no se reduce directamente: …») is said from the start, under the original syllogism.
+- **«Siguiente modo» alternates** between Baroco and Bocardo; with only two moods there is no list to pick from. «Empezar de nuevo» begins the same mood again.
+- **Progress:** a first attempt is correct when the four questions are answered right at the first try. Recorded once, at the end; «Empezar de nuevo» gives no second first attempt.
 
 ## Open, for later phases
 
