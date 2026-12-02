@@ -70,7 +70,7 @@ export const cuadroModes: readonly ModeText[] = [
 		href: '/cuadro/construir',
 		title: 'Construir el cuadro',
 		description: 'A partir de una enunciación, forma las otras tres del cuadro.',
-		available: false
+		available: true
 	},
 	{
 		id: 'inferir',

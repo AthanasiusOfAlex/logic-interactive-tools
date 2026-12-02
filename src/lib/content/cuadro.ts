@@ -235,7 +235,35 @@ const actions = {
 	concreteTerms: 'Términos concretos'
 };
 
+/** Interface text shared by the square's screens. */
+const ui = {
+	/** Accessible name of the figure. */
+	figureLabel: 'El cuadro de oposiciones',
+	/** Tag on the corner whose enunciation is given. */
+	given: 'dada',
+	/** Screen-reader text for a slot not yet chosen. */
+	blank: 'hueco',
+	/** Screen-reader state of a corner after checking. */
+	status: { correct: 'correcta', wrong: 'incorrecta' },
+	/** Accessible label of a corner: «E, universal negativa, dada». */
+	corner: (s: Species, state?: string) =>
+		state ? `${s}, ${species[s].name}, ${state}` : `${s}, ${species[s].name}`,
+	/** Label of the concrete / abstract switch. */
+	termsLabel: 'Términos',
+	/** Heading of the builder panel. */
+	forming: (s: Species) => `Forma ${s}, la ${species[s].name}`,
+	/** Builder panel when the three corners are complete. */
+	allFormed:
+		'Las tres enunciaciones están formadas. Compruébalas, o elige una de ellas para cambiarla.',
+	feedbackHeading: 'Resultado',
+	solutionShown: 'Se muestra la solución.',
+	/** One line of the solution, naming the relation. */
+	solutionItem: (target: Species, given: Species) =>
+		`${target} es la ${relationOf(target, given)} de ${given}.`
+};
+
 export const cuadro = {
+	ui,
 	species,
 	relations,
 	subalternRoles,
