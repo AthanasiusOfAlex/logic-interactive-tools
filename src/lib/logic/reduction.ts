@@ -14,7 +14,12 @@
  */
 
 import type { Species } from './proposition';
-import { convert, type ConversionKind, type ConversionRefusal } from './conversion';
+import {
+	convert,
+	CONVERSION_KINDS,
+	type ConversionKind,
+	type ConversionRefusal
+} from './conversion';
 import {
 	figureOf,
 	perfectOf,
@@ -154,6 +159,42 @@ export function replay(board: Board, operations: readonly Operation[]): Board[] 
 		boards.push(result.board);
 	}
 	return boards;
+}
+
+// ----- the conclusion drawn and the conclusion reconverted --------------------------
+
+/**
+ * The conclusion the perfect mood itself yields, whatever has been done to it
+ * since: «Ningún P es S» for the Celarent that Camestres reduces to. It stays
+ * the conclusion of that syllogism; what a reconversion gives is a further
+ * proposition, inferred from it. Null until the first-figure claim has held.
+ */
+export function drawnConclusion(board: Board): Categorical | null {
+	if (board.perfect === null) return null;
+	return perfectOf(board.major, board.minor)?.conclusion ?? null;
+}
+
+/** True once the conclusion on the board is no longer the one the perfect mood drew. */
+export function isReconverted(board: Board): boolean {
+	const drawn = drawnConclusion(board);
+	return drawn !== null && board.conclusion !== null && !sameProposition(drawn, board.conclusion);
+}
+
+/**
+ * The one conversion that takes the conclusion drawn to the conclusion on the
+ * board. Null when the conclusion is untouched, and when it is more than one
+ * conversion away (possible only by a detour).
+ */
+export function reconversionOf(board: Board): ConversionKind | null {
+	const drawn = drawnConclusion(board);
+	const now = board.conclusion;
+	if (drawn === null || now === null || sameProposition(drawn, now)) return null;
+	return (
+		CONVERSION_KINDS.find((kind) => {
+			const conversion = convert(drawn, kind);
+			return conversion.ok && sameProposition(conversion.result, now);
+		}) ?? null
+	);
 }
 
 // ----- search ---------------------------------------------------------------------

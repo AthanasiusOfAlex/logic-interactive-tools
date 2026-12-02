@@ -1,12 +1,12 @@
 # Handoff
 
-**Updated:** 2026-12-02 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Add the logic core of the reduction (M1)" (see `git log -1`)
+**Updated:** 2026-12-02 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Add the approved board design of the reduction (M2)" (see `git log -1`)
 
 ## Where we are
 
 **Phase 1 is released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
-**Phase 2 (Reducción): M0 and M1 are done.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02, Phase 2 planning). The logic core is written and tested; nothing of it is on screen yet. `/reduccion` is still the placeholder page.
+**Phase 2 (Reducción): M0, M1 and M2 are done.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, and Board design). The logic core is written and tested, and the user has approved the board on a mock. `/reduccion` is still the placeholder page; the only thing on screen is the mock at `/reduccion/boceto`.
 
 The live URL is deliberately **not written anywhere in this repository**: the repository is public and the site is unlisted. Find it in the Cloudflare dashboard (Workers & Pages → `logic-interactive-tools`), or ask the user.
 
@@ -22,7 +22,11 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - `exercises/reduccion.ts`: `DIRECT_MOODS` (13), `ABSURDUM_MOODS` (2), `generateReduction`. `exercises/random.ts` now holds the seeded generator and the weighted pick, moved out of `exercises/cuadro.ts`.
   - `progress.ts`: `reduccion: { directa, absurdum }`, `statsOf`, `withStats`. Stored Phase 1 data still loads; the storage version is still 1.
   - The tests hold the search against the consonants of the names and both against the table in `DOCTRINE.md`.
-- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to the planning commit. The M1 commit is local.
+- **Phase 2, M2 Board design** (2026-12-02). Approved by the user, with the eight proposals of the arbiter and the vocabulary of the mock; all of it is written out in `DECISIONS.md` ("Board design (M2)"). `npm run verify` passes with 126 tests.
+  - `src/routes/reduccion/boceto/+page.svelte`: the mock, at `/reduccion/boceto` (dev server: `npm run dev`). One throwaway file running on the real engine. Its bar of mock controls picks any of the 13 moods and jumps Camestres to nine states. Below the board, a static sketch of *ad absurdum* (Baroco, last step). **It is the visual specification for M4 to M6.**
+  - `src/routes/reduccion/boceto/draft.ts`: the arbiter's draft Spanish, whose vocabulary the user approved. The inventory of strings for M3.
+  - The user's one correction: the reconverted conclusion is a row of its own under the conclusion of the first-figure syllogism, joined by a down arrow. For it the engine gained `drawnConclusion`, `isReconverted` and `reconversionOf` in `reduction.ts`, with five tests.
+- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to the planning commit. The M1 and M2 commits are local.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -31,13 +35,13 @@ Nothing.
 
 ## Next actions
 
-1. **M2 Board design** (arbiter designs; user approves). A mock of the board in the browser, at 320 px and laptop width, light and dark: the original syllogism, the working copy, a selected proposition with its operations, the list of steps taken, the feedback line. The course figures to follow are `../logic-mooc/images/4.5-reduccion-directa.svg` and `4.5-reduccion-absurdum.svg`. Show it to the user, and at the same time have the user confirm the arbiter's proposals in `DECISIONS.md`.
-2. **M3 Spanish content** (Opus · high; user approves the wording): a message for every verdict and refusal code of `reduction.ts` and `conversion.ts`. Can run in parallel with M2: it touches only `src/lib/content/`.
-3. Then M4: the shared components, and the progress store widened with `statsOf` and `withStats` (the store in `src/lib/stores/progress.svelte.ts` is still hard-wired to `data.cuadro`).
+1. **M3 Spanish content** (Opus · high; user approves the wording): `src/lib/content/reduccion.ts` from the inventory in `boceto/draft.ts`, with a message for every verdict and refusal code of `reduction.ts` and `conversion.ts`, the texts of *ad absurdum* and of «Los modos», and the `reduccionModes` list in `es.ts`. A test renders every message for every mood.
+2. **M4 Shared components** (Opus · medium; store Sonnet · low), cut out of the mock: the syllogism in columns, the working card with its tiles and the reconverted row, the operations panel, the feedback line, the step list. The progress store widened with `statsOf` and `withStats` (the store in `src/lib/stores/progress.svelte.ts` is still hard-wired to `data.cuadro`).
+3. Then M5 (the board for the 13 moods), which deletes `src/routes/reduccion/boceto/`.
 
 ## Waiting on the user
 
-- Go-ahead to push the M1 commit on `phase-2-reduccion`.
+- Go-ahead to push the M1 and M2 commits on `phase-2-reduccion`.
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas
@@ -60,4 +64,8 @@ Nothing.
 - **Phase 2:** the conclusion of the first-figure syllogism has the subject of the new minor and the predicate of the new major. After a transposition that is *P*–*S*, which is why it must be reconverted; the rule falls out of the engine and needs no special case.
 - **Phase 2:** on the board `major` and `minor` mean whichever premise stands first and second now, not the original ones. `Reduction.conversions` are stated on the original premises, before the transposition.
 - **Phase 2:** the search breaks ties by trying conversions before the transposition and the major before the minor (`CANDIDATES` in `reduction.ts`). The test "the search and the mnemonic agree" depends on that order.
+- **Phase 2:** `Board.conclusion` is the conclusion as it stands now. The conclusion the perfect mood drew is not stored: `drawnConclusion(board)` reads it off the premises, which no longer change once it is drawn. The board shows both when they differ.
+- **Phase 2:** the mock route `/reduccion/boceto` is prerendered like any other route, so it is in `build/` while the folder exists. Delete the folder before the phase is merged to `main` (M5 at the latest).
+- **Phase 2:** on a 320 × 700 screen the working copy, the feedback line and the panel together are about 700 px high. Keep it so: the student should see all three without scrolling once the original has scrolled away.
+- **Phase 2:** the pane's screenshots of the mock can catch the 900 ms flash of a changed proposition; wait a second after an operation. `scroll-behavior: smooth` is on, so scroll with `scrollTo` after setting `scrollBehavior = 'auto'`.
 - **Phase 2:** `absurdumOf` also finds a reduction for six other imperfect moods (not through Barbara) and none for the other seven, where it would end in a contrary or need a conversion besides. Only Baroco and Bocardo are offered.

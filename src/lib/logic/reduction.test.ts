@@ -7,9 +7,12 @@ import {
 	checkComplete,
 	checkFirstFigure,
 	decodeName,
+	drawnConclusion,
 	hint,
 	isComplete,
+	isReconverted,
 	operationsOf,
+	reconversionOf,
 	replay,
 	shortestPath,
 	startBoard,
@@ -408,5 +411,70 @@ describe('checkComplete', () => {
 			ok: false,
 			reason: 'unreachable'
 		});
+	});
+});
+
+describe('the conclusion drawn and the conclusion reconverted', () => {
+	const after = (id: MoodId, operations: Operation[]) => {
+		const boards = replay(startBoard(syl(id)), operations);
+		return boards[boards.length - 1];
+	};
+
+	it('has no conclusion drawn before the first-figure claim', () => {
+		const board = startBoard(syl('camestres'));
+		expect(drawnConclusion(board)).toBeNull();
+		expect(isReconverted(board)).toBe(false);
+		expect(reconversionOf(board)).toBeNull();
+	});
+
+	it('keeps the conclusion of Celarent beside the reconverted one (Camestres)', () => {
+		const claimed = after('camestres', [conv('minor', 'simple'), TRANSPOSE, CONCLUDE]);
+		expect(drawnConclusion(claimed)).toEqual(p('E:P-S'));
+		expect(isReconverted(claimed)).toBe(false);
+		expect(reconversionOf(claimed)).toBeNull();
+
+		const reconverted = after('camestres', [
+			conv('minor', 'simple'),
+			TRANSPOSE,
+			CONCLUDE,
+			conv('conclusion', 'simple')
+		]);
+		expect(drawnConclusion(reconverted)).toEqual(p('E:P-S'));
+		expect(reconverted.conclusion).toEqual(p('E:S-P'));
+		expect(isReconverted(reconverted)).toBe(true);
+		expect(reconversionOf(reconverted)).toBe('simple');
+	});
+
+	it('names the conversion por accidente of Bamalip', () => {
+		const board = after('bamalip', [TRANSPOSE, CONCLUDE, conv('conclusion', 'accidental')]);
+		expect(drawnConclusion(board)).toEqual(p('A:P-S'));
+		expect(reconversionOf(board)).toBe('accidental');
+	});
+
+	it('is not reconverted when the mood needs no reconversion (Cesare)', () => {
+		const board = after('cesare', [conv('major', 'simple'), CONCLUDE]);
+		expect(drawnConclusion(board)).toEqual(syl('cesare').conclusion);
+		expect(isReconverted(board)).toBe(false);
+	});
+
+	it('is untouched again after two simple conversions, and names none after a detour', () => {
+		const twice = after('camestres', [
+			conv('minor', 'simple'),
+			TRANSPOSE,
+			CONCLUDE,
+			conv('conclusion', 'simple'),
+			conv('conclusion', 'simple')
+		]);
+		expect(isReconverted(twice)).toBe(false);
+
+		const detour = after('bamalip', [
+			TRANSPOSE,
+			CONCLUDE,
+			conv('conclusion', 'accidental'),
+			conv('conclusion', 'simple')
+		]);
+		expect(detour.conclusion).toEqual(p('I:P-S'));
+		expect(isReconverted(detour)).toBe(true);
+		expect(reconversionOf(detour)).toBeNull();
 	});
 });

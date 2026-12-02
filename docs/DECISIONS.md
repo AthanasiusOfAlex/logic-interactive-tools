@@ -63,7 +63,7 @@ Settled before this session and kept:
 - **Scope:** the fifteen imperfect moods, fourth figure included. Thirteen reduce directly; Baroco and Bocardo only *ad absurdum*, and *ad absurdum* is offered only for those two.
 - **No drag-and-drop.** Notes 4.5 imagine dragging terms; the app works by tap and keyboard.
 
-The arbiter's proposals, to be confirmed by the user when the board design is shown (M2):
+The arbiter's proposals, **confirmed by the user on 2026-12-02** when the board design was shown (M2):
 
 - **Three modes:** «Reducción directa» (the board), «Reducción ad absurdum» (Baroco and Bocardo, guided), «Los modos» (the 19 moods with each reduction step by step; the reference the notes point to).
 - **Legal operations follow notes 3.6.** Simple conversion of E and I; *por accidente* of A, and of E too, since the notes say it exists though it is not useful. Refused: any conversion of O, simple conversion of A, *por accidente* of I.
@@ -73,6 +73,21 @@ The arbiter's proposals, to be confirmed by the user when the board design is sh
 - **A first attempt is correct** when the reduction is finished with no refused operation, no dead end, no failed check, no hint and without «Ver la solución». A legal detour that still leads to the goal does not count against it.
 - **Term colours:** `--term-s/m/p` as in the course. *P* is green there, as it already is in the Euler diagrams of the square. Green and red are otherwise still reserved for correct and incorrect, so the course figure's green and red notes are not copied.
 - ***Ad absurdum* steps:** choose the contradictory of the conclusion; say which premise it replaces; place the two propositions as major and minor of the Barbara; the board draws its conclusion and the student says which granted premise it contradicts.
+
+## 2026-12-02 — Board design (M2)
+
+Approved by the user on the mock at `/reduccion/boceto`:
+
+- **Two syllogisms.** The original is printed on the page and never changes. The working copy («Tu reducción») is a card whose propositions are tiles: tap one to select it, and the panel under the card offers the conversions.
+- **Columns.** A syllogism is set in columns (role, quantifier, subject, copula, predicate), so that the place of the middle can be seen. Terms are italic, bold and in the term colours.
+- **The goal is shown, the state is not.** The working copy is headed «Meta: primera figura» with a small sketch of sub-prae. The board never says which figure the premises stand in now; that is the student's claim. When the claim holds, the heading becomes the perfect mood.
+- **Both conversions are always offered** for the selected proposition; the one the species does not admit is refused with its reason.
+- **The reconverted conclusion is a row of its own** (the user's correction). The conclusion of the first-figure syllogism stays where it was drawn («Concl.»: «Ningún *P* es *S*» for the Celarent of Camestres), because the reconverted proposition is not the conclusion of that syllogism. Under it, joined by a down arrow that names the conversion, stands the «Conclusión reconvertida». A further conversion acts on that last row. The engine gives both: `drawnConclusion`, `isReconverted`, `reconversionOf`.
+- **Feedback line** between the card and the panel: neutral for an operation applied; red for a refusal, a dead end and a failed claim; green for a claim that holds and for the end.
+- **Steps** («Pasos») in the accent colour, each with its before and after; «Deshacer» and «Empezar de nuevo» with them; «Pista» and «Ver la solución» as quiet links.
+- **Layout.** On a phone: original, working copy, feedback, panel, help, steps. From 54rem: the original and the steps on the left; the working copy, the feedback and the panel on the right.
+- ***Ad absurdum*:** a stepper of four steps, the original with its propositions tagged, the Barbara as a second card, and the contradiction in the `--open` colour, not in red.
+- **Vocabulary.** The words of the mock (`boceto/draft.ts`) are approved as the vocabulary of the tool: «Tu reducción», «Silogismo original», «Mayor / Menor / Concl.», «Simplemente / Por accidente», «Transponer», «Ya está en primera figura», «Comprobar la reducción», «Pasos», «Deshacer», «Empezar de nuevo», «Pista», «Ver la solución», «Las letras del nombre», «Conclusión reconvertida». The full sentences of M3 still go to the user.
 
 ## Open, for later phases
 
