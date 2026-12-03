@@ -3,8 +3,8 @@
 One static web app with three tools for students of the Aristotelian logic course in `../logic-mooc`:
 
 1. **Cuadro de oposiciones** (Phase 1, released)
-2. **Reducción de los modos imperfectos** (Phase 2)
-3. **Resolución de silogismos** (Phase 3)
+2. **Reducción de los modos imperfectos** (Phase 2, released)
+3. **Resolución de silogismos** (Phase 3, released)
 
 ## Session protocol
 

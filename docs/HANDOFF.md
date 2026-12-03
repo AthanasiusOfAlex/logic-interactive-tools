@@ -1,12 +1,12 @@
 # Handoff
 
-**Updated:** 2026-12-03 · **Branch:** `phase-3-resolucion` (from `main` at 37f63ba; pushed up to eeff09c) · **Last commit:** "Record the preview build of the resolution" (see `git log -1`)
+**Updated:** 2026-12-03 · **Branch:** `main` (Phase 3 merged by fast-forward; `origin/main` at dbb180b, the release) · **Last commit:** "Record the Phase 3 release" (see `git log -1`)
 
 ## Where we are
 
-**Phases 1 and 2 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
+**Phases 1, 2 and 3 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
-**Phase 3 (Resolución): M0 to M8 are done, and so are the QA of M9 and the preview build on Cloudflare; only the merge to `main` and the live deploy are left, and they wait for the user's go-ahead.** The mock was approved as it stood (M2), the wording is approved (M3), the shared components are built (M4), the three pages work (M5 to M7: `/resolucion/guiada`, `/resolucion/resolver`, `/resolucion/algoritmo`; the arbiter's choices for them confirmed by the user), and they are reached from the hub at `/resolucion` (M8); the home card and the navigation open it. The mock is deleted. The branch is pushed up to eeff09c and its preview works; `main` does not have Phase 3 yet. The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md` («Resolution of syllogisms», with the tables of the 64 pairs), the choices in `DECISIONS.md` (2026-12-03, Phase 3 planning and after).
+**Phase 3 (Resolución): M0 to M9 are done; released on 2026-12-03.** The mock was approved as it stood (M2), the wording is approved (M3), the shared components are built (M4), the three pages work (M5 to M7: `/resolucion/guiada`, `/resolucion/resolver`, `/resolucion/algoritmo`; the arbiter's choices for them confirmed by the user), and they are reached from the hub at `/resolucion` (M8); the home card and the navigation open it. The mock is deleted. The three planned tools are now all live; what is left is the backlog in `ROADMAP.md`, unscheduled. The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md` («Resolution of syllogisms», with the tables of the 64 pairs), the choices in `DECISIONS.md` (2026-12-03, Phase 3 planning and after).
 
 **Phase 2 (Reducción): M0 to M10 are done; released on 2026-12-03.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content, Reducción directa, Reducción ad absurdum, Los modos, Hub; 2026-12-03: Concrete terms). The two exercises are given with *S*, *M*, *P* or with concrete terms from a bank. The three modes work (`/reduccion/directa`, `/reduccion/absurdum`, `/reduccion/modos`) and are reached from the hub at `/reduccion`; the home card and the navigation open it. The mock is deleted.
 
@@ -134,6 +134,7 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - **One thing found and fixed**, in `ProgressSummary.svelte` (all three hubs, there since Phase 1): «Borrar el progreso» is replaced by its question, and the focus was lost with it. Now the focus goes to «Cancelar» (the two answers are a group labelled by the question) and comes back to «Borrar el progreso» after either answer. Checked by keyboard on the rebuilt production build.
   - Not a fault: one pair came five times in 27 draws of «Resolver». A pair always missed weighs 4, twice that for the four emphasized moods, and the script missed everything.
 - **Phase 3 pushed for a preview on 2026-12-03** with the user's go-ahead: `phase-3-resolucion` up to commit eeff09c. The preview build succeeded («Ready», 43 s; read in the dashboard). Checked on the preview: the thirteen routes and `robots.txt` answer 200 with the `noindex` header, an unknown address and `/resolucion/boceto` answer 404; in the pane, the hub (three cards, «Tu progreso» empty on the fresh origin), the guided mode and «Resolver» each with an exercise drawn, and `/resolucion/algoritmo`, where a press in the explorer gives Celarent; no console errors. The commit that records this is not pushed (it goes with the merge).
+- **Phase 3 released on 2026-12-03** with the user's go-ahead: `npm run verify` passed (1321 tests), `phase-3-resolucion` was merged into `main` by fast-forward and `main` pushed at commit dbb180b. Cloudflare built and deployed it («Ready», 42 s; read in the dashboard). Checked on the live site: the thirteen routes and `robots.txt` answer 200 with `X-Robots-Tag: noindex, nofollow`, an unknown address and `/resolucion/boceto` answer 404; in the pane, the home page (three cards, the third opening `/resolucion`), the hub, the guided mode and «Resolver» each with an exercise drawn, the explorer of `/resolucion/algoritmo` (a press gives Celarent) and `/reduccion/directa`; no console errors. The commit that records the release is on `main` and not pushed (it changes only the docs; pushing it needs the go-ahead and deploys the same site). `origin/phase-3-resolucion` stays at eeff09c.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -142,12 +143,14 @@ Nothing.
 
 ## Next actions
 
-1. **M9 release** (the QA is done and the preview of the branch works): **with the user's go-ahead**, run `npm run verify`, merge `phase-3-resolucion` to `main` by fast-forward, push `main`, and check the build in the dashboard and the live site in the pane. Then tick M9 in `ROADMAP.md` and record the release here.
-2. The notes 4.4 of the course can link to the tool (ask first).
+1. **Push the docs commit on `main`** that records the release, with the user's go-ahead (the site it deploys is the same).
+2. Nothing is scheduled after Phase 3. Ask the user what comes next: the backlog in `ROADMAP.md` (harder levels, combined exercises), or changes after students have used the tools. New work starts on a new branch from `main`.
+3. The notes 4.4 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
-- **The go-ahead to merge to `main` and push it** (the live site). The QA of M9 is done and the preview works; nothing else is in the way.
+- **The go-ahead to push the docs commit on `main`** (it records the release; the site does not change).
+- What to work on next, if anything (see the backlog in `ROADMAP.md`).
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas
@@ -165,6 +168,7 @@ Nothing.
 - Unknown URLs get the top-level `404.html` (the adapter's `fallback: '404.html'`) through `not_found_handling: "404-page"`.
 - **A push to `main` deploys to the live site.** Every push needs the user's go-ahead. A push of the phase branch starts a preview build and also needs the go-ahead.
 - **Where the preview of a branch is in the dashboard:** on the Worker's page, the selector at the top that says «Production» lists the previews by branch name. Choosing the branch shows its own overview, with its address at the top (a «Visit» button opens it) and its builds under «Deployments». The Worker's ordinary «Deployments» and build history list only `main`. Settings → Builds → «Previews Base» holds the switch «Builds for Preview branches» (on) and the preview command (`npx wrangler preview`). Do not write the preview address in this repository either.
+- The preview of a branch answers with `X-Robots-Tag: noindex` alone and the live site with `noindex, nofollow` (the rule of `static/_headers`); seen on 2026-12-03. Both keep the pages out of the indexes.
 - **`wrangler preview` needs the `previews` block in `wrangler.jsonc`**, even empty; without it the preview build fails at the deploy step after a successful site build. `assets` and `compatibility_date` stay at the top level.
 - The copyright line in `LICENSE` uses the GitHub handle `AthanasiusOfAlex`; the user may want their own name there.
 - **Phase 2:** `render.ts` and `Proposition.svelte` assume the terms *S* and *P* (a `TermPair` or null). The reduction needs propositions over any two of *S*, *M*, *P*; build that beside the Phase 1 code and do not bend the square's rendering to it.
