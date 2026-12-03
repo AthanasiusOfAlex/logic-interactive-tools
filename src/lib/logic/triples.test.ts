@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { MOODS, syllogismOf, type Categorical, type TermId } from './syllogism';
 import type { Species } from './proposition';
 import {
+	CASTS,
 	EXTENSIONS,
+	castId,
 	consistent,
 	extensionOf,
 	holds,
 	inverse,
+	recast,
 	suits,
+	suitsEach,
 	understated,
 	type Extension,
 	type Noun,
@@ -220,5 +224,96 @@ describe('suits', () => {
 		expect(holds(darii.minor, t)).toBe(true);
 		expect(holds(darii.conclusion, t)).toBe(true);
 		expect(suits(darii, t)).toBe(false);
+	});
+});
+
+describe('CASTS and recast', () => {
+	const nounOf = (sg: string): Noun => ({ sg, pl: `${sg}s`, gender: 'm' });
+	const named: TermTriple = {
+		id: 'perro-mamifero-gato',
+		terms: { S: nounOf('perro'), M: nounOf('mamífero'), P: nounOf('gato') },
+		extensions: { SM: 'within', MP: 'contains', SP: 'apart' }
+	};
+	const consistentTriples = combinations()
+		.filter(([a, b, c]) => consistent({ SM: a, MP: b, SP: c }))
+		.map(([a, b, c]) => ({ ...triple(a, b, c), terms: named.terms }));
+	const IDS: TermId[] = ['S', 'M', 'P'];
+	const ORDERED = IDS.flatMap((a) =>
+		IDS.filter((b) => b !== a).map((b): [TermId, TermId] => [a, b])
+	);
+
+	it('CASTS are the six permutations, the identity first, with unique ids', () => {
+		expect(CASTS).toHaveLength(6);
+		expect(CASTS[0]).toEqual({ S: 'S', M: 'M', P: 'P' });
+		expect(CASTS.map(castId)).toEqual(['SMP', 'SPM', 'MSP', 'MPS', 'PSM', 'PMS']);
+		expect(new Set(CASTS.map(castId)).size).toBe(6);
+		for (const cast of CASTS) expect([cast.S, cast.M, cast.P].sort()).toEqual(['M', 'P', 'S']);
+	});
+
+	it('recast with the identity returns the same object', () => {
+		expect(recast(named, CASTS[0])).toBe(named);
+	});
+
+	it('puts the nouns in the new roles, with a new id and consistent extensions', () => {
+		const cast = { S: 'P', M: 'S', P: 'M' } as const;
+		const out = recast(named, cast);
+		expect(out.terms.S).toBe(named.terms.P);
+		expect(out.terms.M).toBe(named.terms.S);
+		expect(out.terms.P).toBe(named.terms.M);
+		expect(out.id.endsWith(`:${castId(cast)}`)).toBe(true);
+		// gato apart from perro; perro within mamífero; gato within mamífero.
+		expect(out.extensions).toEqual({ SM: 'apart', MP: 'within', SP: 'within' });
+		for (const c of CASTS) {
+			for (const t of consistentTriples) {
+				expect(consistent(recast(t, c).extensions), `${castId(c)} ${t.id}`).toBe(true);
+			}
+		}
+	});
+
+	it('holds in the recast triple as the cast proposition holds in the original', () => {
+		for (const cast of CASTS) {
+			for (const t of consistentTriples) {
+				const recasted = recast(t, cast);
+				for (const species of SPECIES) {
+					for (const [subject, predicate] of ORDERED) {
+						const p: Categorical = { species, subject, predicate };
+						const through: Categorical = {
+							species,
+							subject: cast[subject],
+							predicate: cast[predicate]
+						};
+						expect(
+							holds(p, recasted),
+							`${castId(cast)} ${t.id} ${species} ${subject}${predicate}`
+						).toBe(holds(through, t));
+					}
+				}
+			}
+		}
+	});
+});
+
+describe('suitsEach', () => {
+	it('is true for an empty list', () => {
+		expect(suitsEach([], triple('within', 'within', 'within'))).toBe(true);
+	});
+
+	it('agrees with suits on a full syllogism, on every possible triple', () => {
+		for (const mood of MOODS) {
+			const s = syllogismOf(mood);
+			for (const [a, b, c] of combinations()) {
+				const t = triple(a, b, c);
+				expect(suitsEach([s.major, s.minor, s.conclusion], t), `${mood.name} ${t.id}`).toBe(
+					suits(s, t)
+				);
+			}
+		}
+	});
+
+	it('is false when one proposition is false or understated', () => {
+		const t = triple('within', 'apart', 'apart');
+		expect(suitsEach([{ species: 'A', subject: 'S', predicate: 'M' }], t)).toBe(true);
+		expect(suitsEach([{ species: 'E', subject: 'S', predicate: 'M' }], t)).toBe(false);
+		expect(suitsEach([{ species: 'I', subject: 'S', predicate: 'M' }], t)).toBe(false);
 	});
 });

@@ -246,6 +246,10 @@ All eight fail only on the major. The app's answer for them is still «No hay co
 
 The nineteen moods conclude all that the premises give: the subaltern moods («Algún *S* es *P*» from the premises of Barbara) are not among them (4.3). A weakened conclusion is true, but it is not the conclusion. Likewise «Ningún *P* es *S*» from the premises of Cesare follows by conversion, but the conclusion has *S* as its subject.
 
+One mood gives more with the extremes reversed than as it stands: **Bamalip**. Its premises («Todo *P* es *M*», «Todo *M* es *S*») are those of Barbara in the other order, so «Todo *P* es *S*» follows, while the conclusion with *S* as subject is only «Algún *S* es *P*». It is what notes 4.3 mean by «una particular donde cabría una universal». In every other mood a proposition with *P* as subject follows only as the converse of the conclusion, simple or *por accidente*.
+
+Seven moods have *S* as the predicate of a universal affirmative minor («Todo *M* es *S*»): Darapti, Felapton, Disamis, Bocardo (third figure) and Bamalip, Fesapo, Dimaris (fourth). In four of them the major is universal too, and the conclusion is particular all the same: Darapti, Felapton, Bamalip, Fesapo.
+
 ## Where else to read
 
 - Rules and extension of terms: `04-silogismos-categoricos/4.2-reglas-validez.md` (eight laws; four decisive ones).

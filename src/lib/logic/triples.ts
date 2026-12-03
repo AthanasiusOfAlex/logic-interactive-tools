@@ -6,7 +6,7 @@
  */
 
 import type { Gender } from './render';
-import type { Categorical, Syllogism, TermId } from './syllogism';
+import { TERMS, type Categorical, type Syllogism, type TermId } from './syllogism';
 
 /** A term that can stand as subject or as predicate: a noun, never an adjective. */
 export interface Noun {
@@ -112,9 +112,54 @@ export function understated(p: Categorical, triple: TermTriple): boolean {
  * propositions are true of them, and none is an understated particular.
  */
 export function suits(syllogism: Syllogism, triple: TermTriple): boolean {
-	return [syllogism.major, syllogism.minor, syllogism.conclusion].every(
-		(p) => holds(p, triple) && !understated(p, triple)
-	);
+	return suitsEach([syllogism.major, syllogism.minor, syllogism.conclusion], triple);
+}
+
+/**
+ * Whether some propositions can be proposed together with the terms of a
+ * triple: each is true of them, and none is an understated particular.
+ */
+export function suitsEach(propositions: readonly Categorical[], triple: TermTriple): boolean {
+	return propositions.every((p) => holds(p, triple) && !understated(p, triple));
+}
+
+// ----- the same nouns in other roles ------------------------------------------------
+
+/**
+ * A casting of the three nouns of a triple: for each role, the role the noun
+ * that now plays it has in the triple as it is written in the bank.
+ */
+export type Cast = Readonly<Record<TermId, TermId>>;
+
+/** The six castings, the one of the bank first. */
+export const CASTS: readonly Cast[] = TERMS.flatMap((S) =>
+	TERMS.filter((M) => M !== S).map((M) => {
+		const P = TERMS.find((term) => term !== S && term !== M) ?? S;
+		return { S, M, P };
+	})
+);
+
+export function castId(cast: Cast): string {
+	return `${cast.S}${cast.M}${cast.P}`;
+}
+
+/**
+ * The nouns of a triple in other roles. What a triple records is how the
+ * extensions of three nouns stand to one another, whichever of them is the
+ * minor term; recast, the extensions are read off again for the new roles.
+ * The casting of the bank gives the triple itself.
+ */
+export function recast(triple: TermTriple, cast: Cast): TermTriple {
+	if (cast.S === 'S' && cast.M === 'M' && cast.P === 'P') return triple;
+	return {
+		id: `${triple.id}:${castId(cast)}`,
+		terms: { S: triple.terms[cast.S], M: triple.terms[cast.M], P: triple.terms[cast.P] },
+		extensions: {
+			SM: extensionOf(triple, cast.S, cast.M),
+			MP: extensionOf(triple, cast.M, cast.P),
+			SP: extensionOf(triple, cast.S, cast.P)
+		}
+	};
 }
 
 // ----- which extensions three terms can have together -------------------------------

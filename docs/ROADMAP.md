@@ -47,7 +47,7 @@ Branch `phase-3-resolucion`. The course's algorithm in four steps (notes 4.4) on
 Routes: `/resolucion` (hub), `/resolucion/guiada`, `/resolucion/resolver`, `/resolucion/algoritmo`.
 
 - [x] **M0 Planning** [F]: doctrine digest, decisions with the user, this list, branch.
-- [ ] **M1 Logic core** [F; tests S·medium]. Pure TypeScript in `src/lib/logic/`.
+- [x] **M1 Logic core** [F; tests S·medium]. Pure TypeScript in `src/lib/logic/`. Verified on 2026-12-03: 1026 tests.
   - `resolution.ts`: how a term is taken; the 64 pairs; `resolve` (the terms, the figure, the four conditions each with its data, the kind of trap on the major and on the minor, the quality, the quantity, the conclusion and its mood, or the conclusion with the extremes reversed); `diagnose` (a verdict for any answer of the student).
   - `triples.ts`: the nouns of a triple in other roles (`recast`); whether a pair can be proposed with a triple.
   - `exercises/resolucion.ts`: case keys, the settings of a pair in the bank, the generator with its mix.

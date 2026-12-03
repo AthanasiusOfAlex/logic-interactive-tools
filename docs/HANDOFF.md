@@ -1,12 +1,12 @@
 # Handoff
 
-**Updated:** 2026-12-03 · **Branch:** `phase-3-resolucion` (from `main` at 37f63ba; not pushed) · **Last commit:** "Plan Phase 3" (see `git log -1`)
+**Updated:** 2026-12-03 · **Branch:** `phase-3-resolucion` (from `main` at 37f63ba; not pushed) · **Last commit:** "Add the logic core of the resolution" (see `git log -1`)
 
 ## Where we are
 
 **Phases 1 and 2 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
-**Phase 3 (Resolución): M0 is done; M1 (logic core) is next.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md` («Resolution of syllogisms», with the tables of the 64 pairs), the choices in `DECISIONS.md` (2026-12-03, Phase 3 planning). `/resolucion` is still the placeholder.
+**Phase 3 (Resolución): M0 and M1 are done; M2 (the design mock) is next.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md` («Resolution of syllogisms», with the tables of the 64 pairs), the choices in `DECISIONS.md` (2026-12-03, Phase 3 planning). `/resolucion` is still the placeholder.
 
 **Phase 2 (Reducción): M0 to M10 are done; released on 2026-12-03.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content, Reducción directa, Reducción ad absurdum, Los modos, Hub; 2026-12-03: Concrete terms). The two exercises are given with *S*, *M*, *P* or with concrete terms from a bank. The three modes work (`/reduccion/directa`, `/reduccion/absurdum`, `/reduccion/modos`) and are reached from the hub at `/reduccion`; the home card and the navigation open it. The mock is deleted.
 
@@ -84,6 +84,13 @@ The live URL is deliberately **not written anywhere in this repository**: the re
 - **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to M4 (commit 050d5f2). **Pushed on 2026-12-03** with the user's go-ahead: `phase-2-reduccion` up to commit bf46507 (M5 to M9, the note on the longer road, QA), for a preview build on Cloudflare. **That preview build failed, like the two before it on this branch** (read in the dashboard on 2026-12-03, once the user had signed in): the site built, but the deploy command `npx wrangler preview` refused to run because `wrangler.jsonc` had no `previews` block. The block is now there (empty, as Cloudflare's documentation on the configuration of previews prescribes for a Worker with top-level settings only). **Pushed again on 2026-12-03** with the user's go-ahead, up to commit 4f0106d (the fix): the preview build succeeded («Ready») and the preview was checked in the pane: every route answers 200 with the `noindex` header, an unknown address answers 404, and `/reduccion/directa` shows the exercise with the switch of the terms. 
 - **Phase 2 released on 2026-12-03** with the user's go-ahead: `npm run verify` passed (364 tests), `phase-2-reduccion` was merged into `main` by fast-forward and `main` pushed at commit ba399ec. Cloudflare built and deployed it (`npx wrangler deploy` accepted the `previews` block without a warning). Checked on the live site in the pane: every route answers 200 with `noindex`, an unknown address answers 404, the hub and `/reduccion/directa` show. The docs commits that record the release and the approval were pushed to `main` the same day with the user's go-ahead (the site they deploy is the same); `origin/phase-2-reduccion` stays at 4f0106d.
 - **Phase 3, M0 Planning** (2026-12-03). The user chose: three modes (guided, free, consultation); concrete terms only in the exercises; the eight reversed pairs included, answered «No hay conclusión» with a note; a rule to be named after «No hay conclusión»; and gave a note on how the rule on the extremes is to be taught (the minor safe if *S* is read rightly; the illicit major only with a negative premise, best disguised under an A major with a negative minor). The arbiter's proposals wait for the mock (M2) and the wording (M3). Facts found while planning: the shorthand of notes 4.4 §2 on the major fails in the second and fourth figures; with the nouns of a triple free to change roles, the present bank gives every one of the 64 pairs at least six true settings.
+- **Phase 3, M1 Logic core** (2026-12-03). By the arbiter; the tests by a Sonnet subagent, reviewed (its truth tables are literal and equal to those of `DOCTRINE.md`). `npm run verify` passes with 1026 tests. In `src/lib/logic/`:
+  - `resolution.ts`: `takenAs(p, term)`; `PAIRS` (the 64, ids like `AE-1`), `pairById`, `premisesOf`, `pairOf`; `CONDITIONS` (`negatives`, `particulars`, `middle`, `extremes`, in the order of the notes); `resolve(major, minor)` and `resolvePair(pair)` → a `Resolution`: the three terms and the figure, `conditions` (each with its data; `extremes` has `needed`, `place`, `inPremise`, `inConclusion`, `met`, `trap`), `failed`, `quality`, `quantity` (`place`, `taken`, `disguised`), `tempting` (what steps 3 and 4 give, whether or not there is a conclusion), `conclusion`, `mood`, `reversed`. `follows(premises, conclusion)` is the semantic test (every way three non-empty terms can stand), independent of the algorithm. `diagnose(answer, resolution)` gives a `Verdict` (`correct`, `middle-in-conclusion`, `extremes-reversed` with `follows: no | equivalent | weaker | stronger`, `wrong-quality`, `weakened`, `minor-amplified`, `missed-conclusion`, `sterile`, `reversed-follows`, `wrong-reason`); `stepOf(verdict)` is the step it sends back to.
+  - `triples.ts`: `suitsEach(propositions, triple)`, `CASTS` (the six castings of the roles), `castId`, `recast(triple, cast)` (id `…:MSP` for a casting other than the bank's).
+  - `exercises/resolucion.ts`: `caseKeyOf`, `CASE_KEYS`, `groupOf` (a pair is counted under the first condition it breaks: 19 conclude, 16 two negatives, 12 two particulars, 7 the middle, 10 the major), `pairsOf`, `CONCLUDING_SHARE` (0.55), `FAULT_WEIGHTS` (middle and extremes 2, the others 1), `emphasisOf` (2 for AE-1, AO-1, AE-3, AO-3 and for Darapti, Felapton, Bamalip, Fesapo), `settingsFor(pair, bank)`, `drawSetting`, `exerciseFor`, `generateResolution({ rng, bank, weights, previous })`.
+  - `progress.ts`: `resolucion: { guiada, resolver }`; `ExerciseId` has `guiada` and `resolver`. Stored data without it loads; the version is still 1.
+  - Tests: `resolution.test.ts`, `exercises/resolucion.test.ts`, more in `triples.test.ts` and `progress.test.ts`, and `src/lib/content/resolucion-bank.test.ts` (what needs the real bank: at least four settings for every pair, all true).
+  - Two things the tests brought out, both now in `DOCTRINE.md`: in **Bamalip** «Todo *P* es *S*» follows and says more than the conclusion (verdict `extremes-reversed`, `stronger`); and *S* is the predicate of a universal affirmative minor in seven moods, of which four have a universal major (those four carry the emphasis in the mix).
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -92,13 +99,13 @@ Nothing.
 
 ## Next actions
 
-1. **M1 Logic core** [F; tests S·medium]: `src/lib/logic/resolution.ts`, `recast` and `suitsPremises` in `triples.ts`, `exercises/resolucion.ts`, the two new exercises in `progress.ts`; the tests listed in `ROADMAP.md`.
-2. **M2 Design mock** at `/resolucion/boceto`, shown to the user before any component is built.
+1. **M2 Design mock** at `/resolucion/boceto`, shown to the user before any component is built.
+2. **M3 Spanish content**, after the extraction of the shared sentence helpers into `content/silogismo.ts`.
 3. The notes 4.5 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
-- Nothing for M1. The mock (M2) and the wording (M3) will need their approval.
+- The mock (M2) and the wording (M3) will need their approval.
 - Whether to amend notes 4.4 §2 in `../logic-mooc`, whose shorthand on the major («mayor afirmativa + una premisa negativa») is right only where *P* is the predicate of the major. Raised on 2026-12-03; not answered yet.
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 

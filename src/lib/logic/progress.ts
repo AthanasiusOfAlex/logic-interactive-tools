@@ -22,6 +22,7 @@ export interface ProgressData {
 	version: 1;
 	cuadro: { construir: ExerciseStats; inferir: ExerciseStats };
 	reduccion: { directa: ExerciseStats; absurdum: ExerciseStats };
+	resolucion: { guiada: ExerciseStats; resolver: ExerciseStats };
 	settings: { terms: TermsSetting; reduccionTerms: ReductionTermsSetting };
 }
 
@@ -30,14 +31,22 @@ export function emptyProgress(): ProgressData {
 		version: 1,
 		cuadro: { construir: {}, inferir: {} },
 		reduccion: { directa: {}, absurdum: {} },
+		resolucion: { guiada: {}, resolver: {} },
 		settings: { terms: 'concrete', reduccionTerms: 'auto' }
 	};
 }
 
 /** Every exercise that keeps stats. The ids are unique across the tools. */
-export type ExerciseId = 'construir' | 'inferir' | 'directa' | 'absurdum';
+export type ExerciseId = 'construir' | 'inferir' | 'directa' | 'absurdum' | 'guiada' | 'resolver';
 
-export const EXERCISE_IDS: readonly ExerciseId[] = ['construir', 'inferir', 'directa', 'absurdum'];
+export const EXERCISE_IDS: readonly ExerciseId[] = [
+	'construir',
+	'inferir',
+	'directa',
+	'absurdum',
+	'guiada',
+	'resolver'
+];
 
 export function statsOf(data: ProgressData, exercise: ExerciseId): ExerciseStats {
 	switch (exercise) {
@@ -47,6 +56,9 @@ export function statsOf(data: ProgressData, exercise: ExerciseId): ExerciseStats
 		case 'directa':
 		case 'absurdum':
 			return data.reduccion[exercise];
+		case 'guiada':
+		case 'resolver':
+			return data.resolucion[exercise];
 	}
 }
 
@@ -63,6 +75,9 @@ export function withStats(
 		case 'directa':
 		case 'absurdum':
 			return { ...data, reduccion: { ...data.reduccion, [exercise]: stats } };
+		case 'guiada':
+		case 'resolver':
+			return { ...data, resolucion: { ...data.resolucion, [exercise]: stats } };
 	}
 }
 
@@ -140,6 +155,10 @@ export function sanitize(value: unknown): ProgressData {
 	if (isRecord(value.reduccion)) {
 		data.reduccion.directa = sanitizeStats(value.reduccion.directa);
 		data.reduccion.absurdum = sanitizeStats(value.reduccion.absurdum);
+	}
+	if (isRecord(value.resolucion)) {
+		data.resolucion.guiada = sanitizeStats(value.resolucion.guiada);
+		data.resolucion.resolver = sanitizeStats(value.resolucion.resolver);
 	}
 	if (isRecord(value.settings)) {
 		if (value.settings.terms === 'abstract') data.settings.terms = 'abstract';

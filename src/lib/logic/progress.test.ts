@@ -72,6 +72,7 @@ describe('sanitize', () => {
 				directa: { cesare: { attempts: 4, correct: 3 } },
 				absurdum: { baroco: { attempts: 1, correct: 0 } }
 			},
+			resolucion: { guiada: { 'AE-1': { attempts: 2, correct: 1 } }, resolver: {} },
 			settings: { terms: 'abstract', reduccionTerms: 'concrete' }
 		};
 		expect(sanitize(data)).toEqual(data);
@@ -89,6 +90,7 @@ describe('sanitize', () => {
 		expect(sanitize(stored)).toEqual({
 			...stored,
 			reduccion: { directa: {}, absurdum: {} },
+			resolucion: { guiada: {}, resolver: {} },
 			settings: { terms: 'abstract', reduccionTerms: 'auto' }
 		});
 	});
@@ -188,7 +190,14 @@ describe('exercise stats', () => {
 
 	it('starts empty', () => {
 		expect(emptyProgress().reduccion).toEqual({ directa: {}, absurdum: {} });
-		expect(EXERCISE_IDS).toEqual(['construir', 'inferir', 'directa', 'absurdum']);
+		expect(EXERCISE_IDS).toEqual([
+			'construir',
+			'inferir',
+			'directa',
+			'absurdum',
+			'guiada',
+			'resolver'
+		]);
 	});
 
 	it('statsOf reads the right part', () => {
@@ -210,5 +219,75 @@ describe('exercise stats', () => {
 			expect(next.settings).toEqual(sample.settings);
 		}
 		expect(JSON.stringify(sample)).toBe(snapshot);
+	});
+});
+
+describe('the resolution stats', () => {
+	const stats = {
+		'AE-1': { attempts: 4, correct: 1 },
+		'AA-3': { attempts: 2, correct: 2 }
+	};
+
+	it('starts empty', () => {
+		expect(emptyProgress().resolucion).toEqual({ guiada: {}, resolver: {} });
+	});
+
+	it('statsOf and withStats reach guiada and resolver', () => {
+		for (const id of ['guiada', 'resolver'] as const) {
+			const next = withStats(emptyProgress(), id, stats);
+			expect(statsOf(next, id)).toEqual(stats);
+			expect(next.resolucion[id]).toEqual(stats);
+			const other = id === 'guiada' ? 'resolver' : 'guiada';
+			expect(next.resolucion[other]).toEqual({});
+			expect(next.cuadro).toEqual(emptyProgress().cuadro);
+			expect(next.reduccion).toEqual(emptyProgress().reduccion);
+		}
+	});
+
+	it('sanitize keeps well-formed stats', () => {
+		const data = {
+			...emptyProgress(),
+			resolucion: { guiada: stats, resolver: { 'OO-4': stats['AE-1'] } }
+		};
+		expect(sanitize(JSON.parse(JSON.stringify(data)))).toEqual(data);
+	});
+
+	it('sanitize drops malformed stats and keeps the rest', () => {
+		const out = sanitize({
+			version: 1,
+			resolucion: {
+				guiada: {
+					'AE-1': { attempts: 3, correct: 1 },
+					'AA-1': { attempts: 1, correct: 2 },
+					'EA-1': { attempts: -1, correct: 0 },
+					'EE-1': { attempts: 1.5, correct: 0 },
+					'IA-1': { attempts: '2', correct: 1 },
+					'OA-1': 'nope',
+					'AI-1': null
+				},
+				resolver: 'nope'
+			}
+		});
+		expect(out.resolucion).toEqual({
+			guiada: { 'AE-1': { attempts: 3, correct: 1 } },
+			resolver: {}
+		});
+	});
+
+	it('loads data stored before the tool existed, with an empty resolucion', () => {
+		const stored = {
+			version: 1,
+			cuadro: { construir: { A: { attempts: 3, correct: 2 } }, inferir: {} },
+			reduccion: {
+				directa: { cesare: { attempts: 4, correct: 3 } },
+				absurdum: { baroco: { attempts: 1, correct: 0 } }
+			},
+			settings: { terms: 'abstract', reduccionTerms: 'concrete' }
+		};
+		const out = sanitize(stored);
+		expect(out.cuadro).toEqual(stored.cuadro);
+		expect(out.reduccion).toEqual(stored.reduccion);
+		expect(out.settings).toEqual(stored.settings);
+		expect(out.resolucion).toEqual({ guiada: {}, resolver: {} });
 	});
 });
