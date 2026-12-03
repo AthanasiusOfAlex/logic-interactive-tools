@@ -1,12 +1,12 @@
 # Handoff
 
-**Updated:** 2026-12-03 · **Branch:** `phase-3-resolucion` (from `main` at 37f63ba; not pushed) · **Last commit:** "Add the hub of the resolution" (see `git log -1`)
+**Updated:** 2026-12-03 · **Branch:** `phase-3-resolucion` (from `main` at 37f63ba; not pushed) · **Last commit:** "Check the production build of the resolution" (see `git log -1`)
 
 ## Where we are
 
 **Phases 1 and 2 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
-**Phase 3 (Resolución): M0 to M8 are done; only QA and the release (M9) are left.** The mock was approved as it stood (M2), the wording is approved (M3), the shared components are built (M4), the three pages work (M5 to M7: `/resolucion/guiada`, `/resolucion/resolver`, `/resolucion/algoritmo`; the arbiter's choices for them confirmed by the user), and they are reached from the hub at `/resolucion` (M8); the home card and the navigation open it. The mock is deleted. Nothing of Phase 3 is pushed. The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md` («Resolution of syllogisms», with the tables of the 64 pairs), the choices in `DECISIONS.md` (2026-12-03, Phase 3 planning and after).
+**Phase 3 (Resolución): M0 to M8 are done, and so is the QA of M9; only the release is left, and it waits for the user's go-ahead.** The mock was approved as it stood (M2), the wording is approved (M3), the shared components are built (M4), the three pages work (M5 to M7: `/resolucion/guiada`, `/resolucion/resolver`, `/resolucion/algoritmo`; the arbiter's choices for them confirmed by the user), and they are reached from the hub at `/resolucion` (M8); the home card and the navigation open it. The mock is deleted. Nothing of Phase 3 is pushed. The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md` («Resolution of syllogisms», with the tables of the 64 pairs), the choices in `DECISIONS.md` (2026-12-03, Phase 3 planning and after).
 
 **Phase 2 (Reducción): M0 to M10 are done; released on 2026-12-03.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content, Reducción directa, Reducción ad absurdum, Los modos, Hub; 2026-12-03: Concrete terms). The two exercises are given with *S*, *M*, *P* or with concrete terms from a bank. The three modes work (`/reduccion/directa`, `/reduccion/absurdum`, `/reduccion/modos`) and are reached from the hub at `/reduccion`; the home card and the navigation open it. The mock is deleted.
 
@@ -124,6 +124,15 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - `src/routes/resolucion/boceto/` is deleted; the build has no such page.
   - `Placeholder.svelte` and `es.placeholder` are no longer used by any route. They are kept, with the `available` flags and «Próximamente», for a tool or mode still to come.
   - Checked in the browser: the hub at 1024 px and at 320 px in dark mode (no overflow), its three cards with «Abrir» and their links, the title of the page; «Tu progreso» with stored stats («3 ejercicios, 2 correctos al primer intento» for the guided mode; «1 ejercicio, 0 correctos al primer intento» for «Resolver» after a real «Ver la solución», reached back through the link of the exercise); «Borrar el progreso» with its question, which emptied the two new exercises and the square's and kept the settings; the home page (three cards with «Abrir», none quiet); every route answers 200 and `/resolucion/boceto` 404; no console errors. The stored progress of the test origin was put back.
+- **Phase 3, M9 QA** (2026-12-03), by the arbiter on the production build (`preview` server, an origin with nothing stored). `npm run verify` passes with 1321 tests. The release itself is not done.
+  - Every route answers 200, an unknown address and the two deleted mocks 404.
+  - The guided mode as a new student, by keyboard alone (Tab, Enter, Space): Celarent with every answer right, recorded as a correct first attempt; the focus goes to each new question, then to «Siguiente silogismo», then to the new card. A run with wrong answers records a failed attempt.
+  - «Resolver» by keyboard alone: Festino built with the arrow keys and Space in the four groups and checked (recorded correct); «No hay conclusión», a wrong reason, the two hints, the right reason (recorded failed). «Comprobar» cannot take the focus until the answer is complete, so from the toggle Shift+Tab goes straight to the reasons.
+  - 320 px in dark mode: 26 guided exercises (286 states), 27 free ones (352 states: random builds, checks, hints, every reason, the solution) and the 64 pairs of the explorer, with no element past the edge of the window. The same at 768 px (12 exercises of each and the 64 pairs). The explorer by keyboard; its 64 pairs against the list of the nineteen moods (19 conclude, each with its name).
+  - The hub: «Tu progreso» equal to what is stored; «Borrar el progreso» by keyboard.
+  - Phases 1 and 2 unchanged: the prerendered pages of this branch were compared, tag by tag, with those of a build of `main` (in a scratch worktree, since removed). The markup is the same except for the home card of the resolution («Abrir» for «Próximamente») and one empty block in `/reduccion/modos`; every CSS rule of `main` is in this build but the five of `Placeholder`, which no route uses now. In the pane: «Ver la solución» for Camenes and an exercise of «Inferir» work.
+  - **One thing found and fixed**, in `ProgressSummary.svelte` (all three hubs, there since Phase 1): «Borrar el progreso» is replaced by its question, and the focus was lost with it. Now the focus goes to «Cancelar» (the two answers are a group labelled by the question) and comes back to «Borrar el progreso» after either answer. Checked by keyboard on the rebuilt production build.
+  - Not a fault: one pair came five times in 27 draws of «Resolver». A pair always missed weighs 4, twice that for the four emphasized moods, and the script missed everything.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -132,12 +141,12 @@ Nothing.
 
 ## Next actions
 
-1. **M9 QA and release**: the production build on the `preview` server with a fresh origin (every route, the two exercises as a new student, the explorer, the hub and its progress), 320 px, keyboard only, dark mode; the pages of Phases 1 and 2 unchanged. Then, **with the user's go-ahead**, push the branch for a preview build on Cloudflare, check it, merge to `main` and push.
+1. **M9 release** (the QA is done): **with the user's go-ahead**, push `phase-3-resolucion` for a preview build on Cloudflare and check it in the pane (the build log and the address are in the dashboard; see the gotchas); then, with a second go-ahead, run `npm run verify`, merge to `main` by fast-forward, push, and check the live site. Then tick M9 in `ROADMAP.md` and record the release here.
 2. The notes 4.4 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
-- **The go-ahead to push** `phase-3-resolucion` (a preview build) and later `main` (the live site), once M9's QA is done.
+- **The go-ahead to push** `phase-3-resolucion` (a preview build) and later `main` (the live site). The QA of M9 is done; nothing else is in the way.
 - Notes 4.4 §2 in `../logic-mooc` are amended in its working tree and not committed: the user may want to read the paragraph and commit it.
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
@@ -195,5 +204,7 @@ Nothing.
 - **Phase 3:** `npm run verify` piped through `grep` or `tail` loses its exit code; write it to a file and read `$?`.
 - **Phase 3:** to answer a guided exercise rightly from a script in the pane, replay the generator: stub `Crypto.prototype.getRandomValues` with a fixed seed before going to the page by a click on an injected link, then in the page `await import('/src/lib/logic/exercises/resolucion.ts')` (the dev server serves the sources) and call `generateResolution` with `mulberry32(seed)` and the weights of the stored progress; `questionsFor` then gives the right option of each question. Keep the shadow generator in step for the next exercises (`previous`, and the weights after each record).
 - **Phase 3:** save `localStorage['logica-interactiva:v1']` before testing an exercise in the pane and put it back after (the tests record `resolucion.guiada` and `resolucion.resolver`).
+- **Phase 3:** to compare the released pages with a branch, build `main` in a scratch worktree (`git worktree add --detach <dir> main`, a symlink to this `node_modules`, `npm run build`), compare the HTML after putting a newline after every `>` and dropping the asset names, and remove the worktree. The session's working directory follows a `cd` into the worktree; it comes back once the worktree is removed.
+- **Phase 3:** the `preview` server has no sources to import, so a scripted student cannot replay the generator there: answer from the page (the options in turn), or by reasoning.
 - **Phase 3:** the dev server of another session can vanish; `preview_start { name: "dev" }` then starts this session's own. `npm run verify` can run while the dev server is up.
 - **Phase 3:** while a subagent rewrites a content module, the dev server logs reload errors in the pane's console; they are marked «from an earlier page load» and mean nothing once the page is loaded again.

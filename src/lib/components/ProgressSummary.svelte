@@ -2,7 +2,13 @@
 	/**
 	 * «Tu progreso»: one line for each exercise given, and the reset. The reset
 	 * clears the progress of every tool, as its question says.
+	 *
+	 * The question replaces the button that asked it, and the button comes back
+	 * afterwards: the focus is moved by hand each time, to «Cancelar» (the safe
+	 * answer) and then back to the button, or it would be lost with the element
+	 * that held it.
 	 */
+	import { tick } from 'svelte';
 	import { progreso } from '#lib/content/progreso.js';
 	import type { ExerciseId } from '#lib/logic/progress.js';
 	import { progress } from '#lib/stores/progress.svelte.js';
@@ -12,10 +18,22 @@
 	let confirming = $state(false);
 	let done = $state(false);
 
-	function reset() {
-		progress.reset();
+	let resetButton = $state<HTMLButtonElement>();
+	let cancelButton = $state<HTMLButtonElement>();
+
+	async function ask() {
+		done = false;
+		confirming = true;
+		await tick();
+		cancelButton?.focus();
+	}
+
+	async function close(erased: boolean) {
+		if (erased) progress.reset();
 		confirming = false;
-		done = true;
+		done = erased;
+		await tick();
+		resetButton?.focus();
 	}
 
 	function summaryOf(id: ExerciseId) {
@@ -40,18 +58,16 @@
 		<div class="control">
 			{#if confirming}
 				<p class="question" id="progress-confirm">{progreso.confirm}</p>
-				<div class="buttons">
-					<button type="button" class="danger" onclick={reset}>{progreso.confirmYes}</button>
-					<button type="button" onclick={() => (confirming = false)}>{progreso.confirmNo}</button>
+				<div class="buttons" role="group" aria-labelledby="progress-confirm">
+					<button type="button" class="danger" onclick={() => close(true)}>
+						{progreso.confirmYes}
+					</button>
+					<button type="button" bind:this={cancelButton} onclick={() => close(false)}>
+						{progreso.confirmNo}
+					</button>
 				</div>
 			{:else}
-				<button
-					type="button"
-					onclick={() => {
-						done = false;
-						confirming = true;
-					}}
-				>
+				<button type="button" bind:this={resetButton} onclick={ask}>
 					{progreso.reset}
 				</button>
 			{/if}
