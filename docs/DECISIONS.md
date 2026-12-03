@@ -228,7 +228,7 @@ Left for M4 to settle: on a phone the propositions flow as sentences and the kep
 
 ## 2026-12-03 — Spanish content of the resolution (M3)
 
-Written by an Opus subagent from the approved draft, reviewed by the arbiter (every distinct message of the 64 pairs read, with nouns and with *S*, *M*, *P*). **The wording waits for the user's approval.** The arbiter's choices:
+Written by an Opus subagent from the approved draft, reviewed by the arbiter (every distinct message of the 64 pairs read, with nouns and with *S*, *M*, *P*). **Approved by the user on 2026-12-03**, with the arbiter's recommendation on each of the four points put to them (below). The arbiter's choices:
 
 - **The module mirrors the draft**: `questionsFor`, `guidedClosing`, `conditionDetail`, `verdictText`, `solutionSteps`, and the labels under `resolucion.shared`, `.guiada`, `.resolver`. New: `hintTexts` (two hints: the first says whether the premises conclude and recalls the method; the second points at the quality and at where to look for the quantity, or at the condition to examine) and `resolucion.algoritmo` (a first version of the texts of the consultation page; M7 may reshape it).
 - **A wrong answer is told what it misread**: which premise is negative or particular and by which words; for the middle, only the premise misjudged. Under a «Todo» the message is always «Aunque la mayor diga «Todos los…», … es su predicado».
@@ -239,7 +239,23 @@ Written by an Opus subagent from the approved draft, reviewed by the arbiter (ev
 - **Laws cited**: 3 (the middle stays out of the conclusion), 4, 5, 8, 2, 6 or 7 for the quality.
 - **The extraction**: `src/lib/content/silogismo.ts` holds what the two tools of the syllogism share (the wording of a proposition, the roles, the figures, the legend); `reduccion.ts` re-exports it and its 65 tests pass unchanged.
 
-Put to the user with the wording: whether to name a «menor ilícito» (now «ampliaría el término menor (ley 2)», one constant); «que además es falso» / «aunque sea verdad» against «falsa» / «verdadera» or the notes' «materialmente»; the verb in «ese cuantificador mide a su sujeto»; the explorer's label for the eight reversed pairs (now «No hay conclusión» like the others).
+The four points put to the user with the wording, all settled on 2026-12-03 as the arbiter recommended, which is the wording as it stands:
+
+- **No «menor ilícito»:** the notes name only the «mayor ilícito», so an amplified minor is «ampliaría el término menor (ley 2)» (the constant `amplifiesMinor`).
+- **The truth of a tempting conclusion** is said plainly, «que además es falso» / «aunque sea verdad», not with the notes' «materialmente».
+- **«Ese cuantificador mide a su sujeto»** keeps its verb.
+- **The explorer labels the eight reversed pairs «No hay conclusión»**, like the other pairs without a conclusion; the note on the other order says the rest.
+
+## 2026-12-03 — Shared components of the resolution (M4)
+
+Settled by the arbiter; the first two are the points M2 left open, and both change what the approved mock showed, so **the user is to confirm them on the rebuilt mock**:
+
+- **The header of the card is one line.** «Premisas» stands in the title line until the end; for premises that conclude, the mood and the figure then take its place («Silogismo» stays for screen readers). The empty band under «Premisas» is gone and the card is 24 px shorter; the rows do not move when the name comes. `SyllogismCard` takes `inline` for this; without it, it renders as before.
+- **The line of the marks is kept only once it is needed.** In the guided mode it comes with step 2, when the terms are identified (the legend and, on a laptop, the list of the conditions arrive at the same moment); in the free mode it comes with the marks, at the end. Before that the rows are set tight: at 320 px the card starts 81 px shorter (270 against 352). The price is that the card grows once, at the end of step 1; on a phone the panel already moved by as much between answers, with the height of the feedback line. The stacked mark under its noun is kept on a phone as on a laptop: the same reading on every screen.
+- **The pages own the state; one plain module says what is shown.** `resolution-view.ts`: `guidedView(r, answered, done)`, `settledView(r)` and `BLANK_VIEW` give a `ResolutionView` (the terms identified, the terms marked or null, the states of the conditions or null); `Draft`, `EMPTY_DRAFT`, `answerOf`, `builtOf` for the conclusion being built; `verdictTone`. Tested over the 64 pairs against `questionsFor`.
+- **The reasons after «No hay conclusión» are a real radiogroup**: roving tabindex and arrow keys, as in `PieceChoice`. The mock had plain buttons.
+- **In the list of the conditions a screen reader hears the label, then the state, then the explanation**; on screen the order is the mock's.
+- **Marks on rows with *S*, *M*, *P* are not built.** Only the explorer of «El algoritmo» could want them; the list of the conditions already says how each term is taken. M7 decides.
 
 ## Open, for later phases
 

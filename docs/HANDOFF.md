@@ -1,12 +1,12 @@
 # Handoff
 
-**Updated:** 2026-12-03 · **Branch:** `phase-3-resolucion` (from `main` at 37f63ba; not pushed) · **Last commit:** "Add the Spanish content of the resolution" (see `git log -1`)
+**Updated:** 2026-12-03 · **Branch:** `phase-3-resolucion` (from `main` at 37f63ba; not pushed) · **Last commit:** "Add the shared components of the resolution" (see `git log -1`)
 
 ## Where we are
 
 **Phases 1 and 2 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
-**Phase 3 (Resolución): M0, M1 and M2 are done (the mock was approved as it stood); the Spanish content of M3 is written and reviewed, and waits for the user's approval of the wording.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md` («Resolution of syllogisms», with the tables of the 64 pairs), the choices in `DECISIONS.md` (2026-12-03, Phase 3 planning). `/resolucion` is still the placeholder.
+**Phase 3 (Resolución): M0 to M4 are done.** The mock was approved as it stood (M2), the wording is approved (M3), and the shared components are built and the mock rebuilt from them (M4); two changes M4 made to the look of the mock wait for the user's confirmation. The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md` («Resolution of syllogisms», with the tables of the 64 pairs), the choices in `DECISIONS.md` (2026-12-03, Phase 3 planning). `/resolucion` is still the placeholder.
 
 **Phase 2 (Reducción): M0 to M10 are done; released on 2026-12-03.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content, Reducción directa, Reducción ad absurdum, Los modos, Hub; 2026-12-03: Concrete terms). The two exercises are given with *S*, *M*, *P* or with concrete terms from a bank. The three modes work (`/reduccion/directa`, `/reduccion/absurdum`, `/reduccion/modos`) and are reached from the hub at `/reduccion`; the home card and the navigation open it. The mock is deleted.
 
@@ -95,13 +95,22 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - `src/routes/resolucion/boceto/+page.svelte` (its draft wording, `draft.ts`, is in commit 3d37bb3; since M3 the mock reads `content/resolucion.ts`): a guided view and a free view on the real engine, with a dashed bar of mock controls (view, any of the 64 pairs, «Otros términos», «Al azar»). No progress is recorded. Throwaway: deleted at M8.
   - Shared components extended early, inert for Phase 2: `lexicon.ts` (`setLexicon(get, known?)`, `shows(term)`), `Term` (no role colour for a term not yet identified), `TermLegend` (only the identified terms), `SyllogismRow` (`marks`, on rows with nouns only).
   - Checked in the browser: the guided view to the end on AA-3, AE-1, II-1, AA-2, IE-2, EE-3, AA-4 and OA-3 with a wrong answer at every question (every message read); the free view with an answer of every verdict (Darapti, Barbara, Bamalip, Cesare, AE-1, AI-2), the non-canonical build, the two hints, «Ver la solución» for a pair that concludes and one that does not; 1280 px and 320 px, light and dark, no overflow, no console errors; `/reduccion/directa` with concrete terms unchanged (no new class or element).
-- **Phase 3, M3 Spanish content: written and reviewed, wording not yet approved** (2026-12-03). The extraction by a Sonnet subagent, the content and its tests by an Opus subagent, both reviewed by the arbiter (every distinct message of the 64 pairs read). `npm run verify` passes with 1117 tests. The choices and the points put to the user are in `DECISIONS.md` ("Spanish content of the resolution (M3)").
+- **Phase 3, M3 Spanish content** (2026-12-03). **Wording approved by the user on 2026-12-03**, with the arbiter's recommendation on each of the four points (the wording as it stands; see `DECISIONS.md`). The extraction by a Sonnet subagent, the content and its tests by an Opus subagent, both reviewed by the arbiter (every distinct message of the 64 pairs read). `npm run verify` passes with 1117 tests. The choices and the points put to the user are in `DECISIONS.md` ("Spanish content of the resolution (M3)").
   - `src/lib/content/silogismo.ts`: what the tools of the syllogism share (`Lexicon`, `parts`, `sentence`, `quoted`, `termName`, `termTaken`, `words`, `concreteWords`, `ordinals`, `roles`, `rolesFull`, `the`, `terms`, `figureLabel`, `figureNames`, `termLabel`, `legendEntry`). `reduccion.ts` imports and re-exports it; nothing else changed.
   - `src/lib/content/resolucion.ts`: `marks`; `resolucion.shared` (`steps`, `stepEyebrow`, `card`, `conditions`, `next`, `restart`), `.guiada`, `.resolver` (`builder`), `.algoritmo` (`steps`, `conditions.explanation`, `taking`, `tips`, `explorer`); `questionsFor(r, lexicon)` (a `Question` has `id`, `step`, `text`, `options`, `answer`, `right`, `wrong(chosen)`), `guidedClosing`, `conditionDetail`, `verdictText(verdict, answer, r, lexicon)`, `hintTexts` (two), `solutionSteps` (four lines, or two). Every function reads with a triple or with `null` (*S*, *M*, *P*). The phrase for an amplified minor is the constant `amplifiesMinor`.
   - `src/lib/content/resolucion.test.ts`: 91 tests over the 64 pairs, with nouns and without, every question and every possible answer; the named checks of the tips, the guard and the reversed pairs; the scan of the bank's forms.
   - `src/lib/content/es.ts`: `ResolucionModeId`, `resolucionModes` (all `available: false`), `es.resolucion`.
   - The mock reads the content; its own few words (the controls) are in the page. «Pista» gives the first hint, then the second. Checked in the browser: AO-3 guided to the end with a wrong answer at each question, the two hints and the solution of EA-3.
   - Notes 4.4 §2 of the course are amended in the working tree of `../logic-mooc` (allowed by the user on 2026-12-03); **not committed there**.
+- **Phase 3, M4 Shared components** (2026-12-03). The view module, its tests and the rebuilt mock by the arbiter; the components by two Opus subagents on disjoint files, reviewed. `npm run verify` passes with 1321 tests. The choices are in `DECISIONS.md` ("Shared components of the resolution (M4)"). In `src/lib/components/`:
+  - `resolution-view.ts` (plain, tested in `resolution-view.test.ts`): `ResolutionView` (`known`, `marked` or null, `conditions` or null), `BLANK_VIEW`, `guidedView(r, answered, done)`, `settledView(r)`, `settledConditions(r)`, `marksOf(p, marked)`; `Draft`, `EMPTY_DRAFT`, `answerOf(draft)` (an `Answer`, `'incomplete'` or `'non-canonical'`), `builtOf(draft)`; `verdictTone(verdict)`.
+  - `PremisesCard` (`resolution`, `conclusion`, `none`, `marked`, `named`, `done`, `headId`; rows carry `data-row`): the card with its one-line header, the legend and the key of the marks. `named` and `done` take effect only for premises that conclude. Works without a lexicon (*S*, *M*, *P*; no marks, no key).
+  - `ConditionList` (`resolution`, `states`): the four conditions; the page places it through the attribute it passes (`data-part="conditions"`).
+  - `ConclusionBuilder` (`draft`, `onchange(draft)`, `oncheck`): controlled; the page handles `'non-canonical'` itself. The reasons are a radiogroup with arrow keys; the toggle «No hay conclusión» / «Sí hay conclusión» is one element and keeps the focus.
+  - `ResultPanel` (`onnext`, `nextId`, `onrestart`, children) and `ResolutionSteps` (`steps`): the panel of an exercise that is over, and the solution step by step inside it.
+  - `SyllogismCard` takes `inline` (a one-line header: the eyebrow until there is a name). Without it the markup is the old one, node for node.
+  - The pages own the state. `src/routes/resolucion/boceto/+page.svelte` is the working example of both exercises: about 190 lines of script, the mock controls, and the grid.
+  - Measured in the pane against the approved mock (commit 38f619d at a temporary route, the same seed, 91 states: five pairs guided with wrong answers, three pairs free with a build, a check, two hints, «No hay conclusión» with a reason, the solution), at 1280 px and 320 px in light and at 1280 px in dark: every box and style of the stepper, the feedback line, the panel, the help and the conditions is identical; the only differences are the two intended ones (the header 24 px shorter; no line of marks before step 2 or, in the free mode, before the end). Also checked: the header with the longest names at 320 px (one line, no overflow), the radiogroup by keyboard, the focus on «Siguiente silogismo», no page overflow, no console errors; `/reduccion/directa` and `/reduccion/modos` with their two-line headers unchanged.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -110,14 +119,14 @@ Nothing.
 
 ## Next actions
 
-1. **Get the user's verdict on the wording** (try it at `/resolucion/boceto`; the whole of it: `npx vitest run src/lib/content/resolucion.test.ts -t "for review" --silent=false`) and their answers to the four points in `DECISIONS.md` ("Spanish content of the resolution (M3)"). Correct, record the approval, tick M3.
-2. **M4 Shared components**, three briefs on disjoint files (see `ROADMAP.md` and the plan in `DECISIONS.md`): the mock is rebuilt from them and measured against the approved one; settle the two points left open (the loose leading of the marks on a phone; the empty title line). M4 does not depend on the approval of the wording and may start before it.
-3. **M5 to M7**, one page each, which can run in parallel once the components exist.
+1. **Get the user's confirmation of the two changes to the look** (the one-line header; the line of the marks from step 2), at `/resolucion/boceto`. If they prefer the approved look: drop `inline` in `PremisesCard`, and have `guidedView` return `marked: []` from the start.
+2. **M5 to M7**, one page each on disjoint files, in parallel (Opus · medium): `/resolucion/guiada` (the guided half of the mock, with the progress: `clean`, `recorded`, as in *ad absurdum*), `/resolucion/resolver` (the free half, with the weighted choice of the next pair through `generateResolution({ weights })` and the progress), `/resolucion/algoritmo` (prerendered whole, *S*, *M*, *P*, the explorer of the 64 pairs with `PremisesCard` and `ConditionList` on `settledView`). The mock is the working example for the first two. M7 decides whether the rows with letters need marks.
+3. **M8** (hub, shell, the mock deleted) and **M9** (QA and release).
 4. The notes 4.5 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
-- **The wording (M3) is ready for their approval**, with four points to decide.
+- **Two changes to the look of the approved mock (M4)** wait for their confirmation: the one-line header of the card and the line of the marks kept only from step 2 (see `DECISIONS.md`).
 - Notes 4.4 §2 in `../logic-mooc` are amended in its working tree and not committed: the user may want to read the paragraph and commit it.
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
@@ -170,4 +179,7 @@ Nothing.
 - **Phase 3:** in a syllogism with nouns the columns of the rows line up (a subgrid), so a short noun is followed by a gap as wide as the longest noun of its column. That is the approved look of Phase 2, not a fault of the marks.
 - **Phase 3:** to script the mock in the pane, set the `<select>` of the pairs and dispatch `change`; the rows carry `data-row` (`major`, `minor`, `conclusion`) and the parts `data-part` (`card`, `feedback`, `panel`, `conditions`, `help`). A noun is singular after «Ningún» and plural elsewhere, so compare nouns through the chips of the builder, not through the text of the rows.
 - **Phase 3:** to read every message of the resolution: `npx vitest run src/lib/content/resolucion.test.ts -t "for review" --silent=false` (about 6000 lines: the 64 pairs with nouns and with *S*, *M*, *P*).
+- **Phase 3:** a component whose own prop is named like a DOM event (`onchange` in `ConclusionBuilder`) must leave that name out of the `HTMLAttributes` it spreads, or the two types are intersected and no handler fits.
+- **Phase 3:** to measure the mock against an earlier version in the pane: stub `Crypto.prototype.getRandomValues` (the seed of the page) before going to the page by a click on an injected link, so that both versions draw the same nouns; drive both with the same script. The pane may be hidden: use timers, not `requestAnimationFrame`, which never fires there. A `display: contents` element (`.prop` in a row) has no box: its position reads as the corner of the window.
+- **Phase 3:** `npm run verify` piped through `grep` or `tail` loses its exit code; write it to a file and read `$?`.
 - **Phase 3:** while a subagent rewrites a content module, the dev server logs reload errors in the pane's console; they are marked «from an earlier page load» and mean nothing once the page is loaded again.

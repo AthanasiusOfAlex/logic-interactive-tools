@@ -3,11 +3,12 @@
 	 * The mock of the resolution of syllogisms (M2): the look and the flow of
 	 * the guided mode and of the free mode, on the real engine, with the
 	 * wording of the tool (content/resolucion.ts). Throwaway: it was approved
-	 * by the user, and the components and pages are built from it.
+	 * by the user; since M4 it is built from the shared components, and the
+	 * pages are built from it.
 	 */
 	import { onMount, tick } from 'svelte';
 	import { es, tools } from '#lib/content/es.js';
-	import { reduccion, sentence } from '#lib/content/reduccion.js';
+	import { reduccion } from '#lib/content/reduccion.js';
 	import { ternas } from '#lib/content/ternas.js';
 	import { mulberry32, type Rng } from '#lib/logic/exercises/random.js';
 	import {
@@ -17,55 +18,45 @@
 		type ResolutionExercise
 	} from '#lib/logic/exercises/resolucion.js';
 	import {
-		COPULA_CHOICES,
-		QUANTIFIER_CHOICES,
-		classifyBuild,
-		type Build,
-		type CopulaChoice,
-		type QuantifierChoice
-	} from '#lib/logic/render.js';
-	import {
-		CONDITIONS,
 		PAIRS,
 		diagnose,
 		pairById,
 		resolvePair,
-		takenAs,
-		type Answer,
 		type ConditionId,
 		type Verdict
 	} from '#lib/logic/resolution.js';
-	import {
-		FIGURES,
-		TERMS,
-		categorical,
-		type Categorical,
-		type Place,
-		type TermId
-	} from '#lib/logic/syllogism.js';
+	import { FIGURES, type Categorical } from '#lib/logic/syllogism.js';
 	import ActionButton from '#lib/components/ActionButton.svelte';
 	import BoardHelp from '#lib/components/BoardHelp.svelte';
+	import ConclusionBuilder from '#lib/components/ConclusionBuilder.svelte';
+	import ConditionList from '#lib/components/ConditionList.svelte';
 	import FeedbackLine from '#lib/components/FeedbackLine.svelte';
 	import { setLexicon } from '#lib/components/lexicon.js';
 	import PageIntro from '#lib/components/PageIntro.svelte';
-	import PieceChoice from '#lib/components/PieceChoice.svelte';
+	import PremisesCard from '#lib/components/PremisesCard.svelte';
 	import QuestionPanel from '#lib/components/QuestionPanel.svelte';
+	import {
+		BLANK_VIEW,
+		EMPTY_DRAFT,
+		answerOf,
+		builtOf,
+		guidedView,
+		settledView,
+		verdictTone,
+		type Draft,
+		type ResolutionView
+	} from '#lib/components/resolution-view.js';
+	import ResolutionSteps from '#lib/components/ResolutionSteps.svelte';
+	import ResultPanel from '#lib/components/ResultPanel.svelte';
 	import Stepper from '#lib/components/Stepper.svelte';
-	import Syllogism from '#lib/components/Syllogism.svelte';
-	import SyllogismCard from '#lib/components/SyllogismCard.svelte';
-	import SyllogismRow from '#lib/components/SyllogismRow.svelte';
-	import TermLegend from '#lib/components/TermLegend.svelte';
 	import TermProse from '#lib/components/TermProse.svelte';
 	import {
-		conditionDetail,
 		guidedClosing,
 		hintTexts,
-		marks as markTexts,
 		questionsFor,
 		resolucion,
 		solutionSteps,
-		verdictText,
-		type QuestionId
+		verdictText
 	} from '#lib/content/resolucion.js';
 
 	const { shared } = reduccion;
@@ -102,14 +93,6 @@
 	const questionId = 'boceto-question';
 	const nextId = 'boceto-next';
 
-	/** The question of the guided mode that settles each condition. */
-	const QUESTION_OF = {
-		negatives: 'negatives',
-		particulars: 'particulars',
-		middle: 'middleTaken',
-		extremes: 'extremes'
-	} as const satisfies Record<ConditionId, QuestionId>;
-
 	let rng: Rng | null = null;
 
 	let view = $state<View>('guiada');
@@ -121,11 +104,7 @@
 	let tried = $state.raw<string[]>([]);
 
 	// The free mode: the conclusion being built, or «none» with its reason.
-	let build = $state.raw<Build>({ quantifier: null, copula: null });
-	let subject = $state<TermId | null>(null);
-	let predicate = $state<TermId | null>(null);
-	let none = $state(false);
-	let reason = $state<ConditionId | null>(null);
+	let draft = $state.raw<Draft>(EMPTY_DRAFT);
 	let verdict = $state.raw<Verdict | null>(null);
 	let solutionShown = $state(false);
 	let hints = $state(0);
@@ -140,101 +119,34 @@
 	const freeDone = $derived(verdict?.kind === 'correct' || solutionShown);
 	const finished = $derived(view === 'guiada' ? guidedDone : freeDone);
 
-	/** The terms the student has identified: the others are written without their colour. */
-	const known = $derived.by<readonly TermId[]>(() => {
-		if (!r) return [];
-		if (view === 'resolver') return freeDone ? TERMS : [];
-		if (answeredIds.includes('subject')) return TERMS;
-		return answeredIds.includes('middle') ? [r.middle] : [];
+	/** What the card and the list show: the terms identified, the marks, the conditions. */
+	const shown = $derived.by<ResolutionView>(() => {
+		if (!r) return BLANK_VIEW;
+		if (view === 'resolver') return freeDone ? settledView(r) : BLANK_VIEW;
+		return guidedView(r, answeredIds, guidedDone);
 	});
 
 	setLexicon(
 		() => lex,
-		() => known
+		() => shown.known
 	);
-
-	/** The terms whose marks («univ.», «part.») are shown. */
-	const marked = $derived.by<readonly TermId[]>(() => {
-		if (!r) return [];
-		if (finished) return TERMS;
-		if (view === 'resolver') return [];
-		const terms: TermId[] = [];
-		if (answeredIds.includes('middleTaken')) terms.push(r.middle);
-		if (answeredIds.includes('extremes')) terms.push(r.majorTerm);
-		if (answeredIds.includes('quantity')) terms.push(r.minorTerm);
-		return terms;
-	});
-
-	function marksOf(p: Categorical) {
-		const out: Partial<Record<Place, (typeof markTexts)['universal' | 'particular']>> = {};
-		for (const place of ['subject', 'predicate'] as const) {
-			if (marked.includes(p[place])) out[place] = markTexts[takenAs(p, p[place])];
-		}
-		return out;
-	}
-
-	function conditionState(id: ConditionId): 'pending' | 'met' | 'failed' {
-		if (!r) return 'pending';
-		const settled = r.conditions[id].met ? 'met' : 'failed';
-		if (view === 'resolver') return freeDone ? settled : 'pending';
-		if (answeredIds.includes(QUESTION_OF[id])) return settled;
-		// Without a negative premise the fourth condition needs no question.
-		if (id === 'extremes' && !r.conditions.extremes.needed && r.conditions.middle.met) {
-			return answeredIds.includes('middleTaken') ? 'met' : 'pending';
-		}
-		return 'pending';
-	}
-
-	/** The conclusion the student has built, when it is one of the four species. */
-	const built = $derived.by<Categorical | null>(() => {
-		const species = classifyBuild(build);
-		if (subject === null || predicate === null) return null;
-		if (species === 'incomplete' || species === 'non-canonical') return null;
-		return categorical(species, subject, predicate);
-	});
 
 	/** What the conclusion row of the card shows. */
 	const shownConclusion = $derived.by<Categorical | null>(() => {
 		if (!r) return null;
 		if (view === 'guiada') return guidedDone ? r.conclusion : null;
 		if (solutionShown) return r.conclusion;
-		return none ? null : built;
+		return builtOf(draft);
 	});
 
 	const noConclusionShown = $derived(
 		r !== null &&
 			((view === 'guiada' && guidedDone && r.conclusion === null) ||
-				(view === 'resolver' && (solutionShown ? r.conclusion === null : none)))
+				(view === 'resolver' && (solutionShown ? r.conclusion === null : draft.none)))
 	);
 
 	const concluded = $derived(finished && r !== null && r.conclusion !== null);
 	const success = $derived(view === 'guiada' ? guidedDone : verdict?.kind === 'correct');
-
-	const canCheck = $derived(
-		none
-			? reason !== null
-			: subject !== null && predicate !== null && classifyBuild(build) !== 'incomplete'
-	);
-
-	/** The sentence in the panel while it is being built. */
-	const preview = $derived.by(() => {
-		if (!lex) return '';
-		if (built) return sentence(built, lex);
-		return [
-			build.quantifier ? builder.quantifiers[build.quantifier] : builder.blank,
-			subject ? lex.terms[subject].sg : builder.blank,
-			build.copula ? builder.copulas[build.copula] : builder.blank,
-			predicate ? lex.terms[predicate].sg : builder.blank
-		].join(' ');
-	});
-
-	const nouns = $derived(
-		lex
-			? TERMS.map((term) => ({ value: term, text: lex.terms[term].sg })).sort((a, b) =>
-					a.text.localeCompare(b.text, 'es')
-				)
-			: []
-	);
 
 	/** The pairs of the selector, by figure. */
 	const pairOptions = FIGURES.map((figure) => ({
@@ -257,11 +169,7 @@
 		note = null;
 		answered = 0;
 		tried = [];
-		build = { quantifier: null, copula: null };
-		subject = null;
-		predicate = null;
-		none = false;
-		reason = null;
+		draft = EMPTY_DRAFT;
 		verdict = null;
 		solutionShown = false;
 		hints = 0;
@@ -330,48 +238,23 @@
 
 	// ----- the free mode -----
 
-	function pickSubject(value: string) {
-		subject = value as TermId;
-		if (predicate === subject) predicate = null;
-	}
-
-	function pickPredicate(value: string) {
-		predicate = value as TermId;
-		if (subject === predicate) subject = null;
-	}
-
-	function toggleNone() {
-		none = !none;
-		reason = null;
-		note = null;
-	}
-
-	/** Answers that follow, though they are not the conclusion, are commented without red. */
-	function toneOf(v: Verdict): Note['tone'] {
-		if (v.kind === 'correct') return 'ok';
-		if (v.kind === 'weakened' || v.kind === 'reversed-follows') return 'info';
-		if (v.kind === 'extremes-reversed' && v.follows !== 'no') return 'info';
-		return 'bad';
+	function change(next: Draft) {
+		// Going to «No hay conclusión» and back clears the comment on the last answer.
+		if (next.none !== draft.none) note = null;
+		draft = next;
 	}
 
 	function check() {
-		if (!r || !lex || !canCheck) return;
-		let answer: Answer;
-		if (none) {
-			if (reason === null) return;
-			answer = { kind: 'none', reason };
-		} else {
-			const species = classifyBuild(build);
-			if (species === 'incomplete' || subject === null || predicate === null) return;
-			if (species === 'non-canonical') {
-				note = { tone: 'bad', text: builder.nonCanonical };
-				return;
-			}
-			answer = { kind: 'conclusion', proposition: categorical(species, subject, predicate) };
+		if (!r || !lex) return;
+		const answer = answerOf(draft);
+		if (answer === 'incomplete') return;
+		if (answer === 'non-canonical') {
+			note = { tone: 'bad', text: builder.nonCanonical };
+			return;
 		}
 		const result = diagnose(answer, r);
 		verdict = result;
-		note = { tone: toneOf(result), text: verdictText(result, answer, r, lex) };
+		note = { tone: verdictTone(result), text: verdictText(result, answer, r, lex) };
 		if (result.kind === 'correct') focusById(nextId);
 	}
 
@@ -392,29 +275,6 @@
 <svelte:head>
 	<title>{mock.title} · {es.app.name}</title>
 </svelte:head>
-
-{#snippet conditionList()}
-	{#if r && lex}
-		<section class="conditions" data-part="conditions">
-			<p class="eyebrow">{common.conditions.heading}</p>
-			<ol>
-				{#each CONDITIONS as id, i (id)}
-					{@const state = conditionState(id)}
-					<li data-state={state}>
-						<span class="n" aria-hidden="true">{state === 'met' ? '✓' : i + 1}</span>
-						<span class="what">
-							<span class="label">{common.conditions.labels[id]}</span>
-							{#if state !== 'pending'}
-								<span class="detail"><TermProse text={conditionDetail(id, r, lex)} /></span>
-							{/if}
-						</span>
-						<span class="status">{common.conditions[state]}</span>
-					</li>
-				{/each}
-			</ol>
-		</section>
-	{/if}
-{/snippet}
 
 <div class="page">
 	<PageIntro
@@ -461,40 +321,15 @@
 		{/if}
 
 		<div class="board" class:wide-list={view === 'guiada'}>
-			<SyllogismCard
-				variant="card"
-				eyebrow={concluded ? common.card.syllogism : common.card.premises}
-				name={concluded ? r.mood?.name : undefined}
-				figure={concluded ? shared.figure(r.figure) : undefined}
-				done={success && concluded}
+			<PremisesCard
+				resolution={r}
+				conclusion={shownConclusion}
+				none={noConclusionShown}
+				marked={shown.marked}
+				named={concluded}
+				done={success}
 				data-part="card"
-			>
-				<Syllogism size="board" tagged>
-					<SyllogismRow
-						label={shared.roles.major}
-						proposition={r.major}
-						marks={marksOf(r.major)}
-						data-row="major"
-					/>
-					<SyllogismRow
-						label={shared.roles.minor}
-						proposition={r.minor}
-						marks={marksOf(r.minor)}
-						data-row="minor"
-					/>
-					<SyllogismRow
-						label={shared.roles.conclusion}
-						proposition={shownConclusion}
-						placeholder={noConclusionShown ? common.card.none : common.card.pending}
-						ruled
-						data-row="conclusion"
-					/>
-				</Syllogism>
-				<TermLegend />
-				{#if marked.length > 0}
-					<p class="key">{common.card.marksKey}</p>
-				{/if}
-			</SyllogismCard>
+			/>
 
 			<div class="side">
 				<FeedbackLine
@@ -514,102 +349,24 @@
 							data-part="panel"
 						/>
 					{:else}
-						<section class="panel" data-part="panel">
+						<ResultPanel {nextId} onnext={next} onrestart={reset} data-part="panel">
 							<p><TermProse text={guidedClosing(r, lex)} /></p>
-							<div class="buttons">
-								<ActionButton variant="primary" id={nextId} onclick={next}>
-									{common.next}
-								</ActionButton>
-								<ActionButton variant="link" onclick={reset}>{common.restart}</ActionButton>
-							</div>
-						</section>
+						</ResultPanel>
 					{/if}
 				{:else if freeDone}
-					<section class="panel" data-part="panel">
+					<ResultPanel {nextId} onnext={next} data-part="panel">
 						{#if solutionShown}
-							<p class="eyebrow">{builder.solutionHeading}</p>
-							<ol class="solution">
-								{#each solutionSteps(r, lex) as step, i (i)}
-									<li><TermProse text={step} /></li>
-								{/each}
-							</ol>
+							<ResolutionSteps steps={solutionSteps(r, lex)} />
 						{/if}
-						<div class="buttons">
-							<ActionButton variant="primary" id={nextId} onclick={next}>
-								{common.next}
-							</ActionButton>
-						</div>
-					</section>
+					</ResultPanel>
 				{:else}
-					<section class="panel" data-part="panel">
-						<p class="eyebrow">{builder.heading}</p>
-						{#if none}
-							<p class="preview quiet">{builder.none}</p>
-							<p class="question" id="boceto-why">{builder.why}</p>
-							<div class="reasons" role="radiogroup" aria-labelledby="boceto-why">
-								{#each CONDITIONS as id (id)}
-									<button
-										type="button"
-										role="radio"
-										class="reason"
-										aria-checked={reason === id}
-										onclick={() => (reason = id)}
-									>
-										{common.conditions.faults[id]}
-									</button>
-								{/each}
-							</div>
-						{:else}
-							<p class="preview" class:quiet={!built}>{preview}</p>
-							<div class="pieces">
-								<PieceChoice
-									label={builder.quantifier}
-									options={QUANTIFIER_CHOICES.map((value) => ({
-										value,
-										text: builder.quantifiers[value]
-									}))}
-									value={build.quantifier}
-									onchange={(value) =>
-										(build = { ...build, quantifier: value as QuantifierChoice })}
-								/>
-								<PieceChoice
-									label={builder.subject}
-									options={nouns}
-									value={subject}
-									onchange={pickSubject}
-								/>
-								<PieceChoice
-									label={builder.copula}
-									options={COPULA_CHOICES.map((value) => ({
-										value,
-										text: builder.copulas[value]
-									}))}
-									value={build.copula}
-									onchange={(value) => (build = { ...build, copula: value as CopulaChoice })}
-								/>
-								<PieceChoice
-									label={builder.predicate}
-									options={nouns}
-									value={predicate}
-									onchange={pickPredicate}
-								/>
-							</div>
-						{/if}
-						<div class="buttons">
-							<ActionButton variant="primary" disabled={!canCheck} onclick={check}>
-								{builder.check}
-							</ActionButton>
-							<ActionButton variant="secondary" onclick={toggleNone}>
-								{none ? builder.back : builder.none}
-							</ActionButton>
-						</div>
-					</section>
+					<ConclusionBuilder {draft} onchange={change} oncheck={check} data-part="panel" />
 					<BoardHelp onhint={hint} onsolution={showSolution} data-part="help" />
 				{/if}
 			</div>
 
-			{#if view === 'guiada' ? answeredIds.includes('subject') : freeDone}
-				{@render conditionList()}
+			{#if shown.conditions}
+				<ConditionList resolution={r} states={shown.conditions} data-part="conditions" />
 			{/if}
 		</div>
 	{/if}
@@ -733,176 +490,8 @@
 			grid-area: side;
 		}
 
-		.conditions {
+		.board > :global([data-part='conditions']) {
 			grid-area: list;
-		}
-	}
-
-	/* What the small marks under the terms stand for. */
-	.key {
-		margin-top: var(--space-2);
-		font-size: var(--text-xs);
-		color: var(--ink-faint);
-	}
-
-	/* ----- the panel of the free mode, and of an exercise that is over ----- */
-
-	.panel {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-3);
-		padding: var(--space-4);
-		background: var(--surface);
-		border: 1px solid var(--rule);
-		border-radius: var(--radius-lg);
-	}
-
-	.preview {
-		font-family: var(--font-serif);
-		font-size: var(--text-proposition);
-		line-height: var(--leading-snug);
-	}
-
-	.preview.quiet {
-		color: var(--ink-faint);
-	}
-
-	.pieces {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: var(--space-3);
-	}
-
-	.question {
-		font-size: var(--text-base);
-	}
-
-	.reasons {
-		display: grid;
-		gap: var(--space-2);
-	}
-
-	.reason {
-		min-height: var(--tap);
-		padding: var(--space-2) var(--space-3);
-		font: inherit;
-		font-size: var(--text-sm);
-		text-align: left;
-		color: var(--ink);
-		background: var(--surface);
-		border: 1px solid var(--rule-strong);
-		border-radius: var(--radius);
-		cursor: pointer;
-	}
-
-	.reason[aria-checked='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent-strong);
-		font-weight: 600;
-	}
-
-	.buttons {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-2) var(--space-4);
-	}
-
-	.solution {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
-		margin: 0;
-		padding-left: 1.25rem;
-		font-size: var(--text-sm);
-	}
-
-	/* ----- the four conditions ----- */
-
-	.conditions {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
-		min-width: 0;
-	}
-
-	.conditions ol {
-		display: flex;
-		flex-direction: column;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		border-top: 1px solid var(--rule);
-	}
-
-	.conditions li {
-		display: grid;
-		grid-template-columns: 1.375rem minmax(0, 1fr) auto;
-		gap: var(--space-3);
-		align-items: baseline;
-		padding: var(--space-2) var(--space-2);
-		border-bottom: 1px solid var(--rule);
-		font-size: var(--text-sm);
-		color: var(--ink-faint);
-	}
-
-	.conditions .n {
-		display: grid;
-		place-items: center;
-		width: 1.375rem;
-		height: 1.375rem;
-		border: 1px solid currentColor;
-		border-radius: 50%;
-		font-size: var(--text-xs);
-		font-weight: 600;
-	}
-
-	.what {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-1);
-		min-width: 0;
-	}
-
-	.detail {
-		font-size: var(--text-xs);
-		color: var(--ink-soft);
-	}
-
-	.status {
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-	}
-
-	.conditions li[data-state='met'] {
-		color: var(--ink);
-	}
-
-	.conditions li[data-state='met'] .n {
-		color: var(--on-accent);
-		background: var(--ink);
-		border-color: var(--ink);
-	}
-
-	/* A condition that fails is a finding, not a wrong answer: the «open» colour, never red. */
-	.conditions li[data-state='failed'] {
-		color: var(--open);
-		background: var(--open-soft);
-		border: 1px dashed var(--open);
-		border-radius: var(--radius-sm);
-	}
-
-	.conditions li[data-state='failed'] .label,
-	.conditions li[data-state='failed'] .detail {
-		color: var(--ink);
-	}
-
-	@media (max-width: 30rem) {
-		.panel {
-			padding: var(--space-3);
 		}
 	}
 </style>
