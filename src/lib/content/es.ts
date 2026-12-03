@@ -50,7 +50,7 @@ export const tools: readonly ToolText[] = [
 		description:
 			'Dadas dos premisas, halla la conclusión que se sigue de ellas o reconoce que no hay conclusión.',
 		unit: 'Unidad 4 · 4.4',
-		available: false
+		available: true
 	}
 ];
 
@@ -125,7 +125,7 @@ export const resolucionModes: readonly ModeText<ResolucionModeId>[] = [
 		href: '/resolucion/guiada',
 		title: 'Resolución guiada',
 		description: 'Halla la conclusión de dos premisas paso a paso, con una pregunta en cada paso.',
-		available: false
+		available: true
 	},
 	{
 		id: 'resolver',
@@ -133,7 +133,7 @@ export const resolucionModes: readonly ModeText<ResolucionModeId>[] = [
 		title: 'Resolver',
 		description:
 			'Forma la conclusión de dos premisas, o reconoce que no la hay y di qué condición falla.',
-		available: false
+		available: true
 	},
 	{
 		id: 'algoritmo',
@@ -141,7 +141,7 @@ export const resolucionModes: readonly ModeText<ResolucionModeId>[] = [
 		title: 'El algoritmo',
 		description:
 			'Consulta los cuatro pasos y las cuatro condiciones, y explora los sesenta y cuatro pares de premisas.',
-		available: false
+		available: true
 	}
 ];
 
