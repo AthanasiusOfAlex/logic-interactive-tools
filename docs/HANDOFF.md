@@ -1,6 +1,6 @@
 # Handoff
 
-**Updated:** 2026-12-03 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Tell the longer road in Darapti; QA of Phase 2" (see `git log -1`)
+**Updated:** 2026-12-03 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Record the push of the phase branch" (see `git log -1`)
 
 ## Where we are
 
@@ -79,7 +79,7 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - Checked in the browser: Camestres with concrete terms to the end at 1100 px (a refusal, the transposition, the reconversion row and its arrow, «Pasos», the legend, the aria labels, the record under `camestres:concrete`); Bocardo *ad absurdum* at 320 px in dark mode (no overflow, the four candidates, the coloured terms in the messages); the `auto` rule on stored progress (a pending mood drawn first in the direct reduction; *ad absurdum* concrete with its note once Baroco and Bocardo are done); «Los modos» still abstract; no console errors.
   - The longer road (asked for by the user on 2026-12-03): `alikePremises(board)` and `inGoalOrder(board, goal)` in `reduction.ts`; `operationFeedback` answers the transposition of alike premises out of the order of the goal with `directa.feedback.transposedAlike`. Only Darapti has such premises. Written and tested by the arbiter.
 - **Phase 2, M10 QA** (2026-12-03), on the production build (`preview` server, a fresh origin with no stored progress): every route answers 200; the hub and the home page at 320 px in dark mode; the direct reduction as a new student (the note «Aún no has hecho ninguno de los trece modos…», Darapti by the longer road to the end with its note, the count going to «uno de los trece»); the switch and the board by keyboard alone (Tab, Enter, Space; the focus stays on the switch); 50 different concrete syllogisms at 320 px, 80 draws at 880 px and 80 at 1280 px with no overflow anywhere; *ad absurdum* with concrete terms to the «contradice» box, with a wrong first answer; the square and «Los modos» unchanged; no console errors. One thing found and fixed: side by side, the original was set much larger than the working copy with concrete terms and wrapped needlessly; both are now 1.0625rem from 54rem.
-- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to M4 (commit 050d5f2). The commits of M5, its fix, M6, M7, M8, M9 and the one after it are local.
+- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to M4 (commit 050d5f2). **Pushed on 2026-12-03** with the user's go-ahead: `phase-2-reduccion` up to commit bf46507 (M5 to M9, the note on the longer road, QA), for a preview build on Cloudflare. The build was not checked: the browser pane was signed out of the Cloudflare dashboard. The commit that records this push is local and goes with the next push.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -88,13 +88,13 @@ Nothing.
 
 ## Next actions
 
-1. **Ask the user for the go-ahead to push `phase-2-reduccion`** (a preview URL on Cloudflare), so they can try the whole phase there; then, with a second go-ahead, merge to `main` and push (that deploys). Run `npm run verify` before each.
+1. **The user tries the preview** of `phase-2-reduccion` (its URL is in the Cloudflare dashboard, under the Worker's deployments or builds; if the build failed, read its log there). Then, with the user's go-ahead, merge to `main` and push (that deploys). Run `npm run verify` before it.
 2. **Still to be approved expressly by the user:** the bank (`src/lib/content/ternas.ts`; every syllogism is printed by `npx vitest run src/lib/content/ternas.test.ts --silent=false`), the wording of the note on the longer road, the two concrete variants of the refusals, the notes under the switch. Points worth their eye in the bank: the number triples («número negativo», «número racional») are true but long and dry; «carnívoro» and «herbívoro» are nouns for what eats meat or plants.
 3. After the release: tick M10 in `ROADMAP.md`, write the release in `DECISIONS.md`; the notes 4.5 of the course can link to the tool (ask first); Phase 3 starts with its own planning session (the bank of triples is meant to serve it too).
 
 ## Waiting on the user
 
-- Go-ahead to push `phase-2-reduccion` (the commits from M5 on are local), and then to merge to `main`.
+- Their verdict on the preview, and the go-ahead to merge to `main`.
 - Approval of the bank and of the new wording (see "Next actions", 2).
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
