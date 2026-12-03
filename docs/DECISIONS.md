@@ -248,7 +248,7 @@ The four points put to the user with the wording, all settled on 2026-12-03 as t
 
 ## 2026-12-03 — Shared components of the resolution (M4)
 
-Settled by the arbiter; the first two are the points M2 left open, and both change what the approved mock showed, so **the user is to confirm them on the rebuilt mock**:
+Settled by the arbiter; the first two are the points M2 left open, and both change what the approved mock showed. **Confirmed by the user on 2026-12-03.**
 
 - **The header of the card is one line.** «Premisas» stands in the title line until the end; for premises that conclude, the mood and the figure then take its place («Silogismo» stays for screen readers). The empty band under «Premisas» is gone and the card is 24 px shorter; the rows do not move when the name comes. `SyllogismCard` takes `inline` for this; without it, it renders as before.
 - **The line of the marks is kept only once it is needed.** In the guided mode it comes with step 2, when the terms are identified (the legend and, on a laptop, the list of the conditions arrive at the same moment); in the free mode it comes with the marks, at the end. Before that the rows are set tight: at 320 px the card starts 81 px shorter (270 against 352). The price is that the card grows once, at the end of step 1; on a phone the panel already moved by as much between answers, with the height of the feedback line. The stacked mark under its noun is kept on a phone as on a laptop: the same reading on every screen.
@@ -256,6 +256,18 @@ Settled by the arbiter; the first two are the points M2 left open, and both chan
 - **The reasons after «No hay conclusión» are a real radiogroup**: roving tabindex and arrow keys, as in `PieceChoice`. The mock had plain buttons.
 - **In the list of the conditions a screen reader hears the label, then the state, then the explanation**; on screen the order is the mock's.
 - **Marks on rows with *S*, *M*, *P* are not built.** Only the explorer of «El algoritmo» could want them; the list of the conditions already says how each term is taken. M7 decides.
+
+## 2026-12-03 — The pages of the resolution (M5 to M7)
+
+Settled by the arbiter; **the user is to confirm them after trying the pages**:
+
+- **The two exercises are the two halves of the mock**, unchanged, with the progress added. Neither has a way to pick a pair: the explorer of «El algoritmo» is where a given pair is looked up.
+- **Guided mode.** Any wrong answer spoils the first attempt; the exercise is recorded once, at its last question. «Empezar de nuevo» goes back to the first question of the same premises and records nothing more. The card turns green at the end for premises that conclude, whatever the wrong answers on the way, as in the mock.
+- **Free mode.** The first attempt is correct when the first «Comprobar» is right: a check that is not (a «Todo… no es» included), a hint or the solution spoils it. Recorded once, at the right answer or at «Ver la solución». A wrong check leaves the builder and the focus where they are.
+- **«El algoritmo» is one page to read**, in this order: the four steps (the four conditions in a box under the second), how a term is taken (a table), what to watch, the explorer. Nothing is folded away.
+- **The explorer is three groups of chips** (the species of the major, of the minor, the figure; Barbara at first) over the board of the mock: the card with the conclusion and the name of the mood, the closing sentence as the live comment, the solution step by step, and the four conditions, all four judged (the guided mode stops at the first that fails). The card is never green: nothing is answered there. The chips show the bare letter and «1.ª»; a screen reader hears «A · universal afirmativa» and «1.ª figura» (`PieceChoice` options take a `label`).
+- **No marks under the letters *S*, *M*, *P*** in the explorer: the conditions and the solution say how each term is taken.
+- **Three strings added by the arbiter** for the page, to be approved with it: «Los cuatro pasos» (the heading of the steps) and the headers of the table, «El término es», «Ejemplos», «Está tomado». `explorer.concludes` and `explorer.sterile` are not used: the closing sentence already says it.
 
 ## Open, for later phases
 

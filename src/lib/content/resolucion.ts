@@ -406,6 +406,7 @@ const resolver = {
 const algoritmo = {
 	title: 'El algoritmo',
 	lead: 'Resolver un silogismo es hallar la conclusión que se sigue de dos premisas dadas, o reconocer que no se sigue ninguna. No hace falta saber los modos: bastan las reglas generales del silogismo, aplicadas en cuatro pasos.',
+	stepsHeading: 'Los cuatro pasos',
 	steps: [
 		{
 			title: 'Los términos',
@@ -441,6 +442,8 @@ const algoritmo = {
 		heading: 'Cómo está tomado un término',
 		intro:
 			'El sujeto está tomado según la cantidad de la proposición; el predicado, según su cualidad: universalmente en las negativas y particularmente en las afirmativas.',
+		/** The headers of the table: each row reads «El término es… / Está tomado…». */
+		columns: { place: 'El término es', example: 'Ejemplos', taken: 'Está tomado' },
 		rows: [
 			{
 				place: 'Sujeto de una universal',

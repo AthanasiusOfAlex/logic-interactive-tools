@@ -7,7 +7,8 @@
 		disabled = false
 	}: {
 		label: string;
-		options: readonly { value: string; text: string }[];
+		/** `label`, when given, is what a screen reader hears in place of a short `text`. */
+		options: readonly { value: string; text: string; label?: string }[];
 		value: string | null;
 		onchange: (value: string) => void;
 		disabled?: boolean;
@@ -60,6 +61,7 @@
 				role="radio"
 				class="chip"
 				aria-checked={option.value === value}
+				aria-label={option.label}
 				tabindex={i === focusIndex ? 0 : -1}
 				{disabled}
 				onclick={() => {

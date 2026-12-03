@@ -1,12 +1,12 @@
 # Handoff
 
-**Updated:** 2026-12-03 · **Branch:** `phase-3-resolucion` (from `main` at 37f63ba; not pushed) · **Last commit:** "Add the shared components of the resolution" (see `git log -1`)
+**Updated:** 2026-12-03 · **Branch:** `phase-3-resolucion` (from `main` at 37f63ba; not pushed) · **Last commit:** "Add the three pages of the resolution" (see `git log -1`)
 
 ## Where we are
 
 **Phases 1 and 2 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
-**Phase 3 (Resolución): M0 to M4 are done.** The mock was approved as it stood (M2), the wording is approved (M3), and the shared components are built and the mock rebuilt from them (M4); two changes M4 made to the look of the mock wait for the user's confirmation. The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md` («Resolution of syllogisms», with the tables of the 64 pairs), the choices in `DECISIONS.md` (2026-12-03, Phase 3 planning). `/resolucion` is still the placeholder.
+**Phase 3 (Resolución): M0 to M7 are done.** The mock was approved as it stood (M2), the wording is approved (M3), the shared components are built (M4, its two changes to the look confirmed by the user), and the three pages work (M5 to M7: `/resolucion/guiada`, `/resolucion/resolver`, `/resolucion/algoritmo`); the arbiter's choices for the pages wait for the user's confirmation. They are reached by their addresses only: the hub is still the placeholder and the modes are not marked available (M8). The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md` («Resolution of syllogisms», with the tables of the 64 pairs), the choices in `DECISIONS.md` (2026-12-03, Phase 3 planning). `/resolucion` is still the placeholder.
 
 **Phase 2 (Reducción): M0 to M10 are done; released on 2026-12-03.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content, Reducción directa, Reducción ad absurdum, Los modos, Hub; 2026-12-03: Concrete terms). The two exercises are given with *S*, *M*, *P* or with concrete terms from a bank. The three modes work (`/reduccion/directa`, `/reduccion/absurdum`, `/reduccion/modos`) and are reached from the hub at `/reduccion`; the home card and the navigation open it. The mock is deleted.
 
@@ -111,6 +111,13 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - `SyllogismCard` takes `inline` (a one-line header: the eyebrow until there is a name). Without it the markup is the old one, node for node.
   - The pages own the state. `src/routes/resolucion/boceto/+page.svelte` is the working example of both exercises: about 190 lines of script, the mock controls, and the grid.
   - Measured in the pane against the approved mock (commit 38f619d at a temporary route, the same seed, 91 states: five pairs guided with wrong answers, three pairs free with a build, a check, two hints, «No hay conclusión» with a reason, the solution), at 1280 px and 320 px in light and at 1280 px in dark: every box and style of the stepper, the feedback line, the panel, the help and the conditions is identical; the only differences are the two intended ones (the header 24 px shorter; no line of marks before step 2 or, in the free mode, before the end). Also checked: the header with the longest names at 320 px (one line, no overflow), the radiogroup by keyboard, the focus on «Siguiente silogismo», no page overflow, no console errors; `/reduccion/directa` and `/reduccion/modos` with their two-line headers unchanged.
+- **Phase 3, M5 to M7 The three pages** (2026-12-03). Each page by an Opus subagent on its own file, reviewed and tested in the browser by the arbiter; three strings and the `label` of a chip by the arbiter. `npm run verify` passes with 1321 tests. The choices are in `DECISIONS.md` ("The pages of the resolution (M5 to M7)"); the two changes of M4 to the look were **confirmed by the user on 2026-12-03**.
+  - `src/routes/resolucion/guiada/+page.svelte`: the guided half of the mock. State: the exercise, how many questions are answered, the options tried, the note; plain `clean` and `recorded`. `guidedView` gives what the card and the list show. Ids `guiada-card`, `guiada-question`, `guiada-next`.
+  - `src/routes/resolucion/resolver/+page.svelte`: the free half. State: the exercise, the `Draft`, the last verdict, `solutionShown`, `hints`, the note; `clean`, `recorded`, `recordOnce`. Ids `resolver-card`, `resolver-next`.
+  - Both draw with `generateResolution({ rng, bank: ternas, weights: progress.weightsFor(id, CASE_KEYS), previous })` in `onMount`; the case key is the pair (`AE-1`).
+  - `src/routes/resolucion/algoritmo/+page.svelte`: prerendered whole, no `onMount`, no lexicon (*S*, *M*, *P*). Sections with `data-part`: `steps` (with `condition-rules` under the second step), `taking`, `tips`, `explorer`. The state of the explorer is the two species and the figure; the board has `data-part` `card`, `feedback`, `panel`, `conditions`.
+  - `PieceChoice` options take an optional `label` (the `aria-label` of the chip). Content: `algoritmo.stepsHeading`, `algoritmo.taking.columns`.
+  - Checked in the browser. Guided: a run with every answer right, found by replaying the generator with the page's seed (recorded as a correct first attempt; the focus on the next question, then on «Siguiente silogismo», then on the new card); six runs with wrong answers (the option closed and the focus kept; recorded once as failed; «Empezar de nuevo» records nothing more); Bocardo and Bamalip named and green at the end. Free: right at the first check (recorded correct); «Todo… no es», three hints, then right (recorded failed); «Ver la solución» at once (four steps, the card named but not green, recorded failed); a conclusion from sterile premises, the toggle, a wrong reason, then the right one. The explorer: the 64 pairs one by one against the engine and the content (rows, title line, closing sentence, the four conditions, the steps of the solution: all equal; 19 conclude; never green), the labels of the chips. 320 px: no overflow in 20 guided exercises, 20 free ones and the 64 pairs of the explorer, nor in the table. Dark mode on the consultation page. No console errors.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -119,14 +126,14 @@ Nothing.
 
 ## Next actions
 
-1. **Get the user's confirmation of the two changes to the look** (the one-line header; the line of the marks from step 2), at `/resolucion/boceto`. If they prefer the approved look: drop `inline` in `PremisesCard`, and have `guidedView` return `marked: []` from the start.
-2. **M5 to M7**, one page each on disjoint files, in parallel (Opus · medium): `/resolucion/guiada` (the guided half of the mock, with the progress: `clean`, `recorded`, as in *ad absurdum*), `/resolucion/resolver` (the free half, with the weighted choice of the next pair through `generateResolution({ weights })` and the progress), `/resolucion/algoritmo` (prerendered whole, *S*, *M*, *P*, the explorer of the 64 pairs with `PremisesCard` and `ConditionList` on `settledView`). The mock is the working example for the first two. M7 decides whether the rows with letters need marks.
-3. **M8** (hub, shell, the mock deleted) and **M9** (QA and release).
-4. The notes 4.5 of the course can link to the tool (ask first).
+1. **Get the user's confirmation of the choices for the pages** (`DECISIONS.md`, "The pages of the resolution (M5 to M7)"), after they try `/resolucion/guiada`, `/resolucion/resolver` and `/resolucion/algoritmo`; the three new strings of the consultation page go with it.
+2. **M8 Hub and shell** (by the arbiter, as in Phase 2): `/resolucion` with `ToolHub` (`resolucionModes`, the exercises `guiada` and `resolver` for the progress summary); `resolucionModes` and the `resolucion` tool in `es.ts` marked available; the mock at `/resolucion/boceto` deleted (its last version stays in git). Check what the hub says of the progress and that «Borrar el progreso» clears the two new exercises.
+3. **M9 QA and release**: the production build on the `preview` server with a fresh origin, 320 px, keyboard only, dark mode; then, with the user's go-ahead, push the branch for a preview build and merge to `main`.
+4. The notes 4.4 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
-- **Two changes to the look of the approved mock (M4)** wait for their confirmation: the one-line header of the card and the line of the marks kept only from step 2 (see `DECISIONS.md`).
+- **The choices for the three pages (M5 to M7)** wait for their confirmation, with three new strings on the consultation page (see `DECISIONS.md`).
 - Notes 4.4 §2 in `../logic-mooc` are amended in its working tree and not committed: the user may want to read the paragraph and commit it.
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
@@ -182,4 +189,7 @@ Nothing.
 - **Phase 3:** a component whose own prop is named like a DOM event (`onchange` in `ConclusionBuilder`) must leave that name out of the `HTMLAttributes` it spreads, or the two types are intersected and no handler fits.
 - **Phase 3:** to measure the mock against an earlier version in the pane: stub `Crypto.prototype.getRandomValues` (the seed of the page) before going to the page by a click on an injected link, so that both versions draw the same nouns; drive both with the same script. The pane may be hidden: use timers, not `requestAnimationFrame`, which never fires there. A `display: contents` element (`.prop` in a row) has no box: its position reads as the corner of the window.
 - **Phase 3:** `npm run verify` piped through `grep` or `tail` loses its exit code; write it to a file and read `$?`.
+- **Phase 3:** to answer a guided exercise rightly from a script in the pane, replay the generator: stub `Crypto.prototype.getRandomValues` with a fixed seed before going to the page by a click on an injected link, then in the page `await import('/src/lib/logic/exercises/resolucion.ts')` (the dev server serves the sources) and call `generateResolution` with `mulberry32(seed)` and the weights of the stored progress; `questionsFor` then gives the right option of each question. Keep the shadow generator in step for the next exercises (`previous`, and the weights after each record).
+- **Phase 3:** save `localStorage['logica-interactiva:v1']` before testing an exercise in the pane and put it back after (the tests record `resolucion.guiada` and `resolucion.resolver`).
+- **Phase 3:** the dev server of another session can vanish; `preview_start { name: "dev" }` then starts this session's own. `npm run verify` can run while the dev server is up.
 - **Phase 3:** while a subagent rewrites a content module, the dev server logs reload errors in the pane's console; they are marked «from an earlier page load» and mean nothing once the page is loaded again.
