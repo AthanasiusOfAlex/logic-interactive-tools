@@ -15,5 +15,9 @@
 		"directory": "./build",
 		"html_handling": "auto-trailing-slash",
 		"not_found_handling": "404-page"
-	}
+	},
+	// Required by `wrangler preview`, which builds the preview of a branch: it
+	// refuses to run without this block, even an empty one. The site has only
+	// top-level settings (assets), so there is nothing to put in it.
+	"previews": {}
 }
