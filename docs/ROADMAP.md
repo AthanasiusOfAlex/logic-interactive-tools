@@ -42,7 +42,25 @@ Routes: `/reduccion` (hub), `/reduccion/directa`, `/reduccion/absurdum`, `/reduc
 
 ## Phase 3 — Resolución de silogismos
 
-Starts with its own planning session. The course's algorithm (notes 4.4), porting the tested engine from `laboratory/SyllogismSolver/src/logic/syllogism.ts`. Open doctrinal points are listed in `DECISIONS.md`.
+Branch `phase-3-resolucion`. The course's algorithm in four steps (notes 4.4) on all 64 pairs of premises, with concrete terms from the bank of triples. Doctrine in `DOCTRINE.md`; choices in `DECISIONS.md` (2026-12-03, Phase 3 planning).
+
+Routes: `/resolucion` (hub), `/resolucion/guiada`, `/resolucion/resolver`, `/resolucion/algoritmo`.
+
+- [x] **M0 Planning** [F]: doctrine digest, decisions with the user, this list, branch.
+- [ ] **M1 Logic core** [F; tests S·medium]. Pure TypeScript in `src/lib/logic/`.
+  - `resolution.ts`: how a term is taken; the 64 pairs; `resolve` (the terms, the figure, the four conditions each with its data, the kind of trap on the major and on the minor, the quality, the quantity, the conclusion and its mood, or the conclusion with the extremes reversed); `diagnose` (a verdict for any answer of the student).
+  - `triples.ts`: the nouns of a triple in other roles (`recast`); whether a pair can be proposed with a triple.
+  - `exercises/resolucion.ts`: case keys, the settings of a pair in the bank, the generator with its mix.
+  - `progress.ts`: stats for `guiada` and `resolver`, without losing stored data.
+  - Done when the tests pass for: the 19 pairs that conclude equal to the table of the moods; the conditions broken by each of the 45 equal to the tables in `DOCTRINE.md`; the eight reversed pairs and their moods; Camestres, Camenes and Baroco valid, OA-2 and OA-4 not; `diagnose` over every possible answer for the 64 pairs; at least four settings in the bank for every pair; old stored progress still loading.
+- [ ] **M2 Design mock** [F designs; user approves]: `/resolucion/boceto` on the real engine, with draft wording: the premises card (nouns plain, then coloured by role; how each term is taken; the conclusion filling in), the guided questions, the list of the four conditions, the conclusion builder and «No hay conclusión» with its rules, the feedback line. 320 px and laptop, light and dark. The arbiter's proposals in `DECISIONS.md` are confirmed here.
+- [ ] **M3 Spanish content** [O·high; extraction S·low]: first the sentence helpers shared with the reduction move to `src/lib/content/silogismo.ts` (the reduction's wording unchanged to the character). Then `src/lib/content/resolucion.ts`: the modes, the questions of the guided mode, a message for every verdict and every condition (the tips on the major and the minor chosen by the kind of trap), the hints, the solution in four steps, the texts of the consultation page; `resolucionModes` in `es.ts`. Done when a test renders every message for the 64 pairs and the user has approved the wording.
+- [ ] **M4 Shared components** [O·medium, three briefs on disjoint files]: terms shown before and after they are identified (`lexicon.ts`, `Term`, `TermLegend`); the marks of how a term is taken and the conclusion with blanks (`SyllogismRow`); `PremisesCard`; `ConditionList`; `ResolutionSteps`; `ConclusionBuilder`. The mock is rebuilt from them and measured against the approved one; the pages of Phase 2 are measured unchanged.
+- [ ] **M5 Resolución guiada** [O·medium]: `/resolucion/guiada`.
+- [ ] **M6 Resolver** [O·medium]: `/resolucion/resolver`, with hints, «Ver la solución» and the weighted choice of the next pair.
+- [ ] **M7 El algoritmo** [O·medium]: `/resolucion/algoritmo`, the steps and rules and the explorer of the 64 pairs; prerendered whole.
+- [ ] **M8 Hub and shell** [F]: `/resolucion` with its mode cards and progress summary; the home card and navigation marked available; the mock deleted.
+- [ ] **M9 QA and release** [F; user gives the go-ahead]: 320 px, keyboard only, dark mode, production build; push the branch for a preview; merge to `main`.
 
 ## Backlog (unscheduled)
 

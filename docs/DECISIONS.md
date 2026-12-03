@@ -179,7 +179,35 @@ Choices of the arbiter. They were shown to the user on 2026-12-03, who answered 
 - **Previews of a branch** need an empty `previews` block in `wrangler.jsonc` (`wrangler preview` refuses to run without it). Added before the release; the production deploy is unaffected by it.
 - **The bank of triples and the wording added with the concrete terms** (the note on the longer road, the two concrete refusals, the notes under the switch) went out as the arbiter wrote them and were approved by the user the same day, after the release.
 
+## 2026-12-03 — Phase 3 planning (Resolución)
+
+Decided by the user:
+
+- **Three modes:** «Resolución guiada» (the four steps of notes 4.4, one question at a time), «Resolver» (only the two premises: the student builds the conclusion or says there is none, and the feedback points to the step that went wrong), «El algoritmo» (consultation: the steps and the rules, with an explorer of the 64 pairs of premises).
+- **Concrete terms only in the exercises**, from the bank of triples, as in every example of notes 4.4: with *S*, *M*, *P* the first step would be given away. The nouns take the colours of their roles only once the student has identified them. The consultation page uses *S*, *M*, *P*.
+- **The eight pairs that conclude only with the extremes reversed** (AE-1, IE-1, IE-2, OA-2, AE-3, AO-3, IE-3, IE-4) are in the exercises. The right answer is «No hay conclusión», as the algorithm teaches; the feedback adds that with the premises in the other order they do conclude (the marginal note of 4.4). The tool never says of these eight that nothing follows. A student who builds the reversed conclusion is told that it follows but is not the conclusion asked for. This closes the open point on the reversed pairs.
+- **«No hay conclusión» must be justified:** the student then names one of the four conditions; any that the pair really breaks is accepted.
+- **How the rule on the extremes is taught** (the user's note on doctrine, given with the approval of the plan). In the explanation of «¿Se amplía algún extremo en la conclusión?», in the hints and in the feedback: the minor cannot be amplified if the method is followed, provided the student reads rightly how *S* is taken, and the case to watch is *S* as the predicate of a universal affirmative; the illicit major is the serious trap and can only arise when a premise is negative, because the conclusion is then negative and *P*, its predicate, is taken universally; it is easier to spot when *P* is the subject of the major, and best disguised when the major is a universal affirmative and the minor is negative. Written out in `DOCTRINE.md`.
+
+Settled by the arbiter with the plan the user approved:
+
+- **The engine checks how *P* is really taken**, not the shorthand of notes 4.4 §2 («mayor afirmativa + una premisa negativa»), which as a rule would condemn Camestres, Camenes and Baroco and miss OA-2 and OA-4. This closes the other open point. The notes themselves may deserve an amendment: to be raised with the user, in `../logic-mooc`.
+- **The engine is rewritten on the Phase 2 types**, not ported from `laboratory/SyllogismSolver`, which is in English, uses that shorthand, asks only for the species of the conclusion and has a term bank without truth data. Its enumeration of the 64 pairs and its mix of exercises are what is kept.
+- **The three nouns of a triple may take any roles** (`recast`): the facts of a triple are about its nouns, not about who is *S*. With that every one of the 64 pairs has at least six true settings in the present bank, so the bank is not extended for now.
+- **The tips on the major must not condemn Camestres, Camenes and Baroco**, where the major is a universal affirmative and the minor negative but *P* is the subject of the major: the disguised trap is an A major with *P* as its **predicate** (AE-1, AO-1, AE-3, AO-3).
+
+The arbiter's proposals, to be confirmed by the user on the mock (M2) and with the wording (M3):
+
+- **Premises in the conventional order**, the major first; the instructions say so.
+- **The mix.** About 55 % of the exercises conclude. Among those that do not, the illicit major and the middle never universal come up twice as often as two negatives or two particulars; the four disguised pairs are sure to be met, and so are, among those that conclude, the moods with *S* as predicate of a universal affirmative (Darapti, Felapton, Bamalip, Fesapo). Within each share the pair is drawn by the weights of the progress, never the same pair twice running. The case key is the pair (`AE-1`).
+- **A concrete exercise is true:** both premises are true of the nouns and none is an understated particular; where the pair concludes, the conclusion too.
+- **The feedback of a sterile pair uses the facts of the triple:** it says whether the conclusion that tempts is false or, though true, does not follow, as notes 4.4 §4 do.
+- **Answers that are not the conclusion though something in them is right** are not counted as correct and get their own message: the converse of the conclusion; a weakened conclusion.
+- **The other diagnoses:** the middle in the conclusion and the extremes reversed (step 1); the wrong quality (step 3); a quantity too wide (step 4); a conclusion from premises that give none (step 2, with the conditions broken); «No hay conclusión» where there is one; the wrong rule named.
+- **The guided mode, in outline:** which term is the middle; which extreme will be the subject of the conclusion; the four conditions in the order of the notes, then whether there is a conclusion; the quality; how *S* is taken in the minor and so the quantity; the tool then writes the conclusion and names the mood. A wrong answer is explained and that option is closed, as in *ad absurdum*.
+- **Progress.** In «Resolver» a first attempt is correct when the first check is right, with no hint and without «Ver la solución»; in the guided mode, when every question is answered right at the first try. Recorded once per exercise.
+- **The mood is named, never asked for.**
+
 ## Open, for later phases
 
-- Phase 3: check the actual extension of *P* rather than the shorthand in notes 4.4 line 18, which misfires in figures 2 and 4.
-- Phase 3: how to present premise pairs that yield a conclusion only with the extremes reversed (8 of the prototype's 45 "no conclusion" cases).
+Nothing.

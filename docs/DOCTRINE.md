@@ -146,8 +146,107 @@ The premise to refute is always the one in O; its contradictory (an A) is the co
 
 «La O no se convierte», «el medio aún no está sub-prae», «falta reconvertir la conclusión». The notes imagine dragging terms; the app uses tap and keyboard instead (see `DECISIONS.md`).
 
-## Later phases: where to read
+## Resolution of syllogisms (notes 4.4, with 4.2 and 4.3)
+
+### Vocabulary
+
+- To **resolver** a syllogism is to find the **conclusión** that follows from two given premises, "o reconocer que no se sigue ninguna". It is the way of *síntesis*; the *análisis* (from the conclusion to the middle) is not studied.
+- Premises from which nothing follows are **estériles**; the right answer is then that **no hay conclusión**.
+- A term is **tomado universalmente** or **tomado particularmente** (never "distribuido"); an extreme that is wider in the conclusion than in its premise **se amplía**. For the major term that is the **mayor ilícito**. The notes do not name a "menor ilícito".
+- The laws are cited by what they say, with the number after: «de dos negativas no se sigue nada (ley 5)».
+- The mood is named after the conclusion, in passing: «(Es *Darapti*.)». Nobody is asked for it.
+
+### How a term is taken (4.2 §3)
+
+| | Subject | Predicate |
+|---|---|---|
+| Affirmatives (A, I) | by the quantity: universal in A, particular in I | **particular** |
+| Negatives (E, O) | by the quantity: universal in E, particular in O | **universal** |
+
+### The algorithm (4.4 §2)
+
+1. **The three terms.** The middle (*M*) is the one in both premises; it will not be in the conclusion. By convention the first premise is the **mayor**: its extreme is *P*, the predicate of the conclusion. The second is the **menor**: its extreme is *S*, the subject. The conclusion is «*S* … *P*».
+2. **Do the premises conclude?** Four conditions, in the order of the notes:
+   - at most one negative premise (ley 5);
+   - at most one particular premise (ley 8);
+   - the middle taken universally at least once (ley 4);
+   - no extreme amplified in the conclusion (ley 2).
+3. **Quality.** A negative premise makes the conclusion negative; two affirmatives, affirmative (leyes 6 and 7).
+4. **Quantity.** The conclusion has the quantity with which *S* is taken in the minor. *S* is not always the subject of the minor: in the third and fourth figures it is its predicate.
+
+### The rule on the extremes (ley 2), as the user wants it taught
+
+- **The minor cannot be amplified if the method is followed**, since step 4 reads the quantity of the conclusion off *S* itself. The one thing to watch is *S* as the **predicate of a universal affirmative**: in «Todo *M* es *S*» it is taken particularly, though the premise says «Todo». So Darapti, Felapton, Bamalip and Fesapo conclude in a particular from two universals.
+- **The illicit major is the serious trap, and it can only arise when a premise is negative.** The conclusion is then negative; *P* is always its predicate; the predicate of a negative is taken universally. With two affirmative premises there is nothing to check.
+- **Where to look: how *P* is taken in the major.** It is easier to see when *P* is the **subject** of the major, where the quantifier says it («Algún *P*…»). It is best disguised when the major is a **universal affirmative with *P* as its predicate** and the minor is negative: the major says «Todo», yet *P* is taken particularly.
+- **The shorthand of notes 4.4 §2 is not a rule.** «Si la mayor es afirmativa y alguna premisa es negativa, no hay conclusión» holds only where *P* is the predicate of the major (first and third figures). In the second and fourth *P* is its subject: Camestres, Camenes and Baroco have an affirmative major and a negative minor and are valid, and OA-2 and OA-4 have a negative major and commit the fault. The app always compares how *P* is taken in the major with how it would be taken in the conclusion.
+
+### The 64 pairs of premises
+
+Rows: the major. Columns: the minor. A pair that concludes shows the species of its conclusion and its mood; one that does not shows the conditions it breaks: **N** two negatives, **Pt** two particulars, **M** the middle never universal, **My** the major amplified. Nineteen conclude (the nineteen moods); forty-five do not. An asterisk marks the eight that conclude with the extremes reversed (below).
+
+First figure (*M*–*P*, *S*–*M*):
+
+| | A | E | I | O |
+|---|---|---|---|---|
+| **A** | A Barbara | My * | I Darii | My |
+| **E** | E Celarent | N | O Ferio | N |
+| **I** | M | My * | Pt, M | Pt, My |
+| **O** | M | N | Pt, M | N, Pt |
+
+Second figure (*P*–*M*, *S*–*M*):
+
+| | A | E | I | O |
+|---|---|---|---|---|
+| **A** | M | E Camestres | M | O Baroco |
+| **E** | E Cesare | N | O Festino | N |
+| **I** | M | My * | Pt, M | Pt, My |
+| **O** | My * | N, My | Pt, My | N, Pt, My |
+
+Third figure (*M*–*P*, *M*–*S*):
+
+| | A | E | I | O |
+|---|---|---|---|---|
+| **A** | I Darapti | My * | I Datisi | My * |
+| **E** | O Felapton | N | O Ferison | N |
+| **I** | I Disamis | My * | Pt, M | Pt, M, My |
+| **O** | O Bocardo | N | Pt, M | N, Pt, M |
+
+Fourth figure (*P*–*M*, *M*–*S*):
+
+| | A | E | I | O |
+|---|---|---|---|---|
+| **A** | I Bamalip | E Camenes | M | M |
+| **E** | O Fesapo | N | O Fresison | N |
+| **I** | I Dimaris | My * | Pt, M | Pt, M, My |
+| **O** | My | N, My | Pt, My | N, Pt, My |
+
+The major is counted as amplified whenever a premise is negative and *P* is taken particularly in the major, also where two negatives already settle the matter.
+
+**Ten pairs break only the rule on the major.** *P* predicate of an A major, the disguised trap: AE-1, AO-1, AE-3, AO-3. *P* predicate of an I major: IE-1, IE-3. *P* subject of a particular major: IE-2, OA-2, IE-4, OA-4.
+
+### The eight pairs that conclude with the extremes reversed
+
+The order of the premises does not matter for validity; by convention it decides which extreme is the subject of the conclusion (4.4, «Nota al margen»). Eight pairs give no conclusion «*S* … *P*», yet with the premises in the other order they are one of the nineteen moods, and conclude «Algún *P* no es *S*»:
+
+| Pair | Transposed, it is |
+|---|---|
+| AE-1 | Fesapo |
+| IE-1 | Fresison |
+| IE-2 | Festino |
+| OA-2 | Baroco |
+| AE-3 | Felapton |
+| AO-3 | Bocardo |
+| IE-3 | Ferison |
+| IE-4 | Ferio |
+
+All eight fail only on the major. The app's answer for them is still «No hay conclusión», since the conclusion asked for has *S* as subject; but it never says of them that nothing follows, and it adds the note. The other thirty-seven are sterile in either order. The two examples of notes 4.4 §4 and its item 6 (AO-1) are of that kind.
+
+### Subaltern and converted conclusions
+
+The nineteen moods conclude all that the premises give: the subaltern moods («Algún *S* es *P*» from the premises of Barbara) are not among them (4.3). A weakened conclusion is true, but it is not the conclusion. Likewise «Ningún *P* es *S*» from the premises of Cesare follows by conversion, but the conclusion has *S* as its subject.
+
+## Where else to read
 
 - Rules and extension of terms: `04-silogismos-categoricos/4.2-reglas-validez.md` (eight laws; four decisive ones).
 - Figures and the 19 moods: `4.3-figuras-modos.md`, `referencia-19-modos.md`. Fourth figure included (Bamalip, Camenes, Dimaris, Fesapo, Fresison); subaltern moods are not.
-- Resolution algorithm: `4.4-resolucion-silogismos.md`. Sterile premises: "no hay conclusión".

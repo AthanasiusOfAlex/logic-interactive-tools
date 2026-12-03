@@ -1,10 +1,12 @@
 # Handoff
 
-**Updated:** 2026-12-03 · **Branch:** `main` (Phase 2 is merged; Phase 3 gets a new branch) · **Last commit:** "Record the approval of the bank and the wording" (see `git log -1`)
+**Updated:** 2026-12-03 · **Branch:** `phase-3-resolucion` (from `main` at 37f63ba; not pushed) · **Last commit:** "Plan Phase 3" (see `git log -1`)
 
 ## Where we are
 
-**Phases 1 and 2 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build). Phase 3 (Resolución) is not planned yet.
+**Phases 1 and 2 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
+
+**Phase 3 (Resolución): M0 is done; M1 (logic core) is next.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md` («Resolution of syllogisms», with the tables of the 64 pairs), the choices in `DECISIONS.md` (2026-12-03, Phase 3 planning). `/resolucion` is still the placeholder.
 
 **Phase 2 (Reducción): M0 to M10 are done; released on 2026-12-03.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content, Reducción directa, Reducción ad absurdum, Los modos, Hub; 2026-12-03: Concrete terms). The two exercises are given with *S*, *M*, *P* or with concrete terms from a bank. The three modes work (`/reduccion/directa`, `/reduccion/absurdum`, `/reduccion/modos`) and are reached from the hub at `/reduccion`; the home card and the navigation open it. The mock is deleted.
 
@@ -81,6 +83,7 @@ The live URL is deliberately **not written anywhere in this repository**: the re
 - **Phase 2, M10 QA** (2026-12-03), on the production build (`preview` server, a fresh origin with no stored progress): every route answers 200; the hub and the home page at 320 px in dark mode; the direct reduction as a new student (the note «Aún no has hecho ninguno de los trece modos…», Darapti by the longer road to the end with its note, the count going to «uno de los trece»); the switch and the board by keyboard alone (Tab, Enter, Space; the focus stays on the switch); 50 different concrete syllogisms at 320 px, 80 draws at 880 px and 80 at 1280 px with no overflow anywhere; *ad absurdum* with concrete terms to the «contradice» box, with a wrong first answer; the square and «Los modos» unchanged; no console errors. One thing found and fixed: side by side, the original was set much larger than the working copy with concrete terms and wrapped needlessly; both are now 1.0625rem from 54rem.
 - **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to M4 (commit 050d5f2). **Pushed on 2026-12-03** with the user's go-ahead: `phase-2-reduccion` up to commit bf46507 (M5 to M9, the note on the longer road, QA), for a preview build on Cloudflare. **That preview build failed, like the two before it on this branch** (read in the dashboard on 2026-12-03, once the user had signed in): the site built, but the deploy command `npx wrangler preview` refused to run because `wrangler.jsonc` had no `previews` block. The block is now there (empty, as Cloudflare's documentation on the configuration of previews prescribes for a Worker with top-level settings only). **Pushed again on 2026-12-03** with the user's go-ahead, up to commit 4f0106d (the fix): the preview build succeeded («Ready») and the preview was checked in the pane: every route answers 200 with the `noindex` header, an unknown address answers 404, and `/reduccion/directa` shows the exercise with the switch of the terms. 
 - **Phase 2 released on 2026-12-03** with the user's go-ahead: `npm run verify` passed (364 tests), `phase-2-reduccion` was merged into `main` by fast-forward and `main` pushed at commit ba399ec. Cloudflare built and deployed it (`npx wrangler deploy` accepted the `previews` block without a warning). Checked on the live site in the pane: every route answers 200 with `noindex`, an unknown address answers 404, the hub and `/reduccion/directa` show. The docs commits that record the release and the approval were pushed to `main` the same day with the user's go-ahead (the site they deploy is the same); `origin/phase-2-reduccion` stays at 4f0106d.
+- **Phase 3, M0 Planning** (2026-12-03). The user chose: three modes (guided, free, consultation); concrete terms only in the exercises; the eight reversed pairs included, answered «No hay conclusión» with a note; a rule to be named after «No hay conclusión»; and gave a note on how the rule on the extremes is to be taught (the minor safe if *S* is read rightly; the illicit major only with a negative premise, best disguised under an A major with a negative minor). The arbiter's proposals wait for the mock (M2) and the wording (M3). Facts found while planning: the shorthand of notes 4.4 §2 on the major fails in the second and fourth figures; with the nouns of a triple free to change roles, the present bank gives every one of the 64 pairs at least six true settings.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -89,12 +92,14 @@ Nothing.
 
 ## Next actions
 
-1. **Phase 3 (Resolución)** starts with its own planning session, on a new branch from `main` (`phase-3-resolucion`): see `ROADMAP.md` and the open points in `DECISIONS.md`. The bank of triples is meant to serve it too.
-2. The notes 4.5 of the course can link to the tool (ask first).
+1. **M1 Logic core** [F; tests S·medium]: `src/lib/logic/resolution.ts`, `recast` and `suitsPremises` in `triples.ts`, `exercises/resolucion.ts`, the two new exercises in `progress.ts`; the tests listed in `ROADMAP.md`.
+2. **M2 Design mock** at `/resolucion/boceto`, shown to the user before any component is built.
+3. The notes 4.5 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
-- The go-ahead for Phase 3 planning.
+- Nothing for M1. The mock (M2) and the wording (M3) will need their approval.
+- Whether to amend notes 4.4 §2 in `../logic-mooc`, whose shorthand on the major («mayor afirmativa + una premisa negativa») is right only where *P* is the predicate of the major. Raised on 2026-12-03; not answered yet.
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas
@@ -138,3 +143,8 @@ Nothing.
 - **Phase 2, concrete terms:** to see the `auto` rule in the pane, remove `reduccionTerms` from the stored settings; a press of the switch writes it and the note disappears. Restore the stored value after a test.
 - **Phase 2, concrete terms:** in the original card (narrow, large type) most concrete propositions flow onto two lines; in the working card they stand in columns from about 1100 px and flow below that for the longest sentences. That is accepted.
 - **Do not run `npm run build` (or `npm run verify`) while the `preview` server is running:** the build replaces the files it serves and the server exits. Stop it, build, start it again.
+- **Phase 3:** the bank is used with the nouns of a triple in any roles. `TermProse` and the rows find the nouns through `lexicon.terms[role]`, so an exercise must carry a triple already keyed by its own roles (`recast`), with its extensions recomputed.
+- **Phase 3:** all eight reversed pairs conclude «Algún *P* no es *S*» when transposed. Never say «no se sigue nada» of them.
+- **Phase 3:** an A major with a negative minor is the disguised illicit major only where *P* is the predicate of the major (first and third figures). In the second and fourth it is Camestres, Baroco and Camenes, which are valid.
+- **Phase 3:** in Spanish the quality has no slot of its own («Ningún … es» is negative): a conclusion row or a builder cannot fill the copula before the quantifier.
+- **Phase 3:** on the consultation page, which uses *S*, *M*, *P*, no lone capital S, M or P may stand for anything but a term: `TermProse` colours them.
