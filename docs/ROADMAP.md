@@ -38,7 +38,7 @@ Routes: `/reduccion` (hub), `/reduccion/directa`, `/reduccion/absurdum`, `/reduc
 - [x] **M7 Los modos** [O·medium]: the 19 moods by figure; choosing one shows its reduction step by step; the mnemonic consonants explained, as an option. Verified on 2026-12-02.
 - [x] **M8 Hub and shell** [S·medium]: `/reduccion` with its mode cards and progress summary; the home card and navigation marked available. Verified on 2026-12-02.
 - [x] **M9 Concrete terms** [F logic; bank and wording O·high; tests S·medium; pages O·medium]: asked for by the user on 2026-12-03. `logic/triples.ts` (three nouns and their extensions; truth computed), the bank `content/ternas.ts`, the messages of `content/reduccion.ts` written with the terms of a triple, the switch «Términos abstractos / concretos» on both exercises, abstract first and concrete once every mood of the exercise has been gone through. Choices in `DECISIONS.md` (2026-12-03). Verified on 2026-12-03: 358 tests.
-- [ ] **M10 QA and release** [F; user gives the go-ahead]: 320 px, keyboard only, dark mode, production build; push the branch for a preview URL; merge to `main`. QA done and the branch pushed on 2026-12-03 (see `HANDOFF.md`); the merge waits for the go-ahead.
+- [x] **M10 QA and release** [F; user gives the go-ahead]: 320 px, keyboard only, dark mode, production build; push the branch for a preview URL; merge to `main`. Released on 2026-12-03: `main` at commit ba399ec, built and deployed by Cloudflare and checked on the live site.
 
 ## Phase 3 — Resolución de silogismos
 

@@ -173,6 +173,12 @@ Choices of the arbiter. They were shown to the user on 2026-12-03, who answered 
 - **How the longer road is told.** The note is given at the transposition of premises that are alike (the same species, the middle in the same place; `alikePremises` in `reduction.ts`), when it takes them out of the order of the original conclusion. Of the nineteen moods only Darapti has such premises. The feedback line then says: «Premisas transpuestas: la que era la menor hace ahora de mayor, y la mayor de menor. En un modo como este, con las dos premisas de la misma especie y el medio en el mismo lugar, el orden de las premisas no importa para la validez. Desde aquí la reducción sigue siendo posible, pero hay un camino más corto, sin transponer.» It does not say which the shorter road is (the hint does), and the detour does not spoil a correct first attempt. Bamalip's second road (it begins with a conversion, not a transposition) gets no note on the way; at the end both moods still show the traditional steps, as before. The wording is the arbiter's and is to be approved.
 - **The bank** (`src/lib/content/ternas.ts`): 40 triples from geometry, numbers, plants, animals and the sky, at least four for every mood. To be read by the user.
 
+## 2026-12-03 — Release of Phase 2
+
+- **Released with the user's go-ahead** («Merge to main and push») after they had the preview of the branch: `phase-2-reduccion` merged into `main` by fast-forward and pushed (commit ba399ec). Cloudflare built and deployed it; on the live site every route answers 200 with the `noindex` header, an unknown address answers 404, and `/reduccion/directa` shows the exercise.
+- **Previews of a branch** need an empty `previews` block in `wrangler.jsonc` (`wrangler preview` refuses to run without it). Added before the release; the production deploy is unaffected by it.
+- **Not yet approved expressly:** the bank of triples and the wording added with the concrete terms (the note on the longer road, the two concrete refusals, the notes under the switch) went out as the arbiter wrote them. The user released without commenting on them; corrections, if any, go into a later push.
+
 ## Open, for later phases
 
 - Phase 3: check the actual extension of *P* rather than the shorthand in notes 4.4 line 18, which misfires in figures 2 and 4.
