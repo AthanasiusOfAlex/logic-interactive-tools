@@ -1,6 +1,6 @@
 # Handoff
 
-**Updated:** 2026-12-03 · **Branch:** `main` (Phase 3 merged by fast-forward; `origin/main` at dbb180b, the release) · **Last commit:** "Record the Phase 3 release" (see `git log -1`)
+**Updated:** 2026-12-03 · **Branch:** `main` (Phase 3 merged by fast-forward; released at dbb180b) · **Last commit:** "Bring the handoff in step with the push" (see `git log -1`)
 
 ## Where we are
 
@@ -134,7 +134,7 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - **One thing found and fixed**, in `ProgressSummary.svelte` (all three hubs, there since Phase 1): «Borrar el progreso» is replaced by its question, and the focus was lost with it. Now the focus goes to «Cancelar» (the two answers are a group labelled by the question) and comes back to «Borrar el progreso» after either answer. Checked by keyboard on the rebuilt production build.
   - Not a fault: one pair came five times in 27 draws of «Resolver». A pair always missed weighs 4, twice that for the four emphasized moods, and the script missed everything.
 - **Phase 3 pushed for a preview on 2026-12-03** with the user's go-ahead: `phase-3-resolucion` up to commit eeff09c. The preview build succeeded («Ready», 43 s; read in the dashboard). Checked on the preview: the thirteen routes and `robots.txt` answer 200 with the `noindex` header, an unknown address and `/resolucion/boceto` answer 404; in the pane, the hub (three cards, «Tu progreso» empty on the fresh origin), the guided mode and «Resolver» each with an exercise drawn, and `/resolucion/algoritmo`, where a press in the explorer gives Celarent; no console errors. The commit that records this is not pushed (it goes with the merge).
-- **Phase 3 released on 2026-12-03** with the user's go-ahead: `npm run verify` passed (1321 tests), `phase-3-resolucion` was merged into `main` by fast-forward and `main` pushed at commit dbb180b. Cloudflare built and deployed it («Ready», 42 s; read in the dashboard). Checked on the live site: the thirteen routes and `robots.txt` answer 200 with `X-Robots-Tag: noindex, nofollow`, an unknown address and `/resolucion/boceto` answer 404; in the pane, the home page (three cards, the third opening `/resolucion`), the hub, the guided mode and «Resolver» each with an exercise drawn, the explorer of `/resolucion/algoritmo` (a press gives Celarent) and `/reduccion/directa`; no console errors. The commit that records the release is on `main` and not pushed (it changes only the docs; pushing it needs the go-ahead and deploys the same site). `origin/phase-3-resolucion` stays at eeff09c.
+- **Phase 3 released on 2026-12-03** with the user's go-ahead: `npm run verify` passed (1321 tests), `phase-3-resolucion` was merged into `main` by fast-forward and `main` pushed at commit dbb180b. Cloudflare built and deployed it («Ready», 42 s; read in the dashboard). Checked on the live site: the thirteen routes and `robots.txt` answer 200 with `X-Robots-Tag: noindex, nofollow`, an unknown address and `/resolucion/boceto` answer 404; in the pane, the home page (three cards, the third opening `/resolucion`), the hub, the guided mode and «Resolver» each with an exercise drawn, the explorer of `/resolucion/algoritmo` (a press gives Celarent) and `/reduccion/directa`; no console errors. The commit that records the release (d303b5b, docs only) was pushed to `main` the same day with the user's go-ahead; the site it deploys is the same. Later docs-only commits may sit on `main` unpushed (see `git status`); they can go with the next push. `origin/phase-3-resolucion` stays at eeff09c.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -143,13 +143,11 @@ Nothing.
 
 ## Next actions
 
-1. **Push the docs commit on `main`** that records the release, with the user's go-ahead (the site it deploys is the same).
-2. Nothing is scheduled after Phase 3. Ask the user what comes next: the backlog in `ROADMAP.md` (harder levels, combined exercises), or changes after students have used the tools. New work starts on a new branch from `main`.
-3. The notes 4.4 of the course can link to the tool (ask first).
+1. Nothing is scheduled after Phase 3. Ask the user what comes next: the backlog in `ROADMAP.md` (harder levels, combined exercises), or changes after students have used the tools. New work starts on a new branch from `main`.
+2. The notes 4.4 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
-- **The go-ahead to push the docs commit on `main`** (it records the release; the site does not change).
 - What to work on next, if anything (see the backlog in `ROADMAP.md`).
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
