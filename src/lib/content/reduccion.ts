@@ -25,7 +25,9 @@ import type { ConversionKind, ConversionRefusal } from '../logic/conversion';
 import type { Absurdum } from '../logic/absurdum';
 import type { Species } from '../logic/proposition';
 import {
+	alikePremises,
 	canReach,
+	inGoalOrder,
 	type Board,
 	type CompletionVerdict,
 	type FailedFigureVerdict,
@@ -431,6 +433,14 @@ const directa = {
 		/** Deliberately silent about the conclusion: the student must notice that it will need reconverting. */
 		transposed:
 			'Premisas transpuestas: la que era la menor hace ahora de mayor, y la mayor de menor.',
+		/**
+		 * A transposition of premises that are alike (the same species, the middle
+		 * in the same place: Darapti), away from the order of the original
+		 * conclusion. It is the longer road: it says so, without saying which the
+		 * shorter one is.
+		 */
+		transposedAlike:
+			'Premisas transpuestas: la que era la menor hace ahora de mayor, y la mayor de menor. En un modo como este, con las dos premisas de la misma especie y el medio en el mismo lugar, el orden de las premisas no importa para la validez. Desde aquí la reducción sigue siendo posible, pero hay un camino más corto, sin transponer.',
 		/** The first-figure claim holds. */
 		concluded: (mood: MoodId, conclusion: Categorical, lexicon: Lexicon = null) =>
 			`Así es: el medio está sub-prae y las premisas forman un ${moodById(mood).name}, que concluye ${quoted(conclusion, lexicon)}.`,
@@ -619,8 +629,13 @@ export function operationFeedback(
 				: directa.feedback.converted(operation.target, operation.kind, from, to, lexicon);
 			return { outcome: 'applied', text };
 		}
-		case 'transpose':
-			return { outcome: 'applied', text: directa.feedback.transposed };
+		case 'transpose': {
+			const longer = alikePremises(after) && !inGoalOrder(after, goal);
+			return {
+				outcome: 'applied',
+				text: longer ? directa.feedback.transposedAlike : directa.feedback.transposed
+			};
+		}
 		case 'conclude': {
 			if (after.perfect === null || after.conclusion === null) {
 				throw new Error('A claim that holds draws a conclusion');

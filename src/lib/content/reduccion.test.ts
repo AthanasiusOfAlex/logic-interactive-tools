@@ -877,3 +877,50 @@ describe('for review', () => {
 		expect(lines.length).toBeGreaterThan(19);
 	});
 });
+
+describe('the transposition of premises that are alike', () => {
+	const feedbackOf = (id: 'darapti', operations: Operation[]) => {
+		const syllogism = syllogismOf(moodById(id));
+		let board = startBoard(syllogism);
+		let last = null;
+		for (const operation of operations) {
+			const result = applyOperation(board, operation);
+			if (!result.ok) throw new Error('refused');
+			last = operationFeedback(board, operation, result, syllogism.conclusion);
+			board = result.board;
+		}
+		if (last === null) throw new Error('no operation');
+		return last;
+	};
+
+	it('says in Darapti that the order does not matter and that there is a shorter way', () => {
+		const feedback = feedbackOf('darapti', [{ type: 'transpose' }]);
+		expect(feedback.outcome).toBe('applied');
+		expect(feedback.text).toBe(directa.feedback.transposedAlike);
+		expectSentence(feedback.text, 'darapti transposed');
+		expect(feedback.text.startsWith(directa.feedback.transposed)).toBe(true);
+	});
+
+	it('says nothing more when the premises come back to their order', () => {
+		const feedback = feedbackOf('darapti', [{ type: 'transpose' }, { type: 'transpose' }]);
+		expect(feedback.text).toBe(directa.feedback.transposed);
+	});
+
+	it('says nothing more in the other moods', () => {
+		for (const mood of DIRECT_MOODS.filter((m) => m.id !== 'darapti')) {
+			const syllogism = syllogismOf(mood);
+			const start = startBoard(syllogism);
+			const result = applyOperation(start, { type: 'transpose' });
+			if (!result.ok) throw new Error('refused');
+			const feedback = operationFeedback(
+				start,
+				{ type: 'transpose' },
+				result,
+				syllogism.conclusion
+			);
+			if (feedback.outcome === 'applied') {
+				expect(feedback.text, mood.id).toBe(directa.feedback.transposed);
+			}
+		}
+	});
+});

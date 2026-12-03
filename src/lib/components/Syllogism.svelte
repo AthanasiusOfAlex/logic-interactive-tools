@@ -127,11 +127,13 @@
 	}
 
 	/*
-	 * The board was sized for letters. Words need less: at this size the
-	 * longest sentences of the bank sit on one line in the working card once
-	 * the page is at its full width; below it a term of two words may wrap.
+	 * Side by side, the original and the board were sized for letters. Words
+	 * need less: at this size the longest sentences of the bank sit on one line
+	 * in the working card once the page is at its full width, and most do in
+	 * the narrower original; the others flow.
 	 */
 	@media (min-width: 54rem) {
+		.concrete,
 		.concrete.board {
 			font-size: 1.0625rem;
 		}

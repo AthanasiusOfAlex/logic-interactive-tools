@@ -22,8 +22,11 @@ import {
 } from './conversion';
 import {
 	figureOf,
+	otherTerm,
 	perfectOf,
+	placeOf,
 	sameProposition,
+	sharedTerm,
 	syllogismOf,
 	type Categorical,
 	type Figure,
@@ -180,6 +183,34 @@ export function sameBoard(a: Board, b: Board): boolean {
  */
 export function revisited(history: readonly Board[], board: Board): number {
 	return history.findIndex((earlier) => sameBoard(earlier, board));
+}
+
+// ----- premises that are alike ------------------------------------------------------
+
+/**
+ * Whether the two premises are alike: of the same species, with the middle in
+ * the same place. Transposing them changes neither the figure nor the mood,
+ * only which extreme the conclusion will have as subject, so their order does
+ * not matter for validity. Of the nineteen moods only Darapti has such
+ * premises.
+ */
+export function alikePremises(board: Board): boolean {
+	const middle = sharedTerm(board.major, board.minor);
+	return (
+		middle !== null &&
+		board.major.species === board.minor.species &&
+		placeOf(board.major, middle) === placeOf(board.minor, middle)
+	);
+}
+
+/**
+ * Whether the premises stand in the order of the goal: the minor has the
+ * subject of the original conclusion, so a conclusion drawn from them would
+ * not need reconverting for its terms to be in place.
+ */
+export function inGoalOrder(board: Board, goal: Categorical): boolean {
+	const middle = sharedTerm(board.major, board.minor);
+	return middle !== null && otherTerm(board.minor, middle) === goal.subject;
 }
 
 // ----- the conclusion drawn and the conclusion reconverted --------------------------

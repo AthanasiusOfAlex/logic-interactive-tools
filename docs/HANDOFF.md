@@ -1,12 +1,12 @@
 # Handoff
 
-**Updated:** 2026-12-03 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Add concrete terms to the reduction exercises (M9)" (see `git log -1`)
+**Updated:** 2026-12-03 · **Branch:** `phase-2-reduccion` (from `main`) · **Last commit:** "Tell the longer road in Darapti; QA of Phase 2" (see `git log -1`)
 
 ## Where we are
 
 **Phase 1 is released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
-**Phase 2 (Reducción): M0 to M9 are done; only QA and the release (M10) are left.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content, Reducción directa, Reducción ad absurdum, Los modos, Hub; 2026-12-03: Concrete terms). The two exercises are given with *S*, *M*, *P* or with concrete terms from a bank. The three modes work (`/reduccion/directa`, `/reduccion/absurdum`, `/reduccion/modos`) and are reached from the hub at `/reduccion`; the home card and the navigation open it. The mock is deleted.
+**Phase 2 (Reducción): M0 to M9 are done and the QA of M10 is done; only the release is left, and it waits for the user's go-ahead.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content, Reducción directa, Reducción ad absurdum, Los modos, Hub; 2026-12-03: Concrete terms). The two exercises are given with *S*, *M*, *P* or with concrete terms from a bank. The three modes work (`/reduccion/directa`, `/reduccion/absurdum`, `/reduccion/modos`) and are reached from the hub at `/reduccion`; the home card and the navigation open it. The mock is deleted.
 
 The live URL is deliberately **not written anywhere in this repository**: the repository is public and the site is unlisted. Find it in the Cloudflare dashboard (Workers & Pages → `logic-interactive-tools`), or ask the user.
 
@@ -68,7 +68,7 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - `ProgressSummary` takes `rows` (`{ id: ExerciseId; title }`); it no longer knows the square. Each hub passes its exercises: the modes but «Explorar el cuadro» and «Los modos».
   - `tools` in `es.ts` marks `reduccion` available: the home card says «Abrir».
   - Checked in the browser: the hub at 1024 px and 320 px (no overflow), its three links, the two lines of progress, the square's hub rendering as before, the home page, no console errors.
-- **Phase 2, M9 Concrete terms** (2026-12-03). Asked for by the user after trying the exercises. Logic by the arbiter, its tests by a Sonnet subagent, the bank and the wording by an Opus subagent (reviewed; one triple replaced), the components and pages by an Opus subagent (reviewed and tested in the browser). `npm run verify` passes with 358 tests. The user's decisions and the arbiter's choices are in `DECISIONS.md` ("Concrete terms in the reduction (M9)"); the arbiter's choices **have not been confirmed by the user yet**.
+- **Phase 2, M9 Concrete terms** (2026-12-03). Asked for by the user after trying the exercises. Logic by the arbiter, its tests by a Sonnet subagent, the bank and the wording by an Opus subagent (reviewed; one triple replaced), the components and pages by an Opus subagent (reviewed and tested in the browser). `npm run verify` passes with 364 tests. The user's decisions and the arbiter's choices are in `DECISIONS.md` ("Concrete terms in the reduction (M9)"). The user saw the summary on 2026-12-03 and answered with one addition (the note on the longer road) and the go-ahead for QA; **the bank and the new wording have not been approved expressly**.
   - `src/lib/logic/triples.ts`: `Noun`, `Extension` (`within`, `contains`, `apart`, `overlaps`), `TermTriple` (three nouns as *S*, *M*, *P* and the extensions SM, MP, SP), `holds(p, triple)`, `understated`, `suits(syllogism, triple)`, `consistent(extensions)`. The tests prove the nineteen moods valid on every possible triple and fix which extensions suit each mood.
   - `src/lib/logic/exercises/reduccion.ts`: `caseKeyOf` (`camestres`, `camestres:concrete`), `pendingMoods`, `termsModeFor(setting, kind, stats)`, `triplesFor`, `drawTriple`; `generateReduction` takes `bank` (concrete when given), `pending` (moods to go through first) and `previous: { mood, triple }`. `progress.ts`: `settings.reduccionTerms` (`'auto'` by default; stored data without it loads as `auto`). The store: `setReduccionTerms`, `statsFor`.
   - `src/lib/content/ternas.ts`: the bank, 40 triples of nouns (geometry, numbers, plants, animals, the sky), every mood with at least four that suit it; its rules are in the header. `ternas.test.ts` checks them, and that no form of the bank occurs in the fixed wording.
@@ -77,7 +77,9 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - Pages: the switch sits under the lead of both exercises. Untouched (`auto`), an exercise is abstract until all its moods have an abstract attempt, then concrete; the note under the switch says where the student stands. A press of the switch stores the choice and, if it differs, starts the same mood again with the other terms. The first pass of each kind of terms goes through the moods not yet attempted.
   - `--term-p` in the light theme is now `#137537` (it was `#15803d`): as a word at text size it must reach 4.5:1 on the soft grounds; the lowest is now 4.69.
   - Checked in the browser: Camestres with concrete terms to the end at 1100 px (a refusal, the transposition, the reconversion row and its arrow, «Pasos», the legend, the aria labels, the record under `camestres:concrete`); Bocardo *ad absurdum* at 320 px in dark mode (no overflow, the four candidates, the coloured terms in the messages); the `auto` rule on stored progress (a pending mood drawn first in the direct reduction; *ad absurdum* concrete with its note once Baroco and Bocardo are done); «Los modos» still abstract; no console errors.
-- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to M4 (commit 050d5f2). The commits of M5, its fix, M6, M7, M8 and M9 are local.
+  - The longer road (asked for by the user on 2026-12-03): `alikePremises(board)` and `inGoalOrder(board, goal)` in `reduction.ts`; `operationFeedback` answers the transposition of alike premises out of the order of the goal with `directa.feedback.transposedAlike`. Only Darapti has such premises. Written and tested by the arbiter.
+- **Phase 2, M10 QA** (2026-12-03), on the production build (`preview` server, a fresh origin with no stored progress): every route answers 200; the hub and the home page at 320 px in dark mode; the direct reduction as a new student (the note «Aún no has hecho ninguno de los trece modos…», Darapti by the longer road to the end with its note, the count going to «uno de los trece»); the switch and the board by keyboard alone (Tab, Enter, Space; the focus stays on the switch); 50 different concrete syllogisms at 320 px, 80 draws at 880 px and 80 at 1280 px with no overflow anywhere; *ad absurdum* with concrete terms to the «contradice» box, with a wrong first answer; the square and «Los modos» unchanged; no console errors. One thing found and fixed: side by side, the original was set much larger than the working copy with concrete terms and wrapped needlessly; both are now 1.0625rem from 54rem.
+- **Pushed on 2026-12-02** with the user's go-ahead: `main` (commit b1e8bf3; Cloudflare built and deployed it) and `phase-2-reduccion` up to M4 (commit 050d5f2). The commits of M5, its fix, M6, M7, M8, M9 and the one after it are local.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -86,14 +88,14 @@ Nothing.
 
 ## Next actions
 
-1. **Get the user's answer on the choices of M9** (`DECISIONS.md`, "Concrete terms in the reduction (M9)"), and on the bank itself: the user should read the triples (`src/lib/content/ternas.ts`; every syllogism is printed by `npx vitest run src/lib/content/ternas.test.ts --silent=false`). Points to put to them: the number triples («número negativo», «número racional») are true but long and a little dry; «carnívoro» and «herbívoro» are used as nouns for what eats meat or plants; a term mentioned alone is in guillemets; the two concrete variants of the refusals.
-2. **M10 QA and release** (arbiter; the user gives the go-ahead): the whole of Phase 2 at 320 px, by keyboard only, in dark mode and in the production build (`npm run build`, then the `preview` server of `.claude/launch.json`), with abstract and with concrete terms; read every page once as a student would, from the home page. Then, with the go-ahead, push `phase-2-reduccion` for a preview URL, and merge to `main` (a push to `main` deploys).
-3. After the release: the notes 4.5 of the course can link to the tool (ask first), and Phase 3 starts with its own planning session (the bank of triples is meant to serve it too).
+1. **Ask the user for the go-ahead to push `phase-2-reduccion`** (a preview URL on Cloudflare), so they can try the whole phase there; then, with a second go-ahead, merge to `main` and push (that deploys). Run `npm run verify` before each.
+2. **Still to be approved expressly by the user:** the bank (`src/lib/content/ternas.ts`; every syllogism is printed by `npx vitest run src/lib/content/ternas.test.ts --silent=false`), the wording of the note on the longer road, the two concrete variants of the refusals, the notes under the switch. Points worth their eye in the bank: the number triples («número negativo», «número racional») are true but long and dry; «carnívoro» and «herbívoro» are nouns for what eats meat or plants.
+3. After the release: tick M10 in `ROADMAP.md`, write the release in `DECISIONS.md`; the notes 4.5 of the course can link to the tool (ask first); Phase 3 starts with its own planning session (the bank of triples is meant to serve it too).
 
 ## Waiting on the user
 
-- Approval of the choices of M9 and of the bank (see "Next actions", 1).
-- Go-ahead to push the commits of M5, its fix, M6, M7, M8 and M9 on `phase-2-reduccion`.
+- Go-ahead to push `phase-2-reduccion` (the commits from M5 on are local), and then to merge to `main`.
+- Approval of the bank and of the new wording (see "Next actions", 2).
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas
@@ -134,3 +136,4 @@ Nothing.
 - **Phase 2, concrete terms:** the stats of a concrete exercise are under `<mood>:concrete` in the same exercise; anything that lists the moods from the stats must take the suffix into account.
 - **Phase 2, concrete terms:** to see the `auto` rule in the pane, remove `reduccionTerms` from the stored settings; a press of the switch writes it and the note disappears. Restore the stored value after a test.
 - **Phase 2, concrete terms:** in the original card (narrow, large type) most concrete propositions flow onto two lines; in the working card they stand in columns from about 1100 px and flow below that for the longest sentences. That is accepted.
+- **Do not run `npm run build` (or `npm run verify`) while the `preview` server is running:** the build replaces the files it serves and the server exits. Stop it, build, start it again.

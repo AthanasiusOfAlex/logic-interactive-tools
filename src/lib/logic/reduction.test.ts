@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Species } from './proposition';
 import type { ConversionKind, ConversionRefusal } from './conversion';
 import {
+	alikePremises,
 	applyOperation,
 	canReach,
 	checkComplete,
@@ -9,6 +10,7 @@ import {
 	decodeName,
 	drawnConclusion,
 	hint,
+	inGoalOrder,
 	isComplete,
 	isReconverted,
 	isTraditional,
@@ -571,5 +573,39 @@ describe('the conclusion drawn and the conclusion reconverted', () => {
 		expect(detour.conclusion).toEqual(p('I:P-S'));
 		expect(isReconverted(detour)).toBe(true);
 		expect(reconversionOf(detour)).toBeNull();
+	});
+});
+
+describe('premises that are alike', () => {
+	it('only Darapti has two premises of the same species with the middle in the same place', () => {
+		const alike = MOODS.filter((mood) => alikePremises(startBoard(syllogismOf(mood))));
+		expect(alike.map((mood) => mood.id)).toEqual(['darapti']);
+	});
+
+	it('transposing them leaves them alike, out of the order of the goal', () => {
+		const syllogism = syllogismOf(moodById('darapti'));
+		const start = startBoard(syllogism);
+		expect(inGoalOrder(start, syllogism.conclusion)).toBe(true);
+		const transposed = applyOperation(start, { type: 'transpose' });
+		if (!transposed.ok) throw new Error('refused');
+		expect(alikePremises(transposed.board)).toBe(true);
+		expect(inGoalOrder(transposed.board, syllogism.conclusion)).toBe(false);
+		expect(canReach(transposed.board, syllogism.conclusion)).toBe(true);
+		// The longer road: three operations and the claim, against one and the claim.
+		expect(shortestPath(start, syllogism.conclusion)).toHaveLength(2);
+		const longer: Operation[] = [
+			{ type: 'convert', target: 'minor', kind: 'accidental' },
+			{ type: 'conclude' },
+			{ type: 'convert', target: 'conclusion', kind: 'simple' }
+		];
+		const end = replay(transposed.board, longer).at(-1)!;
+		expect(isComplete(end, syllogism.conclusion)).toBe(true);
+	});
+
+	it('every mood starts in the order of its conclusion', () => {
+		for (const mood of MOODS) {
+			const syllogism = syllogismOf(mood);
+			expect(inGoalOrder(startBoard(syllogism), syllogism.conclusion), mood.id).toBe(true);
+		}
 	});
 });
