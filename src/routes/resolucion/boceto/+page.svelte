@@ -1,9 +1,9 @@
 <script lang="ts">
 	/*
 	 * The mock of the resolution of syllogisms (M2): the look and the flow of
-	 * the guided mode and of the free mode, on the real engine, with draft
-	 * wording (draft.ts). Throwaway: it is shown to the user, and the
-	 * components and pages are then built from what is approved.
+	 * the guided mode and of the free mode, on the real engine, with the
+	 * wording of the tool (content/resolucion.ts). Throwaway: it was approved
+	 * by the user, and the components and pages are built from it.
 	 */
 	import { onMount, tick } from 'svelte';
 	import { es, tools } from '#lib/content/es.js';
@@ -58,16 +58,37 @@
 	import TermProse from '#lib/components/TermProse.svelte';
 	import {
 		conditionDetail,
-		draft,
 		guidedClosing,
+		hintTexts,
 		marks as markTexts,
 		questionsFor,
+		resolucion,
 		solutionSteps,
 		verdictText,
 		type QuestionId
-	} from './draft.js';
+	} from '#lib/content/resolucion.js';
 
 	const { shared } = reduccion;
+	const { shared: common, resolver } = resolucion;
+	const { builder } = resolver;
+
+	/** The words of the mock itself: they are not part of the tool. */
+	const mock = {
+		title: 'Resolución de silogismos (boceto)',
+		heading: 'Controles del boceto',
+		view: 'Modo',
+		views: { guiada: resolucion.guiada.title, resolver: resolver.title },
+		pair: 'Premisas',
+		random: 'Al azar',
+		terms: 'Otros términos',
+		reversed: 'concluyen con los extremos invertidos',
+		short: {
+			negatives: 'dos negativas',
+			particulars: 'dos particulares',
+			middle: 'medio',
+			extremes: 'mayor'
+		} satisfies Record<ConditionId, string>
+	};
 	const tool = tools.find((t) => t.id === 'resolucion')!;
 
 	type View = 'guiada' | 'resolver';
@@ -107,6 +128,7 @@
 	let reason = $state<ConditionId | null>(null);
 	let verdict = $state.raw<Verdict | null>(null);
 	let solutionShown = $state(false);
+	let hints = $state(0);
 
 	const r = $derived(exercise?.resolution ?? null);
 	const lex = $derived(exercise?.triple ?? null);
@@ -198,7 +220,6 @@
 	const preview = $derived.by(() => {
 		if (!lex) return '';
 		if (built) return sentence(built, lex);
-		const { builder } = draft;
 		return [
 			build.quantifier ? builder.quantifiers[build.quantifier] : builder.blank,
 			subject ? lex.terms[subject].sg : builder.blank,
@@ -222,7 +243,7 @@
 			const resolution = resolvePair(pair);
 			const what = resolution.mood
 				? resolution.mood.name
-				: resolution.failed.map((id) => draft.mock.short[id]).join(', ') +
+				: resolution.failed.map((id) => mock.short[id]).join(', ') +
 					(resolution.reversed ? ' *' : '');
 			return { id: pair.id, text: `${pair.id} · ${what}` };
 		})
@@ -243,6 +264,7 @@
 		reason = null;
 		verdict = null;
 		solutionShown = false;
+		hints = 0;
 	}
 
 	function load(next: ResolutionExercise) {
@@ -342,7 +364,7 @@
 			const species = classifyBuild(build);
 			if (species === 'incomplete' || subject === null || predicate === null) return;
 			if (species === 'non-canonical') {
-				note = { tone: 'bad', text: draft.builder.nonCanonical };
+				note = { tone: 'bad', text: builder.nonCanonical };
 				return;
 			}
 			answer = { kind: 'conclusion', proposition: categorical(species, subject, predicate) };
@@ -354,38 +376,39 @@
 	}
 
 	function hint() {
-		if (!r) return;
-		const { hint: hints } = draft.builder;
-		note = { tone: 'info', text: r.conclusion ? hints.concludes : hints.sterile };
+		if (!r || !lex) return;
+		// The first press gives the light hint; the next ones, the pointed one.
+		note = { tone: 'info', text: hintTexts(r, lex)[Math.min(hints, 1)] };
+		hints += 1;
 	}
 
 	function showSolution() {
 		solutionShown = true;
-		note = { tone: 'info', text: draft.builder.solutionShown };
+		note = { tone: 'info', text: builder.solutionShown };
 		focusById(nextId);
 	}
 </script>
 
 <svelte:head>
-	<title>{draft.title} · {es.app.name}</title>
+	<title>{mock.title} · {es.app.name}</title>
 </svelte:head>
 
 {#snippet conditionList()}
 	{#if r && lex}
 		<section class="conditions" data-part="conditions">
-			<p class="eyebrow">{draft.conditions.heading}</p>
+			<p class="eyebrow">{common.conditions.heading}</p>
 			<ol>
 				{#each CONDITIONS as id, i (id)}
 					{@const state = conditionState(id)}
 					<li data-state={state}>
 						<span class="n" aria-hidden="true">{state === 'met' ? '✓' : i + 1}</span>
 						<span class="what">
-							<span class="label">{draft.conditions.labels[id]}</span>
+							<span class="label">{common.conditions.labels[id]}</span>
 							{#if state !== 'pending'}
 								<span class="detail"><TermProse text={conditionDetail(id, r, lex)} /></span>
 							{/if}
 						</span>
-						<span class="status">{draft.conditions[state]}</span>
+						<span class="status">{common.conditions[state]}</span>
 					</li>
 				{/each}
 			</ol>
@@ -396,23 +419,23 @@
 <div class="page">
 	<PageIntro
 		back={{ href: '/resolucion', label: tool.short }}
-		title={draft.title}
-		lead={draft.lead[view]}
+		title={mock.title}
+		lead={resolucion[view].lead}
 	/>
 
 	<!-- Not part of the design: the controls of the mock. -->
-	<section class="mock" aria-label={draft.mock.heading}>
-		<p class="eyebrow">{draft.mock.heading}</p>
+	<section class="mock" aria-label={mock.heading}>
+		<p class="eyebrow">{mock.heading}</p>
 		<div class="controls">
-			<div class="views" role="group" aria-label={draft.mock.view}>
+			<div class="views" role="group" aria-label={mock.view}>
 				{#each VIEWS as v (v)}
 					<button type="button" aria-pressed={view === v} onclick={() => setView(v)}>
-						{draft.mock.views[v]}
+						{mock.views[v]}
 					</button>
 				{/each}
 			</div>
 			<label>
-				<span>{draft.mock.pair}</span>
+				<span>{mock.pair}</span>
 				<select
 					value={exercise?.pair.id ?? 'AA-3'}
 					onchange={(event) => choosePair(event.currentTarget.value)}
@@ -426,21 +449,21 @@
 					{/each}
 				</select>
 			</label>
-			<ActionButton variant="small" onclick={otherTerms}>{draft.mock.terms}</ActionButton>
-			<ActionButton variant="small" onclick={random}>{draft.mock.random}</ActionButton>
+			<ActionButton variant="small" onclick={otherTerms}>{mock.terms}</ActionButton>
+			<ActionButton variant="small" onclick={random}>{mock.random}</ActionButton>
 		</div>
-		<p class="small">* {draft.mock.reversed}</p>
+		<p class="small">* {mock.reversed}</p>
 	</section>
 
 	{#if exercise && r && lex}
 		{#if view === 'guiada'}
-			<Stepper steps={draft.steps} current={question ? question.step : concluded ? 4 : 1} />
+			<Stepper steps={[...common.steps]} current={question ? question.step : concluded ? 4 : 1} />
 		{/if}
 
 		<div class="board" class:wide-list={view === 'guiada'}>
 			<SyllogismCard
 				variant="card"
-				eyebrow={concluded ? draft.card.syllogism : draft.card.premises}
+				eyebrow={concluded ? common.card.syllogism : common.card.premises}
 				name={concluded ? r.mood?.name : undefined}
 				figure={concluded ? shared.figure(r.figure) : undefined}
 				done={success && concluded}
@@ -462,28 +485,28 @@
 					<SyllogismRow
 						label={shared.roles.conclusion}
 						proposition={shownConclusion}
-						placeholder={noConclusionShown ? draft.card.none : draft.card.pending}
+						placeholder={noConclusionShown ? common.card.none : common.card.pending}
 						ruled
 						data-row="conclusion"
 					/>
 				</Syllogism>
 				<TermLegend />
 				{#if marked.length > 0}
-					<p class="key">{draft.card.marksKey}</p>
+					<p class="key">{common.card.marksKey}</p>
 				{/if}
 			</SyllogismCard>
 
 			<div class="side">
 				<FeedbackLine
 					tone={note?.tone ?? 'idle'}
-					text={note?.text ?? (view === 'resolver' ? draft.builder.idle : null)}
+					text={note?.text ?? (view === 'resolver' ? builder.idle : null)}
 					data-part="feedback"
 				/>
 
 				{#if view === 'guiada'}
 					{#if question}
 						<QuestionPanel
-							eyebrow={draft.guided.eyebrow(question.step + 1)}
+							eyebrow={common.stepEyebrow(question.step + 1)}
 							question={question.text}
 							options={question.options.map((o) => ({ ...o, tried: tried.includes(o.id) }))}
 							onchoose={choose}
@@ -495,16 +518,16 @@
 							<p><TermProse text={guidedClosing(r, lex)} /></p>
 							<div class="buttons">
 								<ActionButton variant="primary" id={nextId} onclick={next}>
-									{draft.guided.next}
+									{common.next}
 								</ActionButton>
-								<ActionButton variant="link" onclick={reset}>{draft.guided.restart}</ActionButton>
+								<ActionButton variant="link" onclick={reset}>{common.restart}</ActionButton>
 							</div>
 						</section>
 					{/if}
 				{:else if freeDone}
 					<section class="panel" data-part="panel">
 						{#if solutionShown}
-							<p class="eyebrow">{draft.builder.solutionHeading}</p>
+							<p class="eyebrow">{builder.solutionHeading}</p>
 							<ol class="solution">
 								{#each solutionSteps(r, lex) as step, i (i)}
 									<li><TermProse text={step} /></li>
@@ -513,16 +536,16 @@
 						{/if}
 						<div class="buttons">
 							<ActionButton variant="primary" id={nextId} onclick={next}>
-								{draft.builder.next}
+								{common.next}
 							</ActionButton>
 						</div>
 					</section>
 				{:else}
 					<section class="panel" data-part="panel">
-						<p class="eyebrow">{draft.builder.heading}</p>
+						<p class="eyebrow">{builder.heading}</p>
 						{#if none}
-							<p class="preview quiet">{draft.builder.none}</p>
-							<p class="question" id="boceto-why">{draft.builder.why}</p>
+							<p class="preview quiet">{builder.none}</p>
+							<p class="question" id="boceto-why">{builder.why}</p>
 							<div class="reasons" role="radiogroup" aria-labelledby="boceto-why">
 								{#each CONDITIONS as id (id)}
 									<button
@@ -532,7 +555,7 @@
 										aria-checked={reason === id}
 										onclick={() => (reason = id)}
 									>
-										{draft.conditions.faults[id]}
+										{common.conditions.faults[id]}
 									</button>
 								{/each}
 							</div>
@@ -540,32 +563,32 @@
 							<p class="preview" class:quiet={!built}>{preview}</p>
 							<div class="pieces">
 								<PieceChoice
-									label={draft.builder.quantifier}
+									label={builder.quantifier}
 									options={QUANTIFIER_CHOICES.map((value) => ({
 										value,
-										text: draft.builder.quantifiers[value]
+										text: builder.quantifiers[value]
 									}))}
 									value={build.quantifier}
 									onchange={(value) =>
 										(build = { ...build, quantifier: value as QuantifierChoice })}
 								/>
 								<PieceChoice
-									label={draft.builder.subject}
+									label={builder.subject}
 									options={nouns}
 									value={subject}
 									onchange={pickSubject}
 								/>
 								<PieceChoice
-									label={draft.builder.copula}
+									label={builder.copula}
 									options={COPULA_CHOICES.map((value) => ({
 										value,
-										text: draft.builder.copulas[value]
+										text: builder.copulas[value]
 									}))}
 									value={build.copula}
 									onchange={(value) => (build = { ...build, copula: value as CopulaChoice })}
 								/>
 								<PieceChoice
-									label={draft.builder.predicate}
+									label={builder.predicate}
 									options={nouns}
 									value={predicate}
 									onchange={pickPredicate}
@@ -574,10 +597,10 @@
 						{/if}
 						<div class="buttons">
 							<ActionButton variant="primary" disabled={!canCheck} onclick={check}>
-								{draft.builder.check}
+								{builder.check}
 							</ActionButton>
 							<ActionButton variant="secondary" onclick={toggleNone}>
-								{none ? draft.builder.back : draft.builder.none}
+								{none ? builder.back : builder.none}
 							</ActionButton>
 						</div>
 					</section>

@@ -56,6 +56,7 @@ export const tools: readonly ToolText[] = [
 
 export type CuadroModeId = 'explorar' | 'construir' | 'inferir';
 export type ReduccionModeId = 'directa' | 'absurdum' | 'modos';
+export type ResolucionModeId = 'guiada' | 'resolver' | 'algoritmo';
 
 /** A mode of a tool. `Id` defaults to the square's modes, which the existing code relies on. */
 export interface ModeText<Id extends string = CuadroModeId> {
@@ -118,6 +119,32 @@ export const reduccionModes: readonly ModeText<ReduccionModeId>[] = [
 	}
 ];
 
+export const resolucionModes: readonly ModeText<ResolucionModeId>[] = [
+	{
+		id: 'guiada',
+		href: '/resolucion/guiada',
+		title: 'Resolución guiada',
+		description: 'Halla la conclusión de dos premisas paso a paso, con una pregunta en cada paso.',
+		available: false
+	},
+	{
+		id: 'resolver',
+		href: '/resolucion/resolver',
+		title: 'Resolver',
+		description:
+			'Forma la conclusión de dos premisas, o reconoce que no la hay y di qué condición falla.',
+		available: false
+	},
+	{
+		id: 'algoritmo',
+		href: '/resolucion/algoritmo',
+		title: 'El algoritmo',
+		description:
+			'Consulta los cuatro pasos y las cuatro condiciones, y explora los sesenta y cuatro pares de premisas.',
+		available: false
+	}
+];
+
 export const es = {
 	app: {
 		name: 'Lógica interactiva',
@@ -147,6 +174,13 @@ export const es = {
 		heading: 'La reducción de los modos imperfectos',
 		intro:
 			'Reducir un modo imperfecto es transformarlo, con los mismos términos, en un modo de la primera figura que dé la misma conclusión o una equivalente por conversión. Trece modos se reducen directamente; Baroco y Bocardo, solo ad absurdum.',
+		modesHeading: 'Ejercicios y consulta'
+	},
+	resolucion: {
+		eyebrow: 'Unidad 4 · 4.4',
+		heading: 'La resolución de silogismos',
+		intro:
+			'Resolver un silogismo es hallar la conclusión que se sigue de dos premisas dadas, o reconocer que no se sigue ninguna. No hace falta saber los modos: basta un procedimiento de cuatro pasos, con las reglas generales del silogismo.',
 		modesHeading: 'Ejercicios y consulta'
 	},
 	placeholder: {

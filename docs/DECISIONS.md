@@ -208,9 +208,11 @@ The arbiter's proposals, to be confirmed by the user on the mock (M2) and with t
 - **Progress.** In «Resolver» a first attempt is correct when the first check is right, with no hint and without «Ver la solución»; in the guided mode, when every question is answered right at the first try. Recorded once per exercise.
 - **The mood is named, never asked for.**
 
-## 2026-12-03 — Resolution mock (M2): what it proposes
+## 2026-12-03 — Resolution mock (M2)
 
-The mock at `/resolucion/boceto` is built and checked; **the user has not approved it yet**. What it shows, for them to confirm or correct:
+**Approved by the user on 2026-12-03, as it stood**, and with it the arbiter's proposals of the planning (the order of the premises, the mix, the true exercises, the feedback of a sterile pair from the facts of the nouns, the answers that follow without being the conclusion, the outline of the guided mode, the mood named and never asked). The rules of the progress and the naming of a «menor ilícito» go with the wording (M3). The same day the user allowed the amendment of notes 4.4 §2 in `../logic-mooc`: its bullet on the fourth condition now tells how *P* is taken in the major (subject of a particular, predicate of an affirmative, the disguised case under «Todo *M* es *P*», and Camestres, Camenes and Baroco as the cases with nothing amplified); the change is in that working tree, not committed.
+
+What the mock shows:
 
 - **The card.** The two premises as rows (major, minor), a rule, the conclusion row (a dashed placeholder «La conclusión, si la hay», then the conclusion or «No hay conclusión»). The nouns are upright and uncoloured until identified; the middle takes its colour after the first question, the extremes after the second, and the legend lists only what is identified. The mood and the figure appear in the title line only at the end, and the card turns green only for a pair that concludes and was answered right.
 - **How a term is taken:** a small mark under the noun, «univ.» (ink) or «part.» (faint), with a key under the legend. In the guided mode a mark appears when its question is answered (the middle, then *P*, then *S*); in the free mode all appear at the end. The line of the mark is kept from the start, so the rows do not move.
@@ -223,6 +225,21 @@ The mock at `/resolucion/boceto` is built and checked; **the user has not approv
 Done early, at M2 rather than M4, so that the mock shows the true look: `setLexicon(get, known?)` and `shows(term)` in `lexicon.ts`; `Term` without its colour for a term not yet identified; `TermLegend` listing only the identified terms; `marks` on `SyllogismRow` (rows with nouns only; the rows with letters have no marks yet). All inert without the new arguments: the pages of Phase 2 were checked unchanged. M4 reviews them and finishes them.
 
 Left for M4 to settle: on a phone the propositions flow as sentences and the kept line of the marks makes their leading loose; the title line of the card is empty until the end.
+
+## 2026-12-03 — Spanish content of the resolution (M3)
+
+Written by an Opus subagent from the approved draft, reviewed by the arbiter (every distinct message of the 64 pairs read, with nouns and with *S*, *M*, *P*). **The wording waits for the user's approval.** The arbiter's choices:
+
+- **The module mirrors the draft**: `questionsFor`, `guidedClosing`, `conditionDetail`, `verdictText`, `solutionSteps`, and the labels under `resolucion.shared`, `.guiada`, `.resolver`. New: `hintTexts` (two hints: the first says whether the premises conclude and recalls the method; the second points at the quality and at where to look for the quantity, or at the condition to examine) and `resolucion.algoritmo` (a first version of the texts of the consultation page; M7 may reshape it).
+- **A wrong answer is told what it misread**: which premise is negative or particular and by which words; for the middle, only the premise misjudged. Under a «Todo» the message is always «Aunque la mayor diga «Todos los…», … es su predicado».
+- **The guard is in the wording**: where the major is an A with *P* as its subject and the minor is negative, the message says «La mayor es afirmativa, pero … es su sujeto, no su predicado».
+- **A reversed pair closes with «No hay conclusión con «…» como sujeto»**, then the note on the other order. «Estériles» is said only of the 37 pairs that conclude in neither order.
+- **A correct «No hay conclusión» gets a short reason** (one clause) and the note; the full reason is in the list of conditions.
+- **A sterile pair speaks of its conclusion in the conditional** («una conclusión sería afirmativa…»), and only a pair that concludes gets «El término menor queda a salvo si se sigue el paso 4» under the fourth condition.
+- **Laws cited**: 3 (the middle stays out of the conclusion), 4, 5, 8, 2, 6 or 7 for the quality.
+- **The extraction**: `src/lib/content/silogismo.ts` holds what the two tools of the syllogism share (the wording of a proposition, the roles, the figures, the legend); `reduccion.ts` re-exports it and its 65 tests pass unchanged.
+
+Put to the user with the wording: whether to name a «menor ilícito» (now «ampliaría el término menor (ley 2)», one constant); «que además es falso» / «aunque sea verdad» against «falsa» / «verdadera» or the notes' «materialmente»; the verb in «ese cuantificador mide a su sujeto»; the explorer's label for the eight reversed pairs (now «No hay conclusión» like the others).
 
 ## Open, for later phases
 
