@@ -9,18 +9,30 @@
 	 * `Syllogism` (a subgrid), so they line up across its rows whatever the
 	 * length of the words; when they cannot fit, the syllogism sets
 	 * `data-flow` and the proposition flows as a sentence after its role.
+	 *
+	 * With `marks` each noun carries, on a small line under it, how the term is
+	 * taken there (the resolution of syllogisms); a place without a mark yet
+	 * keeps the line, so the row does not grow when the mark comes.
 	 */
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { parts } from '#lib/content/reduccion.js';
-	import type { Categorical } from '#lib/logic/syllogism.js';
+	import type { Categorical, Place } from '#lib/logic/syllogism.js';
 	import { lexicon } from './lexicon.js';
 	import { syllogismLayout } from './syllogism-layout.js';
 	import Term from './Term.svelte';
+
+	/** How a term is taken where it stands: the short mark, and what a screen reader hears. */
+	interface Mark {
+		short: string;
+		full: string;
+		universal: boolean;
+	}
 
 	let {
 		label,
 		proposition,
 		placeholder,
+		marks,
 		ruled = false,
 		tag,
 		over,
@@ -38,6 +50,8 @@
 		proposition: Categorical | null;
 		/** Shown in place of a missing proposition. */
 		placeholder?: string;
+		/** How the subject and the predicate are taken; `{}` keeps the line for them. */
+		marks?: Partial<Record<Place, Mark>>;
 		/** Draws the line of the syllogism over this row. */
 		ruled?: boolean;
 		/** A small second line under the proposition. */
@@ -64,6 +78,16 @@
 	const words = $derived(proposition && parts(proposition, lex.current));
 </script>
 
+{#snippet taken(mark: Mark | undefined)}
+	<span class="mark" class:universal={mark?.universal}>
+		{#if mark}
+			<span aria-hidden="true">{mark.short}</span><span class="visually-hidden">
+				({mark.full})
+			</span>
+		{:else}&nbsp;{/if}
+	</span>
+{/snippet}
+
 {#snippet cells()}
 	{#if over}
 		<span class="over">{over}</span>
@@ -75,9 +99,17 @@
 		<!-- Spaces between the cells: ignored in the grid, needed when the sentence flows. -->
 		<span class="prop">
 			<span class="q">{words.quantifier}</span>
-			<span class="tw"><Term term={words.subject} text={words.subjectText} /></span>
+			<span class="tw" class:stack={marks}>
+				<Term term={words.subject} text={words.subjectText} />{#if marks}{@render taken(
+						marks.subject
+					)}{/if}
+			</span>
 			<span class="c">{words.copula}</span>
-			<span class="tw"><Term term={words.predicate} text={words.predicateText} /></span>
+			<span class="tw" class:stack={marks}>
+				<Term term={words.predicate} text={words.predicateText} />{#if marks}{@render taken(
+						marks.predicate
+					)}{/if}
+			</span>
 		</span>
 	{:else if words}
 		<span class="q">{words.quantifier}</span><span class="tc">
@@ -186,6 +218,29 @@
 	/* The nouns read from the left. */
 	.tw {
 		text-align: left;
+	}
+
+	/* A noun over the mark of how it is taken; the row keeps the baseline of the noun. */
+	.stack {
+		display: inline-flex;
+		flex-direction: column;
+		align-items: flex-start;
+		vertical-align: baseline;
+	}
+
+	.mark {
+		font-family: var(--font-sans);
+		font-size: 0.6875rem;
+		font-weight: 600;
+		line-height: 1.3;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: var(--ink-faint);
+	}
+
+	.mark.universal {
+		color: var(--ink);
 	}
 
 	/* A tile stays centred in its height, but a sentence of two lines hangs from its role. */

@@ -208,6 +208,22 @@ The arbiter's proposals, to be confirmed by the user on the mock (M2) and with t
 - **Progress.** In «Resolver» a first attempt is correct when the first check is right, with no hint and without «Ver la solución»; in the guided mode, when every question is answered right at the first try. Recorded once per exercise.
 - **The mood is named, never asked for.**
 
+## 2026-12-03 — Resolution mock (M2): what it proposes
+
+The mock at `/resolucion/boceto` is built and checked; **the user has not approved it yet**. What it shows, for them to confirm or correct:
+
+- **The card.** The two premises as rows (major, minor), a rule, the conclusion row (a dashed placeholder «La conclusión, si la hay», then the conclusion or «No hay conclusión»). The nouns are upright and uncoloured until identified; the middle takes its colour after the first question, the extremes after the second, and the legend lists only what is identified. The mood and the figure appear in the title line only at the end, and the card turns green only for a pair that concludes and was answered right.
+- **How a term is taken:** a small mark under the noun, «univ.» (ink) or «part.» (faint), with a key under the legend. In the guided mode a mark appears when its question is answered (the middle, then *P*, then *S*); in the free mode all appear at the end. The line of the mark is kept from the start, so the rows do not move.
+- **The four conditions** as a list under the card (after the panel on a phone): pending (number), met (tick, «se cumple») or failed («falla», in the dashed `--open` treatment, not red), each with one line of explanation once settled. Shown from the moment the terms are identified in the guided mode, and at the end in the free mode.
+- **The guided questions:** the middle; the subject of the conclusion; how many negative premises (ninguna / una / las dos); how many particular ones; in which premise the middle is taken universally (mayor / menor / las dos / ninguna); how *P* is taken in the major, asked only when a premise is negative; the quality; how *S* is taken in the minor. The run stops at the first condition that fails. Whether there is a conclusion is not a question of its own: the answer to the last condition says it.
+- **The free mode:** a sentence built from four groups of chips (cuantificador, sujeto, cópula, predicado; the three nouns in the singular, in alphabetical order, so the order gives nothing away), or «No hay conclusión» and then one of four faults. «Todo… no es» is turned away as in the square. «Pista» and «Ver la solución» (the four steps written out).
+- **Tones:** an answer that follows though it is not the conclusion (the converse, the subaltern, the conclusion of the reversed pair, Bamalip's «Todo *P* es *S*») is commented in the neutral tone, not in red; it still does not count as correct.
+- **Wording** is a draft (`boceto/draft.ts`), for the vocabulary only; M3 writes it properly.
+
+Done early, at M2 rather than M4, so that the mock shows the true look: `setLexicon(get, known?)` and `shows(term)` in `lexicon.ts`; `Term` without its colour for a term not yet identified; `TermLegend` listing only the identified terms; `marks` on `SyllogismRow` (rows with nouns only; the rows with letters have no marks yet). All inert without the new arguments: the pages of Phase 2 were checked unchanged. M4 reviews them and finishes them.
+
+Left for M4 to settle: on a phone the propositions flow as sentences and the kept line of the marks makes their leading loose; the title line of the card is empty until the end.
+
 ## Open, for later phases
 
 Nothing.

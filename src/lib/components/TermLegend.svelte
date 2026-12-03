@@ -10,7 +10,7 @@
 </script>
 
 <p class="legend">
-	{#each TERMS as term (term)}
+	{#each TERMS.filter((t) => lex.shows(t)) as term (term)}
 		{@const entry = shared.legendEntry(term, lex.current)}
 		<span>
 			<span class="visually-hidden">{shared.termLabel(term, lex.current)}</span><span
