@@ -60,7 +60,7 @@ Routes: `/resolucion` (hub), `/resolucion/guiada`, `/resolucion/resolver`, `/res
 - [x] **M6 Resolver** [O·medium]: `/resolucion/resolver`, with hints, «Ver la solución» and the weighted choice of the next pair. Verified on 2026-12-03.
 - [x] **M7 El algoritmo** [O·medium]: `/resolucion/algoritmo`, the steps and rules and the explorer of the 64 pairs; prerendered whole. Verified on 2026-12-03. Choices in `DECISIONS.md` ("The pages of the resolution (M5 to M7)").
 - [x] **M8 Hub and shell** [F]: `/resolucion` with its mode cards and progress summary; the home card and navigation marked available; the mock deleted. Verified on 2026-12-03.
-- [ ] **M9 QA and release** [F; user gives the go-ahead]: 320 px, keyboard only, dark mode, production build; push the branch for a preview; merge to `main`. The QA was done on 2026-12-03 (one fix: the focus of «Borrar el progreso»); the push and the merge wait for the go-ahead.
+- [ ] **M9 QA and release** [F; user gives the go-ahead]: 320 px, keyboard only, dark mode, production build; push the branch for a preview; merge to `main`. The QA was done on 2026-12-03 (one fix: the focus of «Borrar el progreso»); the branch was pushed the same day and its preview works; the merge waits for the go-ahead.
 
 ## Backlog (unscheduled)
 

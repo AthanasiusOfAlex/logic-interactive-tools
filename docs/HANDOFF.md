@@ -1,12 +1,12 @@
 # Handoff
 
-**Updated:** 2026-12-03 · **Branch:** `phase-3-resolucion` (from `main` at 37f63ba; not pushed) · **Last commit:** "Check the production build of the resolution" (see `git log -1`)
+**Updated:** 2026-12-03 · **Branch:** `phase-3-resolucion` (from `main` at 37f63ba; pushed up to eeff09c) · **Last commit:** "Record the preview build of the resolution" (see `git log -1`)
 
 ## Where we are
 
 **Phases 1 and 2 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
-**Phase 3 (Resolución): M0 to M8 are done, and so is the QA of M9; only the release is left, and it waits for the user's go-ahead.** The mock was approved as it stood (M2), the wording is approved (M3), the shared components are built (M4), the three pages work (M5 to M7: `/resolucion/guiada`, `/resolucion/resolver`, `/resolucion/algoritmo`; the arbiter's choices for them confirmed by the user), and they are reached from the hub at `/resolucion` (M8); the home card and the navigation open it. The mock is deleted. Nothing of Phase 3 is pushed. The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md` («Resolution of syllogisms», with the tables of the 64 pairs), the choices in `DECISIONS.md` (2026-12-03, Phase 3 planning and after).
+**Phase 3 (Resolución): M0 to M8 are done, and so are the QA of M9 and the preview build on Cloudflare; only the merge to `main` and the live deploy are left, and they wait for the user's go-ahead.** The mock was approved as it stood (M2), the wording is approved (M3), the shared components are built (M4), the three pages work (M5 to M7: `/resolucion/guiada`, `/resolucion/resolver`, `/resolucion/algoritmo`; the arbiter's choices for them confirmed by the user), and they are reached from the hub at `/resolucion` (M8); the home card and the navigation open it. The mock is deleted. The branch is pushed up to eeff09c and its preview works; `main` does not have Phase 3 yet. The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md` («Resolution of syllogisms», with the tables of the 64 pairs), the choices in `DECISIONS.md` (2026-12-03, Phase 3 planning and after).
 
 **Phase 2 (Reducción): M0 to M10 are done; released on 2026-12-03.** The plan is in `ROADMAP.md`, the doctrine in `DOCTRINE.md`, the choices in `DECISIONS.md` (2026-12-02: Phase 2 planning, Board design, Spanish content, Reducción directa, Reducción ad absurdum, Los modos, Hub; 2026-12-03: Concrete terms). The two exercises are given with *S*, *M*, *P* or with concrete terms from a bank. The three modes work (`/reduccion/directa`, `/reduccion/absurdum`, `/reduccion/modos`) and are reached from the hub at `/reduccion`; the home card and the navigation open it. The mock is deleted.
 
@@ -101,7 +101,7 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - `src/lib/content/resolucion.test.ts`: 91 tests over the 64 pairs, with nouns and without, every question and every possible answer; the named checks of the tips, the guard and the reversed pairs; the scan of the bank's forms.
   - `src/lib/content/es.ts`: `ResolucionModeId`, `resolucionModes` (all `available: false`), `es.resolucion`.
   - The mock reads the content; its own few words (the controls) are in the page. «Pista» gives the first hint, then the second. Checked in the browser: AO-3 guided to the end with a wrong answer at each question, the two hints and the solution of EA-3.
-  - Notes 4.4 §2 of the course are amended in the working tree of `../logic-mooc` (allowed by the user on 2026-12-03); **not committed there**.
+  - Notes 4.4 §2 of the course are amended in the working tree of `../logic-mooc` (allowed by the user on 2026-12-03); the user committed and pushed them there the same day (commit 63ac717).
 - **Phase 3, M4 Shared components** (2026-12-03). The view module, its tests and the rebuilt mock by the arbiter; the components by two Opus subagents on disjoint files, reviewed. `npm run verify` passes with 1321 tests. The choices are in `DECISIONS.md` ("Shared components of the resolution (M4)"). In `src/lib/components/`:
   - `resolution-view.ts` (plain, tested in `resolution-view.test.ts`): `ResolutionView` (`known`, `marked` or null, `conditions` or null), `BLANK_VIEW`, `guidedView(r, answered, done)`, `settledView(r)`, `settledConditions(r)`, `marksOf(p, marked)`; `Draft`, `EMPTY_DRAFT`, `answerOf(draft)` (an `Answer`, `'incomplete'` or `'non-canonical'`), `builtOf(draft)`; `verdictTone(verdict)`.
   - `PremisesCard` (`resolution`, `conclusion`, `none`, `marked`, `named`, `done`, `headId`; rows carry `data-row`): the card with its one-line header, the legend and the key of the marks. `named` and `done` take effect only for premises that conclude. Works without a lexicon (*S*, *M*, *P*; no marks, no key).
@@ -133,6 +133,7 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - Phases 1 and 2 unchanged: the prerendered pages of this branch were compared, tag by tag, with those of a build of `main` (in a scratch worktree, since removed). The markup is the same except for the home card of the resolution («Abrir» for «Próximamente») and one empty block in `/reduccion/modos`; every CSS rule of `main` is in this build but the five of `Placeholder`, which no route uses now. In the pane: «Ver la solución» for Camenes and an exercise of «Inferir» work.
   - **One thing found and fixed**, in `ProgressSummary.svelte` (all three hubs, there since Phase 1): «Borrar el progreso» is replaced by its question, and the focus was lost with it. Now the focus goes to «Cancelar» (the two answers are a group labelled by the question) and comes back to «Borrar el progreso» after either answer. Checked by keyboard on the rebuilt production build.
   - Not a fault: one pair came five times in 27 draws of «Resolver». A pair always missed weighs 4, twice that for the four emphasized moods, and the script missed everything.
+- **Phase 3 pushed for a preview on 2026-12-03** with the user's go-ahead: `phase-3-resolucion` up to commit eeff09c. The preview build succeeded («Ready», 43 s; read in the dashboard). Checked on the preview: the thirteen routes and `robots.txt` answer 200 with the `noindex` header, an unknown address and `/resolucion/boceto` answer 404; in the pane, the hub (three cards, «Tu progreso» empty on the fresh origin), the guided mode and «Resolver» each with an exercise drawn, and `/resolucion/algoritmo`, where a press in the explorer gives Celarent; no console errors. The commit that records this is not pushed (it goes with the merge).
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
@@ -141,13 +142,12 @@ Nothing.
 
 ## Next actions
 
-1. **M9 release** (the QA is done): **with the user's go-ahead**, push `phase-3-resolucion` for a preview build on Cloudflare and check it in the pane (the build log and the address are in the dashboard; see the gotchas); then, with a second go-ahead, run `npm run verify`, merge to `main` by fast-forward, push, and check the live site. Then tick M9 in `ROADMAP.md` and record the release here.
+1. **M9 release** (the QA is done and the preview of the branch works): **with the user's go-ahead**, run `npm run verify`, merge `phase-3-resolucion` to `main` by fast-forward, push `main`, and check the build in the dashboard and the live site in the pane. Then tick M9 in `ROADMAP.md` and record the release here.
 2. The notes 4.4 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
-- **The go-ahead to push** `phase-3-resolucion` (a preview build) and later `main` (the live site). The QA of M9 is done; nothing else is in the way.
-- Notes 4.4 §2 in `../logic-mooc` are amended in its working tree and not committed: the user may want to read the paragraph and commit it.
+- **The go-ahead to merge to `main` and push it** (the live site). The QA of M9 is done and the preview works; nothing else is in the way.
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas
