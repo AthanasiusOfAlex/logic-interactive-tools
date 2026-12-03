@@ -1,17 +1,30 @@
 <script lang="ts">
-	/** One of the terms S, M, P: italic and bold, as in the course, in the colour of its figures. */
+	/**
+	 * One of the terms S, M, P, in the colour of its figures: the letter,
+	 * italic and bold, as in the course; or, with `text`, a concrete term
+	 * written as a word, upright.
+	 */
 	import type { TermId } from '#lib/logic/syllogism.js';
 
-	let { term }: { term: TermId } = $props();
+	let { term, text }: { term: TermId; text?: string } = $props();
 </script>
 
-<span class="t t-{term}">{term}</span>
+{#if text === undefined}
+	<span class="t t-{term}">{term}</span>
+{:else}
+	<span class="w t-{term}">{text}</span>
+{/if}
 
 <style>
 	.t {
 		font-family: var(--font-serif);
 		font-style: italic;
 		font-weight: 700;
+	}
+
+	.w {
+		font-style: normal;
+		font-weight: 600;
 	}
 
 	.t-S {

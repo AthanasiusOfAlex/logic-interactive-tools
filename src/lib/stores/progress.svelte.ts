@@ -8,6 +8,7 @@ import {
 	withStats,
 	type ExerciseId,
 	type ProgressData,
+	type ReductionTermsSetting,
 	type TermsSetting
 } from '#lib/logic/progress.js';
 
@@ -41,12 +42,21 @@ class ProgressStore {
 		this.save();
 	}
 
-	/** Clears the stats and keeps the terms setting. */
-	reset() {
-		const terms = this.data.settings.terms;
-		this.data = emptyProgress();
-		this.data.settings.terms = terms;
+	setReduccionTerms(mode: ReductionTermsSetting) {
+		this.data.settings.reduccionTerms = mode;
 		this.save();
+	}
+
+	/** Clears the stats and keeps the settings. */
+	reset() {
+		const settings = this.data.settings;
+		this.data = { ...emptyProgress(), settings };
+		this.save();
+	}
+
+	/** The stats of one exercise, by case key. */
+	statsFor(exercise: ExerciseId) {
+		return statsOf(this.data, exercise);
 	}
 
 	weightsFor(exercise: ExerciseId, keys: readonly string[]) {

@@ -5,7 +5,18 @@
  *
  * The terms S, M and P stand alone as words in every string, so that the UI
  * can set them in italics and in their colours. Quoted propositions are in
- * guillemets. The functions at the bottom map every outcome of the engine
+ * guillemets.
+ *
+ * Every function that writes a proposition or a term takes, last, a
+ * `lexicon`: null (the default) for S, M and P, or a triple of nouns from the
+ * bank (ternas.ts). With nouns, propositions follow the house style of the
+ * square, and a term mentioned alone is the singular noun in guillemets. The
+ * abstract wording does not change with this parameter; where a sentence
+ * cannot carry a noun in place of a letter, the concrete case has its own
+ * variant of it. The UI finds the nouns in a message by their forms, so no
+ * form of the bank occurs in the fixed wording (ternas.test.ts).
+ *
+ * The functions at the bottom map every outcome of the engine
  * (src/lib/logic/reduction.ts, absurdum.ts) to its message; their switches end
  * in a `never` check, so a new outcome cannot be added without a message.
  */
@@ -37,9 +48,17 @@ import {
 	type MoodId,
 	type TermId
 } from '../logic/syllogism';
+import type { Gender, GrammaticalNumber } from '../logic/render';
+import type { TermTriple } from '../logic/triples';
 import { cuadro } from './cuadro';
 
 // ----- A. the wording of a proposition over S, M and P ----------------------------
+
+/**
+ * The terms a proposition is written with: null for the abstract S, M and P,
+ * or a triple of nouns that stand for them.
+ */
+export type Lexicon = TermTriple | null;
 
 export interface SpeciesWords {
 	/** «Todo», «Ningún», «Algún». */
@@ -55,29 +74,90 @@ const words = {
 	O: { quantifier: 'Algún', copula: 'no es' }
 } as const satisfies Record<Species, SpeciesWords>;
 
+/**
+ * The same with concrete terms, in the house style of the square (render.ts):
+ * plural, except E; the quantifier agrees with the gender of the subject.
+ */
+const concreteWords = {
+	A: { quantifier: { m: 'Todos los', f: 'Todas las' }, copula: 'son', number: 'pl' },
+	E: { quantifier: { m: 'Ningún', f: 'Ninguna' }, copula: 'es', number: 'sg' },
+	I: { quantifier: { m: 'Algunos', f: 'Algunas' }, copula: 'son', number: 'pl' },
+	O: { quantifier: { m: 'Algunos', f: 'Algunas' }, copula: 'no son', number: 'pl' }
+} as const satisfies Record<
+	Species,
+	{ quantifier: Record<Gender, string>; copula: string; number: GrammaticalNumber }
+>;
+
 /** The four parts of a proposition, in the order they are written. */
 export interface PropositionParts {
 	quantifier: string;
+	/** The role of the subject, by which a component colours it. */
 	subject: TermId;
 	copula: string;
+	/** The role of the predicate. */
 	predicate: TermId;
+	/** The subject as written: the letter, or the noun in the number of the proposition. */
+	subjectText: string;
+	/** The predicate as written: the letter, or the noun in the number of the subject, in its own gender. */
+	predicateText: string;
 }
 
 /** The parts of a proposition, for a component that sets each in its column. */
-export function parts(p: Categorical): PropositionParts {
-	const { quantifier, copula } = words[p.species];
-	return { quantifier, subject: p.subject, copula, predicate: p.predicate };
+export function parts(p: Categorical, lexicon: Lexicon = null): PropositionParts {
+	let quantifier: string;
+	let copula: string;
+	let subjectText: string;
+	let predicateText: string;
+	if (lexicon === null) {
+		({ quantifier, copula } = words[p.species]);
+		subjectText = p.subject;
+		predicateText = p.predicate;
+	} else {
+		const subject = lexicon.terms[p.subject];
+		const predicate = lexicon.terms[p.predicate];
+		const concrete = concreteWords[p.species];
+		quantifier = concrete.quantifier[subject.gender];
+		copula = concrete.copula;
+		subjectText = subject[concrete.number];
+		predicateText = predicate[concrete.number];
+	}
+	return {
+		quantifier,
+		subject: p.subject,
+		subjectText,
+		copula,
+		predicate: p.predicate,
+		predicateText
+	};
 }
 
 /** The proposition as plain text: «Todo S es P» without the guillemets. */
-export function sentence(p: Categorical): string {
-	const { quantifier, subject, copula, predicate } = parts(p);
-	return `${quantifier} ${subject} ${copula} ${predicate}`;
+export function sentence(p: Categorical, lexicon: Lexicon = null): string {
+	const { quantifier, subjectText, copula, predicateText } = parts(p, lexicon);
+	return `${quantifier} ${subjectText} ${copula} ${predicateText}`;
 }
 
 /** The proposition in guillemets, as it is quoted inside a message. */
-export function quoted(p: Categorical): string {
-	return `«${sentence(p)}»`;
+export function quoted(p: Categorical, lexicon: Lexicon = null): string {
+	return `«${sentence(p, lexicon)}»`;
+}
+
+/**
+ * A term mentioned alone inside a sentence: the letter, or the singular noun
+ * in guillemets, as the course notes mention a concrete term («el medio
+ * «mamífero»», notes 4.4).
+ */
+export function termName(t: TermId, lexicon: Lexicon = null): string {
+	return lexicon === null ? t : `«${lexicon.terms[t].sg}»`;
+}
+
+/**
+ * A term as the object of «tomar»: «tomaría P universalmente», but «tomaría
+ * el término «mamífero» universalmente», so that the participle that follows
+ * («tomado») agrees whatever the gender of the noun.
+ */
+function termTaken(t: TermId, lexicon: Lexicon): string {
+	return lexicon === null ? t : `el término ${termName(t, lexicon)}`;
 }
 
 // ----- B. shared labels ---------------------------------------------------------------
@@ -142,6 +222,61 @@ const terms = {
 	P: 'término mayor'
 } as const satisfies Record<TermId, string>;
 
+/** Spelled-out counts, for the notes of the terms switch (digits beyond). */
+const countWords = [
+	'cero',
+	'uno',
+	'dos',
+	'tres',
+	'cuatro',
+	'cinco',
+	'seis',
+	'siete',
+	'ocho',
+	'nueve',
+	'diez',
+	'once',
+	'doce',
+	'trece',
+	'catorce',
+	'quince',
+	'dieciséis',
+	'diecisiete',
+	'dieciocho',
+	'diecinueve'
+];
+
+const spelled = (n: number): string => countWords[n] ?? String(n);
+
+/** The switch between abstract and concrete terms, with the same words as in the square. */
+const termsSwitch = {
+	label: cuadro.ui.termsLabel,
+	abstract: cuadro.actions.abstractTerms,
+	concrete: cuadro.actions.concreteTerms,
+	/**
+	 * Under the switch, while the student has not yet done every mood with S,
+	 * M and P and has not chosen the terms himself.
+	 */
+	pending: (done: number, total: number) => {
+		const progress =
+			done === 0
+				? `Aún no has hecho ninguno de los ${spelled(total)} modos con S, M y P.`
+				: `Has hecho ${spelled(done)} de los ${spelled(total)} modos con S, M y P.`;
+		return `${progress} Cuando hayas hecho los ${spelled(total)}, los ejercicios vendrán con términos concretos.`;
+	},
+	/** Under the switch, once every mood has been done with S, M and P. */
+	reached: (total: number) =>
+		`Ya has hecho los ${spelled(total)} modos con S, M y P: ahora los ejercicios vienen con términos concretos.`
+};
+
+/** One entry of the term legend: the term as shown, and its role after it. */
+export interface LegendEntry {
+	/** «S», or the noun: «gato». */
+	term: string;
+	/** «término menor», or with a noun «· término menor». */
+	role: string;
+}
+
 const shared = {
 	/** «2.ª figura». */
 	figure: (f: Figure) => `${ordinals[f]} figura`,
@@ -157,6 +292,7 @@ const shared = {
 	rolesFull,
 	the,
 	terms,
+	termsSwitch,
 	conversionKinds,
 	original: 'Silogismo original',
 	working: 'Tu reducción',
@@ -170,13 +306,24 @@ const shared = {
 	/** Accessible name of the arrow from the conclusion drawn to the reconverted one. */
 	reconversionArrow: (kind: ConversionKind) => `Conversión ${conversionKinds[kind]}`,
 	/** Screen-reader text of a row of the working copy: «Menor: Ningún S es M, seleccionada». */
-	rowLabel: (role: Target | 'reconverted', p: Categorical | null, selected = false) => {
+	rowLabel: (
+		role: Target | 'reconverted',
+		p: Categorical | null,
+		selected = false,
+		lexicon: Lexicon = null
+	) => {
 		const name = role === 'reconverted' ? 'Conclusión reconvertida' : rolesFull[role];
-		const text = p === null ? `${name}: todavía vacía` : `${name}: ${sentence(p)}`;
+		const text = p === null ? `${name}: todavía vacía` : `${name}: ${sentence(p, lexicon)}`;
 		return selected ? `${text}, seleccionada` : text;
 	},
-	/** Screen-reader text of the term legend: «S, término menor». */
-	termLabel: (t: TermId) => `${t}, ${terms[t]}`,
+	/** Screen-reader text of the term legend: «S, término menor», «gato, término menor». */
+	termLabel: (t: TermId, lexicon: Lexicon = null) =>
+		`${lexicon === null ? t : lexicon.terms[t].sg}, ${terms[t]}`,
+	/** The visible legend of a term: «S término menor», «gato · término menor». */
+	legendEntry: (t: TermId, lexicon: Lexicon = null): LegendEntry =>
+		lexicon === null
+			? { term: t, role: terms[t] }
+			: { term: lexicon.terms[t].sg, role: `· ${terms[t]}` },
 	next: 'Siguiente modo',
 	restart: 'Empezar de nuevo'
 };
@@ -196,18 +343,22 @@ function swapped(p: Categorical): Categorical {
 
 /**
  * Why a species does not admit a conversion (notes 3.6 §4). `kind` is the
- * conversion that was asked for.
+ * conversion that was asked for. With nouns, the term taken universally is
+ * «el término «mamífero»», so that «tomado» agrees with it.
  */
 const conversionRefusals = {
-	'a-not-simple': (p: Categorical) =>
-		`La A no se convierte simplemente: ${quoted(swapped(p))} tomaría ${p.predicate} universalmente, cuando en ${quoted(p)} solo está tomado particularmente.`,
+	'a-not-simple': (p: Categorical, _kind?: ConversionKind, lexicon: Lexicon = null) =>
+		`La A no se convierte simplemente: ${quoted(swapped(p), lexicon)} tomaría ${termTaken(p.predicate, lexicon)} universalmente, cuando en ${quoted(p, lexicon)} solo está tomado particularmente.`,
 	'i-not-accidental': () =>
 		'La I no se convierte por accidente: esa conversión rebaja una universal a particular, y la I ya es particular.',
-	'o-not-convertible': (p: Categorical, kind: ConversionKind) =>
+	'o-not-convertible': (p: Categorical, kind: ConversionKind, lexicon: Lexicon = null) =>
 		kind === 'simple'
-			? `La O no se convierte, ni simplemente ni por accidente: ${quoted(swapped(p))} tomaría ${p.subject} universalmente, cuando en ${quoted(p)} solo está tomado particularmente.`
+			? `La O no se convierte, ni simplemente ni por accidente: ${quoted(swapped(p), lexicon)} tomaría ${termTaken(p.subject, lexicon)} universalmente, cuando en ${quoted(p, lexicon)} solo está tomado particularmente.`
 			: 'La O no se convierte, ni simplemente ni por accidente: la conversión por accidente rebaja una universal a particular, y la O ya es particular.'
-} as const satisfies Record<ConversionRefusal, (p: Categorical, kind: ConversionKind) => string>;
+} as const satisfies Record<
+	ConversionRefusal,
+	(p: Categorical, kind: ConversionKind, lexicon?: Lexicon) => string
+>;
 
 /** The special laws of the first figure (notes 4.3 §2), as they complete «donde ___». */
 const firstFigureLaws = {
@@ -264,19 +415,25 @@ const directa = {
 
 	feedback: {
 		/** A conversion applied, on a premise or on the conclusion. */
-		converted: (t: Target, k: ConversionKind, from: Categorical, to: Categorical) =>
+		converted: (
+			t: Target,
+			k: ConversionKind,
+			from: Categorical,
+			to: Categorical,
+			lexicon: Lexicon = null
+		) =>
 			t === 'conclusion'
-				? `La conclusión ${quoted(from)} se reconvierte ${conversionAdverbs[k]} en ${quoted(to)}.`
-				: `${t === 'major' ? 'La mayor' : 'La menor'}, ${quoted(from)}, se convierte ${conversionAdverbs[k]} en ${quoted(to)}.`,
+				? `La conclusión ${quoted(from, lexicon)} se reconvierte ${conversionAdverbs[k]} en ${quoted(to, lexicon)}.`
+				: `${t === 'major' ? 'La mayor' : 'La menor'}, ${quoted(from, lexicon)}, se convierte ${conversionAdverbs[k]} en ${quoted(to, lexicon)}.`,
 		/** E por accidente: legitimate, but it only weakens (notes 3.6, «conversiones degeneradas»). */
-		degenerate: (from: Categorical, to: Categorical) =>
-			`${quoted(from)} se convierte por accidente en ${quoted(to)}. Esa conversión existe, pero no es útil: solo debilita la proposición.`,
+		degenerate: (from: Categorical, to: Categorical, lexicon: Lexicon = null) =>
+			`${quoted(from, lexicon)} se convierte por accidente en ${quoted(to, lexicon)}. Esa conversión existe, pero no es útil: solo debilita la proposición.`,
 		/** Deliberately silent about the conclusion: the student must notice that it will need reconverting. */
 		transposed:
 			'Premisas transpuestas: la que era la menor hace ahora de mayor, y la mayor de menor.',
 		/** The first-figure claim holds. */
-		concluded: (mood: MoodId, conclusion: Categorical) =>
-			`Así es: el medio está sub-prae y las premisas forman un ${moodById(mood).name}, que concluye ${quoted(conclusion)}.`,
+		concluded: (mood: MoodId, conclusion: Categorical, lexicon: Lexicon = null) =>
+			`Así es: el medio está sub-prae y las premisas forman un ${moodById(mood).name}, que concluye ${quoted(conclusion, lexicon)}.`,
 		refusals: {
 			conversion: conversionRefusals,
 			'premises-settled':
@@ -308,10 +465,10 @@ const directa = {
 			'no-conclusion':
 				'La reducción aún no está terminada: las premisas todavía no han dado ninguna conclusión.',
 			/** «Falta reconvertir la conclusión»; which conversion is left to the hint. */
-			'needs-reconversion': (now: Categorical, goal: Categorical) =>
-				`Falta reconvertir la conclusión: ${quoted(now)} todavía no es la conclusión original, ${quoted(goal)}.`,
-			unreachable: (now: Categorical, goal: Categorical) =>
-				`De ${quoted(now)} ya no se puede llegar a la conclusión original, ${quoted(goal)}. Deshaz pasos o empieza de nuevo.`
+			'needs-reconversion': (now: Categorical, goal: Categorical, lexicon: Lexicon = null) =>
+				`Falta reconvertir la conclusión: ${quoted(now, lexicon)} todavía no es la conclusión original, ${quoted(goal, lexicon)}.`,
+			unreachable: (now: Categorical, goal: Categorical, lexicon: Lexicon = null) =>
+				`De ${quoted(now, lexicon)} ya no se puede llegar a la conclusión original, ${quoted(goal, lexicon)}. Deshaz pasos o empieza de nuevo.`
 		},
 		/** The reduction is finished. */
 		complete: (mood: MoodId, perfect: MoodId) =>
@@ -385,13 +542,18 @@ export function stepLabel(operation: Operation, perfect: MoodId | null): string 
 }
 
 /** The reason a refused operation was refused. `before` is the board it was tried on. */
-export function refusalText(refusal: Refusal, operation: Operation, before: Board): string {
+export function refusalText(
+	refusal: Refusal,
+	operation: Operation,
+	before: Board,
+	lexicon: Lexicon = null
+): string {
 	switch (refusal.reason) {
 		case 'conversion': {
 			if (operation.type !== 'convert') throw new Error('Only a conversion is refused as one');
 			const p = before[operation.target];
 			if (p === null) throw new Error('A refused conversion needs a proposition');
-			return conversionRefusals[refusal.why](p, operation.kind);
+			return conversionRefusals[refusal.why](p, operation.kind, lexicon);
 		}
 		case 'premises-settled':
 			return directa.feedback.refusals['premises-settled'];
@@ -437,10 +599,11 @@ export function operationFeedback(
 	before: Board,
 	operation: Operation,
 	result: OperationResult,
-	goal: Categorical
+	goal: Categorical,
+	lexicon: Lexicon = null
 ): OperationFeedback {
 	if (!result.ok) {
-		return { outcome: 'refused', text: refusalText(result.refusal, operation, before) };
+		return { outcome: 'refused', text: refusalText(result.refusal, operation, before, lexicon) };
 	}
 	const after = result.board;
 	if (!canReach(after, goal)) {
@@ -452,8 +615,8 @@ export function operationFeedback(
 			const to = after[operation.target];
 			if (from === null || to === null) throw new Error('A conversion needs a proposition');
 			const text = result.degenerate
-				? directa.feedback.degenerate(from, to)
-				: directa.feedback.converted(operation.target, operation.kind, from, to);
+				? directa.feedback.degenerate(from, to, lexicon)
+				: directa.feedback.converted(operation.target, operation.kind, from, to, lexicon);
 			return { outcome: 'applied', text };
 		}
 		case 'transpose':
@@ -464,7 +627,7 @@ export function operationFeedback(
 			}
 			return {
 				outcome: 'concluded',
-				text: directa.feedback.concluded(after.perfect, after.conclusion)
+				text: directa.feedback.concluded(after.perfect, after.conclusion, lexicon)
 			};
 		}
 		default: {
@@ -479,7 +642,8 @@ export function completionText(
 	verdict: CompletionVerdict,
 	mood: Mood,
 	board: Board,
-	goal: Categorical
+	goal: Categorical,
+	lexicon: Lexicon = null
 ): string {
 	if (verdict.ok) {
 		if (board.perfect === null) throw new Error('A complete reduction has a perfect mood');
@@ -491,7 +655,7 @@ export function completionText(
 		case 'needs-reconversion':
 		case 'unreachable': {
 			if (board.conclusion === null) throw new Error('The verdict needs a conclusion');
-			return directa.feedback.completion[verdict.reason](board.conclusion, goal);
+			return directa.feedback.completion[verdict.reason](board.conclusion, goal, lexicon);
 		}
 		default: {
 			const unreachable: never = verdict;
@@ -528,13 +692,13 @@ export function hintText(next: Operation | null, complete: boolean): string {
  * contradictory, does not suppose the conclusion false. Uses the vocabulary of
  * the square (notes 3.5).
  */
-function notTheSupposition(chosen: Categorical, conclusion: Categorical): string {
+function notTheSupposition(chosen: Categorical, conclusion: Categorical, lexicon: Lexicon): string {
 	if (chosen.species === conclusion.species) {
-		return `${quoted(chosen)} es la conclusión misma. Suponerla falsa es tomar su contradictoria.`;
+		return `${quoted(chosen, lexicon)} es la conclusión misma. Suponerla falsa es tomar su contradictoria.`;
 	}
 	const relation = relationBetween(chosen.species, conclusion.species);
 	const name = cuadro.relationOf(chosen.species, conclusion.species);
-	const lead = `${quoted(chosen)} es la ${name} de la conclusión`;
+	const lead = `${quoted(chosen, lexicon)} es la ${name} de la conclusión`;
 	const take = 'Hay que tomar la contradictoria de la conclusión.';
 	switch (relation) {
 		case 'contradictory':
@@ -588,22 +752,23 @@ const absurdum = {
 
 	/** Step 1: the contradictory of the conclusion, among the four species over its terms. */
 	negate: {
-		prompt: (conclusion: Categorical) =>
-			`Supón que la conclusión ${quoted(conclusion)} es falsa. ¿Qué proposición tienes que tomar entonces como verdadera?`,
-		right: (a: Absurdum) =>
-			`Correcto: ${quoted(a.supposition)} es la contradictoria de la conclusión. Si la conclusión es falsa, su contradictoria es verdadera.`,
-		wrong: (chosen: Categorical, a: Absurdum) => notTheSupposition(chosen, a.original.conclusion)
+		prompt: (conclusion: Categorical, lexicon: Lexicon = null) =>
+			`Supón que la conclusión ${quoted(conclusion, lexicon)} es falsa. ¿Qué proposición tienes que tomar entonces como verdadera?`,
+		right: (a: Absurdum, lexicon: Lexicon = null) =>
+			`Correcto: ${quoted(a.supposition, lexicon)} es la contradictoria de la conclusión. Si la conclusión es falsa, su contradictoria es verdadera.`,
+		wrong: (chosen: Categorical, a: Absurdum, lexicon: Lexicon = null) =>
+			notTheSupposition(chosen, a.original.conclusion, lexicon)
 	},
 
 	/** Step 2: the premise that will be refuted. */
 	refute: {
-		prompt: (a: Absurdum) =>
-			`${quoted(a.supposition)} se combinará con una de las premisas, que se conserva, para refutar la otra. ¿Qué premisa se refuta?`,
-		right: (a: Absurdum) =>
-			`Correcto: se refuta ${the[a.refuted]}, la premisa en O. Su contradictoria, ${quoted(contradictoryOf(a.original[a.refuted]))}, es una A, y será la conclusión del Barbara.`,
-		wrong: (chosen: Premise, a: Absurdum) => {
+		prompt: (a: Absurdum, lexicon: Lexicon = null) =>
+			`${quoted(a.supposition, lexicon)} se combinará con una de las premisas, que se conserva, para refutar la otra. ¿Qué premisa se refuta?`,
+		right: (a: Absurdum, lexicon: Lexicon = null) =>
+			`Correcto: se refuta ${the[a.refuted]}, la premisa en O. Su contradictoria, ${quoted(contradictoryOf(a.original[a.refuted]), lexicon)}, es una A, y será la conclusión del Barbara.`,
+		wrong: (chosen: Premise, a: Absurdum, lexicon: Lexicon = null) => {
 			const contradictory = contradictoryOf(a.original[chosen]);
-			return `La contradictoria de ${the[chosen]}, ${quoted(contradictory)}, es una ${contradictory.species}, y en un Barbara todo está en A. Se refuta la premisa en O.`;
+			return `La contradictoria de ${the[chosen]}, ${quoted(contradictory, lexicon)}, es una ${contradictory.species}, y en un Barbara todo está en A. Se refuta la premisa en O.`;
 		}
 	},
 
@@ -611,27 +776,27 @@ const absurdum = {
 	place: {
 		prompt:
 			'Arma el Barbara con la premisa concedida y la contradictoria de la conclusión. ¿Cuál de las dos hace de mayor?',
-		right: (a: Absurdum) =>
-			`Correcto: ${quoted(a.syllogism.major)} hace de mayor y ${quoted(a.syllogism.minor)} de menor. El medio, ${a.middle}, queda sub-prae.`,
+		right: (a: Absurdum, lexicon: Lexicon = null) =>
+			`Correcto: ${quoted(a.syllogism.major, lexicon)} hace de mayor y ${quoted(a.syllogism.minor, lexicon)} de menor. El medio, ${termName(a.middle, lexicon)}, queda sub-prae.`,
 		/** The truco of notes 4.5 §5: the roles are read off the conclusion to be reached. */
-		wrong: (a: Absurdum) =>
-			`Así el medio, ${a.middle}, no queda sub-prae. El Barbara ha de concluir ${quoted(a.syllogism.conclusion)}: su predicado, ${a.syllogism.conclusion.predicate}, es el término mayor, y hace de mayor la premisa que lo tiene.`
+		wrong: (a: Absurdum, lexicon: Lexicon = null) =>
+			`Así el medio, ${termName(a.middle, lexicon)}, no queda sub-prae. El Barbara ha de concluir ${quoted(a.syllogism.conclusion, lexicon)}: su predicado, ${termName(a.syllogism.conclusion.predicate, lexicon)}, es el término mayor, y hace de mayor la premisa que lo tiene.`
 	},
 
 	/** Step 4: the premise the conclusion of the Barbara contradicts. */
 	contradiction: {
-		prompt: (a: Absurdum) =>
-			`El Barbara concluye ${quoted(a.syllogism.conclusion)}. ¿Qué premisa concedida contradice?`,
-		right: (a: Absurdum) =>
-			`Correcto: ${quoted(a.syllogism.conclusion)} es la contradictoria de ${the[a.refuted]}, ${quoted(a.original[a.refuted])}.`,
-		wrong: (chosen: Premise, a: Absurdum) =>
-			`${quoted(a.syllogism.conclusion)} no contradice ${the[chosen]}, ${quoted(a.original[chosen])}: no tienen los mismos términos. Dos contradictorias tienen los mismos términos y difieren a la vez en cualidad y en cantidad.`
+		prompt: (a: Absurdum, lexicon: Lexicon = null) =>
+			`El Barbara concluye ${quoted(a.syllogism.conclusion, lexicon)}. ¿Qué premisa concedida contradice?`,
+		right: (a: Absurdum, lexicon: Lexicon = null) =>
+			`Correcto: ${quoted(a.syllogism.conclusion, lexicon)} es la contradictoria de ${the[a.refuted]}, ${quoted(a.original[a.refuted], lexicon)}.`,
+		wrong: (chosen: Premise, a: Absurdum, lexicon: Lexicon = null) =>
+			`${quoted(a.syllogism.conclusion, lexicon)} no contradice ${the[chosen]}, ${quoted(a.original[chosen], lexicon)}: no tienen los mismos términos. Dos contradictorias tienen los mismos términos y difieren a la vez en cualidad y en cantidad.`
 	},
 
 	/** The closing, under the two propositions that clash. */
 	absurd: 'Absurdo',
-	closing: (a: Absurdum) =>
-		`Absurdo: ${the[a.refuted]} se había concedido como verdadera, y el Barbara concluye su contradictoria. Luego la conclusión ${quoted(a.original.conclusion)} no podía ser falsa.`,
+	closing: (a: Absurdum, lexicon: Lexicon = null) =>
+		`Absurdo: ${the[a.refuted]} se había concedido como verdadera, y el Barbara concluye su contradictoria. Luego la conclusión ${quoted(a.original.conclusion, lexicon)} no podía ser falsa.`,
 	/** Why these two moods have no direct reduction (notes 4.5 §4). */
 	noDirect: (mood: Mood, a: Absurdum) =>
 		`${mood.name} no se reduce directamente: ${the[a.refuted]} está en O, y la O no se convierte, así que el medio no puede llevarse a sub-prae.`,
@@ -671,8 +836,8 @@ const modos = {
 	reduced: 'Silogismo reducido',
 	absurdumOnly: 'Solo ad absurdum',
 	/** Baroco and Bocardo, in one sentence. */
-	absurdumSummary: (a: Absurdum) =>
-		`Se supone falsa la conclusión: ${quoted(a.supposition)}. Con ${the[a.kept]} forma un Barbara que concluye ${quoted(a.syllogism.conclusion)}, la contradictoria de ${the[a.refuted]}.`,
+	absurdumSummary: (a: Absurdum, lexicon: Lexicon = null) =>
+		`Se supone falsa la conclusión: ${quoted(a.supposition, lexicon)}. Con ${the[a.kept]} forma un Barbara que concluye ${quoted(a.syllogism.conclusion, lexicon)}, la contradictoria de ${the[a.refuted]}.`,
 	/** The consonants (notes 4.5 §2, box). */
 	consonants: {
 		heading: 'Las consonantes',

@@ -12,8 +12,19 @@
 		reduccion
 	} from '#lib/content/reduccion.js';
 	import type { ConversionKind } from '#lib/logic/conversion.js';
+	import { ternas } from '#lib/content/ternas.js';
 	import { mulberry32, type Rng } from '#lib/logic/exercises/random.js';
-	import { DIRECT_MOODS, generateReduction } from '#lib/logic/exercises/reduccion.js';
+	import {
+		DIRECT_MOODS,
+		caseKeyOf,
+		caseKeysFor,
+		drawTriple,
+		generateReduction,
+		moodsFor,
+		pendingMoods,
+		termsModeFor,
+		type TermsMode
+	} from '#lib/logic/exercises/reduccion.js';
 	import {
 		applyOperation,
 		checkComplete,
@@ -29,10 +40,12 @@
 		type Target
 	} from '#lib/logic/reduction.js';
 	import { moodById, syllogismOf, type Mood } from '#lib/logic/syllogism.js';
+	import type { TermTriple } from '#lib/logic/triples.js';
 	import { progress } from '#lib/stores/progress.svelte.js';
 	import BoardHelp from '#lib/components/BoardHelp.svelte';
 	import FeedbackLine from '#lib/components/FeedbackLine.svelte';
 	import FirstFigureGoal from '#lib/components/FirstFigureGoal.svelte';
+	import { setLexicon } from '#lib/components/lexicon.js';
 	import MoodLetters from '#lib/components/MoodLetters.svelte';
 	import MoodPicker from '#lib/components/MoodPicker.svelte';
 	import OperationsPanel from '#lib/components/OperationsPanel.svelte';
@@ -43,6 +56,7 @@
 	import SyllogismCard from '#lib/components/SyllogismCard.svelte';
 	import SyllogismRow from '#lib/components/SyllogismRow.svelte';
 	import TermLegend from '#lib/components/TermLegend.svelte';
+	import TermsSwitch from '#lib/components/TermsSwitch.svelte';
 	import WorkingSyllogism from '#lib/components/WorkingSyllogism.svelte';
 
 	const { shared, directa } = reduccion;
@@ -73,6 +87,8 @@
 	let rng: Rng | null = null;
 
 	let mood = $state.raw<Mood | null>(null);
+	/** The concrete terms of the exercise; null when they are S, M and P. */
+	let triple = $state.raw<TermTriple | null>(null);
 	let boards = $state.raw<Board[]>([]);
 	let steps = $state.raw<StepItem[]>([]);
 	let selected = $state<Target | null>(null);
@@ -86,6 +102,22 @@
 	let clean = true;
 	/** The exercise has been recorded in the progress. */
 	let recorded = false;
+
+	setLexicon(() => triple);
+
+	/** The terms of the exercise on screen. */
+	const termsMode = $derived<TermsMode>(triple ? 'concrete' : 'abstract');
+
+	/** Under the switch, while the terms are left to the app. */
+	const termsNote = $derived.by(() => {
+		if (progress.data.settings.reduccionTerms !== 'auto') return undefined;
+		const total = moodsFor('directa').length;
+		const doneMoods =
+			total - pendingMoods('directa', progress.statsFor('directa'), 'abstract').length;
+		return doneMoods === total
+			? shared.termsSwitch.reached(total)
+			: shared.termsSwitch.pending(doneMoods, total);
+	});
 
 	const syllogism = $derived(mood && syllogismOf(mood));
 	const board = $derived(boards.length > 0 ? boards[boards.length - 1] : null);
@@ -114,7 +146,7 @@
 	function record(firstAttemptCorrect: boolean) {
 		if (recorded || !mood) return;
 		recorded = true;
-		progress.record('directa', mood.id, firstAttemptCorrect);
+		progress.record('directa', caseKeyOf(mood.id, termsMode), firstAttemptCorrect);
 	}
 
 	/** Back to the start of the same exercise. */
@@ -128,25 +160,48 @@
 		ending = null;
 	}
 
-	/** A fresh exercise with the given mood. */
-	function start(next: Mood) {
+	/** A fresh exercise with the given mood and terms. */
+	function start(next: Mood, terms: TermTriple | null) {
 		mood = next;
+		triple = terms;
 		clean = true;
 		recorded = false;
 		restart();
 	}
 
+	/** The terms a new exercise is set with. */
+	function nextMode(): TermsMode {
+		return termsModeFor(
+			progress.data.settings.reduccionTerms,
+			'directa',
+			progress.statsFor('directa')
+		);
+	}
+
+	/** Terms for the mood in the given mode: a triple of the bank, or S, M and P. */
+	function termsFor(m: Mood, mode: TermsMode): TermTriple | null {
+		if (mode === 'abstract' || !rng) return null;
+		return drawTriple(m, ternas, rng, triple?.id);
+	}
+
 	function generate() {
 		if (!rng) return;
+		const mode = nextMode();
 		const exercise = generateReduction('directa', {
 			rng,
-			weights: progress.weightsFor(
-				'directa',
-				DIRECT_MOODS.map((m) => m.id)
-			),
-			previous: mood ? { caseKey: mood.id } : undefined
+			weights: progress.weightsFor('directa', caseKeysFor('directa', mode)),
+			previous: mood ? { mood: mood.id, triple: triple?.id } : undefined,
+			bank: mode === 'concrete' ? ternas : undefined,
+			pending: pendingMoods('directa', progress.statsFor('directa'), mode).map((m) => m.id)
 		});
-		start(exercise.mood);
+		start(exercise.mood, exercise.triple);
+	}
+
+	/** The student chooses the terms: the same mood starts afresh with them if they differ. */
+	function chooseTerms(mode: TermsMode) {
+		progress.setReduccionTerms(mode);
+		if (!mood || mode === termsMode) return;
+		start(mood, termsFor(mood, mode));
 	}
 
 	onMount(() => {
@@ -166,7 +221,7 @@
 
 	function pick(picked: Mood) {
 		pickerOpen = false;
-		start(picked);
+		start(picked, termsFor(picked, nextMode()));
 		focusById(originalId);
 	}
 
@@ -174,7 +229,13 @@
 		if (done || !board || !syllogism) return;
 		const before = board;
 		const result = applyOperation(before, operation);
-		const { outcome, text } = operationFeedback(before, operation, result, syllogism.conclusion);
+		const { outcome, text } = operationFeedback(
+			before,
+			operation,
+			result,
+			syllogism.conclusion,
+			triple
+		);
 		note = {
 			tone: outcome === 'applied' ? 'info' : outcome === 'concluded' ? 'ok' : 'bad',
 			text,
@@ -204,7 +265,7 @@
 		const verdict = checkComplete(board, syllogism.conclusion);
 		note = {
 			tone: verdict.ok ? 'ok' : 'bad',
-			text: completionText(verdict, mood, board, syllogism.conclusion),
+			text: completionText(verdict, mood, board, syllogism.conclusion, triple),
 			undo: !verdict.ok && verdict.reason === 'unreachable'
 		};
 		if (!verdict.ok) {
@@ -286,7 +347,11 @@
 		back={{ href: '/reduccion', label: tool.short }}
 		title={directa.title}
 		lead={directa.instructions}
-	/>
+	>
+		{#if mood}
+			<TermsSwitch mode={termsMode} onchange={chooseTerms} note={termsNote} />
+		{/if}
+	</PageIntro>
 
 	{#if mood && syllogism && board}
 		<details class="picker" data-part="picker" bind:open={pickerOpen}>

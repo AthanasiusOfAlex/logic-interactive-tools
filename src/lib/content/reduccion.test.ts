@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { absurdumOf, type Absurdum } from '../logic/absurdum';
 import { CONVERSION_KINDS } from '../logic/conversion';
-import { ABSURDUM_MOODS, DIRECT_MOODS } from '../logic/exercises/reduccion';
+import { ABSURDUM_MOODS, DIRECT_MOODS, triplesFor } from '../logic/exercises/reduccion';
 import { SPECIES } from '../logic/proposition';
 import {
 	applyOperation,
@@ -28,6 +28,7 @@ import {
 	type Categorical,
 	type Mood
 } from '../logic/syllogism';
+import type { TermTriple } from '../logic/triples';
 import {
 	completionText,
 	hintText,
@@ -38,8 +39,11 @@ import {
 	reduccion,
 	refusalText,
 	sentence,
-	stepLabel
+	stepLabel,
+	termName,
+	type Lexicon
 } from './reduccion';
+import { ternas } from './ternas';
 
 const { shared, directa, absurdum, modos } = reduccion;
 
@@ -162,8 +166,10 @@ describe('the wording of a proposition', () => {
 		expect(parts(categorical('O', 'M', 'P'))).toEqual({
 			quantifier: 'Algún',
 			subject: 'M',
+			subjectText: 'M',
 			copula: 'no es',
-			predicate: 'P'
+			predicate: 'P',
+			predicateText: 'P'
 		});
 	});
 });
@@ -429,6 +435,289 @@ describe('los modos', () => {
 
 	it('has a scheme for every figure', () => {
 		for (const f of FIGURES) expectSentence(modos.schemes[f], `scheme ${f}`);
+	});
+});
+
+// ----- concrete terms ------------------------------------------------------------------
+
+const ternaById = (id: string): TermTriple => {
+	const found = ternas.find((t) => t.id === id);
+	if (found === undefined) throw new Error(`No triple ${id}`);
+	return found;
+};
+
+interface Rendered {
+	where: string;
+	text: string;
+	/** A whole message, ending in final punctuation; otherwise a label. */
+	sentence: boolean;
+	/** A message that ends in a colon, introducing a list. */
+	introducesList?: boolean;
+}
+
+/**
+ * Every message and label the tests above render for a mood, written with a
+ * lexicon: the board and its operations for a direct mood, the four steps for
+ * Baroco and Bocardo, and for every mood its rows, legend and summary.
+ */
+function renderedFor(mood: Mood, lexicon: Lexicon): Rendered[] {
+	const out: Rendered[] = [];
+	const say = (where: string, text: string) => out.push({ where, text, sentence: true });
+	const label = (where: string, text: string) => out.push({ where, text, sentence: false });
+	const syllogism = syllogismOf(mood);
+	const goal = syllogism.conclusion;
+
+	for (const role of ['major', 'minor', 'conclusion'] as const) {
+		label(`row ${role}`, shared.rowLabel(role, syllogism[role], false, lexicon));
+		label(`row ${role} selected`, shared.rowLabel(role, syllogism[role], true, lexicon));
+		label(`row reconverted`, shared.rowLabel('reconverted', syllogism[role], false, lexicon));
+	}
+	for (const t of TERMS) {
+		label(`term ${t}`, shared.termLabel(t, lexicon));
+		const entry = shared.legendEntry(t, lexicon);
+		label(`legend ${t}`, `${entry.term} ${entry.role}`);
+	}
+
+	const traditional = traditionalReduction(mood);
+	if (traditional.kind === 'direct') {
+		const { steps, hints, checks, reduction } = playWith(mood, lexicon);
+		for (const step of steps) say(`${step.label}`, step.feedback);
+		for (const text of [...hints, ...checks]) say('hint/check', text);
+		const boards = [startBoard(syllogism)];
+		for (const operation of operationsOf(reduction)) {
+			const result = applyOperation(boards.at(-1) as Board, operation);
+			if (result.ok) boards.push(result.board);
+		}
+		for (const board of boards) {
+			for (const operation of ALL_OPERATIONS) {
+				const result = applyOperation(board, operation);
+				say(
+					JSON.stringify(operation),
+					operationFeedback(board, operation, result, goal, lexicon).text
+				);
+				if (result.ok && result.board.conclusion !== null) {
+					const after = result.board;
+					say('check', completionText(checkComplete(after, goal), mood, after, goal, lexicon));
+				}
+			}
+			say('check board', completionText(checkComplete(board, goal), mood, board, goal, lexicon));
+		}
+		out.push({
+			where: 'traditional',
+			text: directa.feedback.traditional(mood.id, traditional.reduction.perfect),
+			sentence: true,
+			introducesList: true
+		});
+	}
+
+	if (traditional.kind === 'absurdum') {
+		const a = absurdumFor(mood);
+		const c = a.original.conclusion;
+		say('negate prompt', absurdum.negate.prompt(c, lexicon));
+		say('negate right', absurdum.negate.right(a, lexicon));
+		for (const chosen of overTermsOf(c)) {
+			if (chosen.species === a.supposition.species) continue;
+			say(`negate wrong ${chosen.species}`, absurdum.negate.wrong(chosen, a, lexicon));
+		}
+		say('refute prompt', absurdum.refute.prompt(a, lexicon));
+		say('refute right', absurdum.refute.right(a, lexicon));
+		say('refute wrong', absurdum.refute.wrong(a.kept, a, lexicon));
+		say('place right', absurdum.place.right(a, lexicon));
+		say('place wrong', absurdum.place.wrong(a, lexicon));
+		say('contradiction prompt', absurdum.contradiction.prompt(a, lexicon));
+		say('contradiction right', absurdum.contradiction.right(a, lexicon));
+		say('contradiction wrong', absurdum.contradiction.wrong(a.kept, a, lexicon));
+		say('closing', absurdum.closing(a, lexicon));
+		say('summary', modos.absurdumSummary(a, lexicon));
+	}
+
+	// The check that cannot be reached any more: Camestres, then a Celarent
+	// whose conclusion is weakened por accidente.
+	if (mood.id === 'camestres') {
+		let board = startBoard(syllogism);
+		for (const operation of [
+			{ type: 'convert', target: 'minor', kind: 'simple' },
+			{ type: 'transpose' },
+			{ type: 'conclude' },
+			{ type: 'convert', target: 'conclusion', kind: 'accidental' }
+		] as Operation[]) {
+			const result = applyOperation(board, operation);
+			if (!result.ok) throw new Error('refused');
+			say('to unreachable', operationFeedback(board, operation, result, goal, lexicon).text);
+			board = result.board;
+		}
+		say('unreachable', completionText(checkComplete(board, goal), mood, board, goal, lexicon));
+	}
+	return out;
+}
+
+/** `play`, with the messages written with a lexicon. */
+function playWith(mood: Mood, lexicon: Lexicon) {
+	const traditional = traditionalReduction(mood);
+	if (traditional.kind !== 'direct') throw new Error(`${mood.name} is not direct`);
+	const reduction: Reduction = traditional.reduction;
+	const goal = syllogismOf(mood).conclusion;
+	let board = startBoard(syllogismOf(mood));
+	const hints = [hintText(hint(board, goal), isComplete(board, goal))];
+	const checks: string[] = [];
+	const steps: Played[] = [];
+	for (const operation of operationsOf(reduction)) {
+		const result = applyOperation(board, operation);
+		if (!result.ok) throw new Error(`${mood.name}: traditional step refused`);
+		const feedback = operationFeedback(board, operation, result, goal, lexicon);
+		board = result.board;
+		steps.push({
+			label: stepLabel(operation, board.perfect),
+			feedback: feedback.text,
+			outcome: feedback.outcome
+		});
+		hints.push(hintText(hint(board, goal), isComplete(board, goal)));
+		if (board.conclusion !== null) {
+			checks.push(completionText(checkComplete(board, goal), mood, board, goal, lexicon));
+		}
+	}
+	return { reduction, steps, hints, checks, board, goal };
+}
+
+/** Every proposition over two different terms of a lexicon, as written. */
+function sentencesOver(lexicon: Lexicon): Set<string> {
+	const found = new Set<string>();
+	for (const species of SPECIES) {
+		for (const x of TERMS) {
+			for (const y of TERMS) {
+				if (x !== y) found.add(sentence(categorical(species, x, y), lexicon));
+			}
+		}
+	}
+	return found;
+}
+
+describe('the wording of a proposition with concrete terms', () => {
+	const ballenas = ternaById('ballena-mamifero-pez');
+	const gatos = ternaById('animal-gato-felino');
+
+	it('writes the four species in the house style of the square', () => {
+		expect(sentence(categorical('A', 'M', 'P'), gatos)).toBe('Todos los gatos son felinos');
+		expect(sentence(categorical('A', 'S', 'M'), ballenas)).toBe('Todas las ballenas son mamíferos');
+		expect(sentence(categorical('E', 'P', 'M'), ballenas)).toBe('Ningún pez es mamífero');
+		expect(sentence(categorical('E', 'S', 'P'), ballenas)).toBe('Ninguna ballena es pez');
+		expect(sentence(categorical('I', 'P', 'M'), gatos)).toBe('Algunos felinos son gatos');
+		expect(sentence(categorical('I', 'S', 'M'), ballenas)).toBe('Algunas ballenas son mamíferos');
+		expect(sentence(categorical('O', 'S', 'M'), gatos)).toBe('Algunos animales no son gatos');
+		expect(sentence(categorical('O', 'S', 'P'), ballenas)).toBe('Algunas ballenas no son peces');
+		expect(quoted(categorical('E', 'M', 'P'), ballenas)).toBe('«Ningún mamífero es pez»');
+	});
+
+	it('keeps the roles of the terms in the parts, and gives the words apart', () => {
+		const p = parts(categorical('O', 'S', 'P'), ballenas);
+		expect(p).toEqual({
+			quantifier: 'Algunas',
+			subject: 'S',
+			subjectText: 'ballenas',
+			copula: 'no son',
+			predicate: 'P',
+			predicateText: 'peces'
+		});
+	});
+
+	it('leaves the abstract wording as it was', () => {
+		const p = parts(categorical('O', 'M', 'P'));
+		expect(p.subjectText).toBe('M');
+		expect(p.predicateText).toBe('P');
+		expect(parts(categorical('A', 'S', 'P'), null)).toEqual(parts(categorical('A', 'S', 'P')));
+		expect(sentence(categorical('E', 'P', 'M'), null)).toBe('Ningún P es M');
+		expect(termName('M')).toBe('M');
+		expect(shared.termLabel('S')).toBe('S, término menor');
+		expect(shared.legendEntry('S')).toEqual({ term: 'S', role: 'término menor' });
+	});
+
+	it('names a term alone as the course mentions it, and labels the legend', () => {
+		expect(termName('M', gatos)).toBe('«gato»');
+		expect(shared.termLabel('S', gatos)).toBe('animal, término menor');
+		expect(shared.legendEntry('P', gatos)).toEqual({ term: 'felino', role: '· término mayor' });
+	});
+});
+
+describe('every message with the terms of every triple that suits its mood', () => {
+	const cases = MOODS.flatMap((mood) =>
+		triplesFor(mood, ternas).map((triple) => [`${mood.name} ${triple.id}`, mood, triple] as const)
+	);
+
+	it('has cases for every mood', () => {
+		for (const mood of MOODS)
+			expect(
+				cases.some(([, m]) => m === mood),
+				mood.name
+			).toBe(true);
+	});
+
+	it.each(cases)('%s', (_, mood, triple) => {
+		const allowed = sentencesOver(triple);
+		const names = new Set(TERMS.map((t) => termName(t, triple)));
+		const rendered = renderedFor(mood, triple);
+		expect(rendered.length).toBeGreaterThan(10);
+		for (const { where, text, sentence: isSentence, introducesList } of rendered) {
+			const at = `${mood.name} ${triple.id} ${where}: ${text}`;
+			if (isSentence) expectSentence(text, at, introducesList);
+			else expectClean(text, at);
+			// No letter of the abstract terms is left standing alone.
+			expect(text, at).not.toMatch(/(?<!\p{L})[SMP](?!\p{L})/u);
+			// Every quoted proposition is over the nouns of the triple.
+			for (const [, inside] of text.matchAll(/«([^«»]*)»/g)) {
+				const ok = allowed.has(inside) || names.has(`«${inside}»`);
+				expect(ok, `${at}: «${inside}»`).toBe(true);
+			}
+		}
+	});
+
+	it('takes the noun as «el término» where a participle follows it', () => {
+		const lexicon = ternaById('ballena-mamifero-pez');
+		const p = categorical('A', 'S', 'M');
+		const board: Board = { major: p, minor: p, perfect: null, conclusion: null };
+		const operation: Operation = { type: 'convert', target: 'major', kind: 'simple' };
+		const result = applyOperation(board, operation);
+		expect(result.ok).toBe(false);
+		if (!result.ok) {
+			expect(refusalText(result.refusal, operation, board, lexicon)).toBe(
+				'La A no se convierte simplemente: «Todos los mamíferos son ballenas» tomaría el término «mamífero» universalmente, cuando en «Todas las ballenas son mamíferos» solo está tomado particularmente.'
+			);
+			expect(refusalText(result.refusal, operation, board)).toBe(
+				'La A no se convierte simplemente: «Todo M es S» tomaría M universalmente, cuando en «Todo S es M» solo está tomado particularmente.'
+			);
+		}
+	});
+});
+
+describe('the switch between abstract and concrete terms', () => {
+	const { termsSwitch } = shared;
+
+	it('uses the words of the square', () => {
+		expect(termsSwitch.label).toBe('Términos');
+		expect(termsSwitch.abstract).toBe('Términos abstractos');
+		expect(termsSwitch.concrete).toBe('Términos concretos');
+	});
+
+	it.each([13, 2])('says how far the student is, out of %i moods', (total) => {
+		for (const done of [0, 1, total - 1]) {
+			const text = termsSwitch.pending(done, total);
+			expectSentence(text, `pending ${done}/${total}`);
+			expect(text).not.toMatch(/\d/);
+			expect(text).toContain('términos concretos');
+		}
+		expectSentence(termsSwitch.reached(total), `reached ${total}`);
+		expect(termsSwitch.reached(total)).toContain('términos concretos');
+	});
+
+	it('words the counts', () => {
+		expect(termsSwitch.pending(0, 13)).toBe(
+			'Aún no has hecho ninguno de los trece modos con S, M y P. Cuando hayas hecho los trece, los ejercicios vendrán con términos concretos.'
+		);
+		expect(termsSwitch.pending(1, 2)).toBe(
+			'Has hecho uno de los dos modos con S, M y P. Cuando hayas hecho los dos, los ejercicios vendrán con términos concretos.'
+		);
+		expect(termsSwitch.reached(2)).toBe(
+			'Ya has hecho los dos modos con S, M y P: ahora los ejercicios vienen con términos concretos.'
+		);
 	});
 });
 

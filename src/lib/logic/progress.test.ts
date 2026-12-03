@@ -72,7 +72,7 @@ describe('sanitize', () => {
 				directa: { cesare: { attempts: 4, correct: 3 } },
 				absurdum: { baroco: { attempts: 1, correct: 0 } }
 			},
-			settings: { terms: 'abstract' }
+			settings: { terms: 'abstract', reduccionTerms: 'concrete' }
 		};
 		expect(sanitize(data)).toEqual(data);
 	});
@@ -88,7 +88,8 @@ describe('sanitize', () => {
 		};
 		expect(sanitize(stored)).toEqual({
 			...stored,
-			reduccion: { directa: {}, absurdum: {} }
+			reduccion: { directa: {}, absurdum: {} },
+			settings: { terms: 'abstract', reduccionTerms: 'auto' }
 		});
 	});
 
@@ -137,7 +138,38 @@ describe('sanitize', () => {
 
 	it('handles partial data', () => {
 		const out = sanitize({ version: 1, settings: { terms: 'abstract' } });
-		expect(out).toEqual({ ...emptyProgress(), settings: { terms: 'abstract' } });
+		expect(out).toEqual({
+			...emptyProgress(),
+			settings: { terms: 'abstract', reduccionTerms: 'auto' }
+		});
+	});
+
+	it('starts with the default settings', () => {
+		expect(emptyProgress().settings).toEqual({ terms: 'concrete', reduccionTerms: 'auto' });
+	});
+
+	it('keeps reduccionTerms abstract and concrete', () => {
+		for (const value of ['abstract', 'concrete']) {
+			const out = sanitize({ version: 1, settings: { terms: 'concrete', reduccionTerms: value } });
+			expect(out.settings.reduccionTerms).toBe(value);
+		}
+	});
+
+	it('gives auto for any other or missing reduccionTerms', () => {
+		for (const value of ['auto', 'other', 3, null, undefined, {}]) {
+			const out = sanitize({ version: 1, settings: { terms: 'abstract', reduccionTerms: value } });
+			expect(out.settings.reduccionTerms).toBe('auto');
+		}
+		expect(sanitize({ version: 1, settings: { terms: 'abstract' } }).settings.reduccionTerms).toBe(
+			'auto'
+		);
+	});
+
+	it('reads terms and reduccionTerms independently', () => {
+		const a = sanitize({ version: 1, settings: { terms: 'abstract', reduccionTerms: 'bad' } });
+		expect(a.settings).toEqual({ terms: 'abstract', reduccionTerms: 'auto' });
+		const b = sanitize({ version: 1, settings: { terms: 'bad', reduccionTerms: 'abstract' } });
+		expect(b.settings).toEqual({ terms: 'concrete', reduccionTerms: 'abstract' });
 	});
 });
 

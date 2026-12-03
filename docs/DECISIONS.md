@@ -132,7 +132,7 @@ Choices of the arbiter for the page, **confirmed by the user on 2026-12-02**. Th
 
 ## 2026-12-02 — Los modos (M7)
 
-Choices of the arbiter for the page, **to be put to the user** when it is shown. The strings of `reduccion.modos` were approved in M3; four small ones were added by the arbiter (`listLabel`, `vowels`, `reduced`, `announce`).
+Choices of the arbiter for the page, **confirmed by the user on 2026-12-03** after trying it. The strings of `reduccion.modos` were approved in M3; four small ones were added by the arbiter (`listLabel`, `vowels`, `reduced`, `announce`).
 
 - **A reduction is shown whole, not walked through:** the mood as it is written, the steps of its traditional reduction (the same «Pasos» list as on the board, each conversion with its before and after), and the first-figure syllogism it arrives at, with the reconverted conclusion under its arrow where there is one. It is the view «Ver la solución» gives in the exercise, so the tool has one picture of a reduction. The alternative weighed and set aside: a walk through the boards one step at a time with «Anterior» and «Siguiente»; it shows the transposition happening, but a table of consultation should be read at a glance, and the exercise is where the steps are taken one by one.
 - **Index and detail.** The nineteen moods by figure, each figure with its heading («Segunda figura (prae-prae)») and its line from the reference table; the chosen mood beside them from 54rem, under them on a phone. The page opens on Barbara, the first of the table, so it is never empty and is prerendered whole.
@@ -144,11 +144,32 @@ Choices of the arbiter for the page, **to be put to the user** when it is shown.
 
 ## 2026-12-02 — Hub (M8)
 
-Choice of the arbiter, **to be put to the user**:
+Choice of the arbiter, **confirmed by the user on 2026-12-03**:
 
 - **«Borrar el progreso» stays one reset for the whole app.** Each hub shows only the progress of its own exercises (the square: «Construir» and «Inferir»; the reduction: «Reducción directa» and «Reducción ad absurdum»), but the button clears everything, as its approved question says: «¿Borrar todo el progreso de este dispositivo?». The alternative, a reset for each tool, would need new wording and is easy to add later.
 
 The hub itself follows the square's: the heading and lead of `es.reduccion`, the three mode cards under «Ejercicios y consulta», and «Tu progreso». «Los modos» records nothing and has no line there.
+
+## 2026-12-03 — Concrete terms in the reduction (M9)
+
+Decided by the user, after trying the exercises (it replaces "Terms are abstract … concrete syllogisms are in the backlog" of the Phase 2 planning):
+
+- **The exercises are also given with concrete terms from a term bank**; the user holds this essential.
+- **Abstract first, then concrete.** Once the student has gone through all the moods of an exercise with *S*, *M* and *P*, the exercise goes on with concrete terms. For *ad absurdum* that is after Baroco and Bocardo, so the two are not cycled through endlessly.
+- **The student can go straight to concrete terms** if he wishes.
+
+Choices of the arbiter, **to be put to the user** when the pages are shown:
+
+- **Done before the release**, since nothing of Phase 2 is published yet: QA and the release become M10.
+- **A triple of nouns with its extensions.** A concrete syllogism is a mood and three nouns in the roles *S*, *M*, *P*, each pair tagged with how the extensions stand (`within`, `contains`, `apart`, `overlaps`; `src/lib/logic/triples.ts`). The truth of every proposition is computed from the tags. A mood is proposed only with a triple that *suits* it: the three propositions are true, and none is a particular that holds only because its universal does («Algunos perros son animales»). The tests check that the tags of a triple are possible together and that every mood has at least four triples.
+- **Nouns only**, so that every conversion reads naturally; the house style of the square (plural, except E).
+- **«Términos abstractos / Términos concretos»** is a switch on each exercise, as in the square. Untouched, it follows the rule above (`reduccionTerms: 'auto'` in the stored settings); once the student uses it, his choice holds for both exercises. Changing it gives the same mood again with the other terms. While it is untouched, a note under it says how many moods are done with *S*, *M*, *P* and what happens then.
+- **The first pass goes through every mood once.** While a mood has not been attempted with the terms in use, the next mood is drawn among those not yet attempted; after that the weights of the progress decide, as before (this refines the M5 choice). A mood counts as gone through when an exercise with it has been recorded: finished, or its solution shown.
+- **Progress.** Concrete exercises are counted under their own case keys (`camestres:concrete`), in the same exercise; the hub shows one line for each exercise as before. Stored progress from before is the abstract one.
+- **«Los modos» stays abstract**: it is the table of the course.
+- **A term mentioned alone** in a message is the singular noun in guillemets («El medio, «olivo», queda sub-prae»), as notes 4.4 write it. The approved abstract wording is unchanged; only the two refusals that speak of a term «tomado» have a concrete variant, so that the participle agrees: «tomaría el término «mamífero» universalmente».
+- **The look.** A concrete term is written upright, semi-bold, in the colour of its role; the legend under the original gives each noun with its role. The columns are kept where a proposition fits on one line; where it does not (a phone, the narrow original card), each proposition runs as a sentence after its role. The green of *P* in the light theme was darkened a little (`#137537`) so that a word in it is legible on every ground.
+- **The bank** (`src/lib/content/ternas.ts`): 40 triples from geometry, numbers, plants, animals and the sky, at least four for every mood. To be read by the user.
 
 ## Open, for later phases
 

@@ -4,10 +4,16 @@
 	 * predicate. With `onselect` the row is a tile (a toggle button). With
 	 * `ruled` the line of the syllogism is drawn over it. Extra attributes
 	 * (`data-row`) go to the row itself.
+	 *
+	 * With the nouns of a lexicon the columns are those of the enclosing
+	 * `Syllogism` (a subgrid), so they line up across its rows whatever the
+	 * length of the words; when they cannot fit, the syllogism sets
+	 * `data-flow` and the proposition flows as a sentence after its role.
 	 */
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { parts } from '#lib/content/reduccion.js';
 	import type { Categorical } from '#lib/logic/syllogism.js';
+	import { lexicon } from './lexicon.js';
 	import { syllogismLayout } from './syllogism-layout.js';
 	import Term from './Term.svelte';
 
@@ -53,7 +59,9 @@
 	const layout = syllogismLayout();
 	const card = $derived(layout.size === 'board');
 	const tiles = $derived(card && !layout.tagged);
-	const words = $derived(proposition && parts(proposition));
+	const lex = lexicon();
+	const concrete = $derived(lex.current !== null);
+	const words = $derived(proposition && parts(proposition, lex.current));
 </script>
 
 {#snippet cells()}
@@ -63,7 +71,15 @@
 	{:else}
 		<span class="role">{label}</span>
 	{/if}
-	{#if words}
+	{#if words && concrete}
+		<!-- Spaces between the cells: ignored in the grid, needed when the sentence flows. -->
+		<span class="prop">
+			<span class="q">{words.quantifier}</span>
+			<span class="tw"><Term term={words.subject} text={words.subjectText} /></span>
+			<span class="c">{words.copula}</span>
+			<span class="tw"><Term term={words.predicate} text={words.predicateText} /></span>
+		</span>
+	{:else if words}
 		<span class="q">{words.quantifier}</span><span class="tc">
 			<Term term={words.subject} />
 		</span><span class="c">{words.copula}</span><span class="tc">
@@ -75,13 +91,14 @@
 	{#if tag}<span class="tag">{tag}</span>{/if}
 {/snippet}
 
-{#if ruled}<div class="rule" class:card class:tagged={layout.tagged}></div>{/if}
+{#if ruled}<div class="rule" class:card class:tagged={layout.tagged} class:concrete></div>{/if}
 {#if onselect}
 	<button
 		type="button"
 		{id}
 		class="row tile"
 		class:card
+		class:concrete
 		class:tiles
 		class:empty={!words}
 		class:marked
@@ -100,6 +117,7 @@
 		{id}
 		class="row"
 		class:card
+		class:concrete
 		class:tiles
 		class:empty={!words}
 		class:marked
@@ -144,6 +162,65 @@
 
 	.tc {
 		text-align: center;
+	}
+
+	/* ----- rows with nouns: the columns of the syllogism ----- */
+
+	.row.concrete {
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+	}
+
+	.prop {
+		display: contents;
+	}
+
+	/*
+	 * Each cell on one line: a quantifier or a term broken inside its column
+	 * reads badly, so when the columns do not fit the sentence flows instead.
+	 */
+	.prop > * {
+		white-space: nowrap;
+	}
+
+	/* The nouns read from the left. */
+	.tw {
+		text-align: left;
+	}
+
+	/* A tile stays centred in its height, but a sentence of two lines hangs from its role. */
+	.row.tiles.concrete {
+		align-items: baseline;
+		align-content: center;
+	}
+
+	.row.tiles.concrete > :not(.role),
+	.row.tiles.concrete .prop > * {
+		line-height: var(--leading-snug);
+	}
+
+	/* No room for the columns: the proposition flows after its role. */
+	:global(.syllogism[data-flow]) .prop {
+		display: block;
+		grid-column: 2 / -1;
+	}
+
+	:global(.syllogism[data-flow]) .prop > * {
+		white-space: normal;
+	}
+
+	.rule.concrete {
+		grid-column: 2 / 6;
+		width: auto;
+		margin-left: 0;
+	}
+
+	.rule.concrete.card {
+		grid-column: 1 / -1;
+	}
+
+	:global(.syllogism[data-flow]) .rule.concrete {
+		grid-column: 2 / -1;
 	}
 
 	/* The line over the conclusion, under the proposition only. */

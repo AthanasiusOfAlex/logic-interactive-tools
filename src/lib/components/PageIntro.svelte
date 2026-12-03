@@ -1,19 +1,23 @@
 <script lang="ts">
 	/**
 	 * The heading of a page of the reduction: a link back to the tool as an
-	 * eyebrow, the title and the lead. `back.href` is a route of the app.
+	 * eyebrow, the title and the lead, then `children` if given. `back.href`
+	 * is a route of the app.
 	 */
+	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import type { RouteId } from '$app/types';
 
 	let {
 		back,
 		title,
-		lead
+		lead,
+		children
 	}: {
 		back: { href: string; label: string };
 		title: string;
 		lead: string;
+		children?: Snippet;
 	} = $props();
 </script>
 
@@ -21,6 +25,7 @@
 	<a class="eyebrow back" href={resolve(back.href as RouteId)}>{back.label}</a>
 	<h1>{title}</h1>
 	<p class="lead">{lead}</p>
+	{@render children?.()}
 </header>
 
 <style>

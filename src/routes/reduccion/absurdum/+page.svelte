@@ -8,8 +8,18 @@
 	import { es, tools } from '#lib/content/es.js';
 	import { reduccion } from '#lib/content/reduccion.js';
 	import { absurdumOf, type Absurdum } from '#lib/logic/absurdum.js';
+	import { ternas } from '#lib/content/ternas.js';
 	import { mulberry32, type Rng } from '#lib/logic/exercises/random.js';
-	import { ABSURDUM_MOODS, generateReduction } from '#lib/logic/exercises/reduccion.js';
+	import {
+		caseKeyOf,
+		caseKeysFor,
+		drawTriple,
+		generateReduction,
+		moodsFor,
+		pendingMoods,
+		termsModeFor,
+		type TermsMode
+	} from '#lib/logic/exercises/reduccion.js';
 	import type { Species } from '#lib/logic/proposition.js';
 	import type { Premise } from '#lib/logic/reduction.js';
 	import {
@@ -19,10 +29,12 @@
 		type Categorical,
 		type Mood
 	} from '#lib/logic/syllogism.js';
+	import type { TermTriple } from '#lib/logic/triples.js';
 	import { progress } from '#lib/stores/progress.svelte.js';
 	import ActionButton from '#lib/components/ActionButton.svelte';
 	import Contradiction from '#lib/components/Contradiction.svelte';
 	import FeedbackLine from '#lib/components/FeedbackLine.svelte';
+	import { setLexicon } from '#lib/components/lexicon.js';
 	import MoodLetters from '#lib/components/MoodLetters.svelte';
 	import PageIntro from '#lib/components/PageIntro.svelte';
 	import QuestionPanel from '#lib/components/QuestionPanel.svelte';
@@ -32,6 +44,7 @@
 	import SyllogismRow from '#lib/components/SyllogismRow.svelte';
 	import TermLegend from '#lib/components/TermLegend.svelte';
 	import TermProse from '#lib/components/TermProse.svelte';
+	import TermsSwitch from '#lib/components/TermsSwitch.svelte';
 
 	const { shared, absurdum } = reduccion;
 	const { tags } = absurdum;
@@ -80,6 +93,8 @@
 	let rng: Rng | null = null;
 
 	let mood = $state.raw<Mood | null>(null);
+	/** The concrete terms of the exercise; null when they are S, M and P. */
+	let triple = $state.raw<TermTriple | null>(null);
 	let proof = $state.raw<Absurdum | null>(null);
 	/** The four propositions of step 1, in the order drawn for this exercise. */
 	let candidates = $state.raw<Categorical[]>([]);
@@ -97,6 +112,22 @@
 
 	const done = $derived(step === DONE);
 
+	setLexicon(() => triple);
+
+	/** The terms of the exercise on screen. */
+	const termsMode = $derived<TermsMode>(triple ? 'concrete' : 'abstract');
+
+	/** Under the switch, while the terms are left to the app. */
+	const termsNote = $derived.by(() => {
+		if (progress.data.settings.reduccionTerms !== 'auto') return undefined;
+		const total = moodsFor('absurdum').length;
+		const doneMoods =
+			total - pendingMoods('absurdum', progress.statsFor('absurdum'), 'abstract').length;
+		return doneMoods === total
+			? shared.termsSwitch.reached(total)
+			: shared.termsSwitch.pending(doneMoods, total);
+	});
+
 	/** The tag of a premise of the new syllogism, by where it comes from. */
 	function newTag(a: Absurdum, premise: Premise): string {
 		return a.suppositionAs === premise ? tags.supposition : tags.grantedPremise;
@@ -110,17 +141,18 @@
 	/** The question being asked, with its answers. */
 	const question = $derived.by(() => {
 		const a = proof;
+		const lex = triple;
 		if (!a || done) return null;
 		const mark = (options: Option[]) => options.map((o) => ({ ...o, tried: tried.includes(o.id) }));
 		const premises = () => PREMISES.map((p) => ({ id: p, label: absurdum.premises[p] }));
 		switch (step) {
 			case 0:
 				return {
-					text: absurdum.negate.prompt(a.original.conclusion),
+					text: absurdum.negate.prompt(a.original.conclusion, lex),
 					options: mark(candidates.map((p) => ({ id: p.species, proposition: p })))
 				};
 			case 1:
-				return { text: absurdum.refute.prompt(a), options: mark(premises()) };
+				return { text: absurdum.refute.prompt(a, lex), options: mark(premises()) };
 			case 2:
 				return {
 					text: absurdum.place.prompt,
@@ -130,7 +162,7 @@
 					])
 				};
 			default:
-				return { text: absurdum.contradiction.prompt(a), options: mark(premises()) };
+				return { text: absurdum.contradiction.prompt(a, lex), options: mark(premises()) };
 		}
 	});
 
@@ -147,12 +179,13 @@
 		answered = false;
 	}
 
-	/** A fresh exercise with the given mood. */
-	function start(next: Mood) {
+	/** A fresh exercise with the given mood and terms. */
+	function start(next: Mood, terms: TermTriple | null) {
 		if (!rng) return;
 		const a = proofOf(next);
 		const { subject, predicate } = a.original.conclusion;
 		mood = next;
+		triple = terms;
 		proof = a;
 		candidates = shuffled(
 			SPECIES.map((s) => categorical(s, subject, predicate)),
@@ -165,15 +198,23 @@
 
 	function generate() {
 		if (!rng) return;
+		const stats = progress.statsFor('absurdum');
+		const mode = termsModeFor(progress.data.settings.reduccionTerms, 'absurdum', stats);
 		const exercise = generateReduction('absurdum', {
 			rng,
-			weights: progress.weightsFor(
-				'absurdum',
-				ABSURDUM_MOODS.map((m) => m.id)
-			),
-			previous: mood ? { caseKey: mood.id } : undefined
+			weights: progress.weightsFor('absurdum', caseKeysFor('absurdum', mode)),
+			previous: mood ? { mood: mood.id, triple: triple?.id } : undefined,
+			bank: mode === 'concrete' ? ternas : undefined,
+			pending: pendingMoods('absurdum', stats, mode).map((m) => m.id)
 		});
-		start(exercise.mood);
+		start(exercise.mood, exercise.triple);
+	}
+
+	/** The student chooses the terms: the same mood starts afresh with them if they differ. */
+	function chooseTerms(mode: TermsMode) {
+		progress.setReduccionTerms(mode);
+		if (!mood || !rng || mode === termsMode) return;
+		start(mood, mode === 'concrete' ? drawTriple(mood, ternas, rng, triple?.id) : null);
 	}
 
 	onMount(() => {
@@ -188,26 +229,27 @@
 
 	/** Whether `id` answers the current question, and what the feedback line says. */
 	function verdict(a: Absurdum, id: string): Note {
+		const lex = triple;
 		switch (step) {
 			case 0: {
 				const chosen = candidates.find((p) => p.species === id);
 				if (!chosen) throw new Error(`No proposition ${id}`);
 				return sameProposition(chosen, a.supposition)
-					? { tone: 'ok', text: absurdum.negate.right(a) }
-					: { tone: 'bad', text: absurdum.negate.wrong(chosen, a) };
+					? { tone: 'ok', text: absurdum.negate.right(a, lex) }
+					: { tone: 'bad', text: absurdum.negate.wrong(chosen, a, lex) };
 			}
 			case 1:
 				return id === a.refuted
-					? { tone: 'ok', text: absurdum.refute.right(a) }
-					: { tone: 'bad', text: absurdum.refute.wrong(id as Premise, a) };
+					? { tone: 'ok', text: absurdum.refute.right(a, lex) }
+					: { tone: 'bad', text: absurdum.refute.wrong(id as Premise, a, lex) };
 			case 2:
 				return id === majorOption(a)
-					? { tone: 'ok', text: absurdum.place.right(a) }
-					: { tone: 'bad', text: absurdum.place.wrong(a) };
+					? { tone: 'ok', text: absurdum.place.right(a, lex) }
+					: { tone: 'bad', text: absurdum.place.wrong(a, lex) };
 			default:
 				return id === a.refuted
-					? { tone: 'ok', text: absurdum.contradiction.right(a) }
-					: { tone: 'bad', text: absurdum.contradiction.wrong(id as Premise, a) };
+					? { tone: 'ok', text: absurdum.contradiction.right(a, lex) }
+					: { tone: 'bad', text: absurdum.contradiction.wrong(id as Premise, a, lex) };
 		}
 	}
 
@@ -226,7 +268,7 @@
 		if (step === DONE) {
 			if (!recorded) {
 				recorded = true;
-				progress.record('absurdum', mood.id, clean);
+				progress.record('absurdum', caseKeyOf(mood.id, termsMode), clean);
 			}
 			focusById(nextId);
 		} else {
@@ -254,7 +296,11 @@
 		back={{ href: '/reduccion', label: tool.short }}
 		title={absurdum.title}
 		lead={absurdum.instructions}
-	/>
+	>
+		{#if mood}
+			<TermsSwitch mode={termsMode} onchange={chooseTerms} note={termsNote} />
+		{/if}
+	</PageIntro>
 
 	{#if mood && proof}
 		{@const a = proof}
@@ -351,7 +397,7 @@
 					<Contradiction
 						first={a.syllogism.conclusion}
 						second={a.original[a.refuted]}
-						closing={absurdum.closing(a)}
+						closing={absurdum.closing(a, triple)}
 						data-part="clash"
 					/>
 				{/if}

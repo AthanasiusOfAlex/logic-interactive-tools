@@ -12,11 +12,17 @@ export type ExerciseStats = Record<string, CaseStats>;
 
 export type TermsSetting = 'concrete' | 'abstract';
 
+/**
+ * The terms of the reduction exercises. «auto»: abstract until every mood of
+ * the exercise has been attempted with S, M and P, concrete from then on.
+ */
+export type ReductionTermsSetting = 'auto' | TermsSetting;
+
 export interface ProgressData {
 	version: 1;
 	cuadro: { construir: ExerciseStats; inferir: ExerciseStats };
 	reduccion: { directa: ExerciseStats; absurdum: ExerciseStats };
-	settings: { terms: TermsSetting };
+	settings: { terms: TermsSetting; reduccionTerms: ReductionTermsSetting };
 }
 
 export function emptyProgress(): ProgressData {
@@ -24,7 +30,7 @@ export function emptyProgress(): ProgressData {
 		version: 1,
 		cuadro: { construir: {}, inferir: {} },
 		reduccion: { directa: {}, absurdum: {} },
-		settings: { terms: 'concrete' }
+		settings: { terms: 'concrete', reduccionTerms: 'auto' }
 	};
 }
 
@@ -135,8 +141,12 @@ export function sanitize(value: unknown): ProgressData {
 		data.reduccion.directa = sanitizeStats(value.reduccion.directa);
 		data.reduccion.absurdum = sanitizeStats(value.reduccion.absurdum);
 	}
-	if (isRecord(value.settings) && value.settings.terms === 'abstract') {
-		data.settings.terms = 'abstract';
+	if (isRecord(value.settings)) {
+		if (value.settings.terms === 'abstract') data.settings.terms = 'abstract';
+		const reduccionTerms = value.settings.reduccionTerms;
+		if (reduccionTerms === 'abstract' || reduccionTerms === 'concrete') {
+			data.settings.reduccionTerms = reduccionTerms;
+		}
 	}
 	return data;
 }
