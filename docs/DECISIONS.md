@@ -275,6 +275,32 @@ No new choice. The hub follows the other two: the heading and lead of `es.resolu
 
 The placeholder page (`Placeholder.svelte`, `es.placeholder`) is no longer used by any route; it is kept, with the `available` flags, for a tool or mode still to come.
 
+## 2026-12-04 — Phase 4 planning (English and Italian)
+
+Asked for by the user on 2026-12-03: the tools in English and in Italian. This amends "Language: app in Spanish" (2026-12-02): the app is in three languages; Spanish remains the original, and the authority for the doctrine is still the Spanish notes.
+
+The user's decisions (2026-12-03):
+
+- **English terminology:** *concept* / *term* and *enunciation* / *proposition* are kept (the intelligible product against its linguistic expression); otherwise standard English terminology: *distributed* / *undistributed*, the illicit process of a term, and the like. So the English does not mirror the Spanish «tomado universalmente», and the rule of the Spanish against «distribuido» stays a rule of the Spanish.
+- **Italian** follows the Spanish terminology closely.
+- **The term banks** are translated as they stand, and changed wherever something fits the new language better.
+- **Addresses:** Spanish stays at the root; English and Italian under a prefix, with translated paths (`/en/square/build`, `/it/quadrato/costruire`).
+- **English propositions are plural throughout**, with letters and with nouns: «All S are P», «No S are P», «Some S are P», «Some S are not P»; «All whales are mammals», «No whales are fish». No article is then needed on a predicate noun.
+- **The names of the moods are the course's in every language** (Bamalip, Camenes, Dimatis, Fesapo, Fresison), not the Bramantip and Dimaris of English textbooks.
+- **The references to the course keep the same unit numbers** in every language («Unit 3 · 3.5», «Unità 3 · 3.5»).
+
+The arbiter's choices, approved with the plan:
+
+- **One app, one build, one store of progress.** Stored progress has no language in it (species, mood ids, pair ids), so a student's progress shows in whichever language they use. Nothing is stored about the language: the address carries it.
+- **A language is a prefix of the path**, an optional matched parameter (`[[lang=lang]]`); the Spanish slugs remain the internal route ids. The table of paths, a `reroute` hook and a link helper do the rest. Proved by the spike of M1. If it ever fails: Spanish paths under the prefix, or real route directories as wrappers.
+- **The switcher loads the page anew** (`data-sveltekit-reload`), so no component has to react to a change of language: each reads the content once.
+- **The content of a language is one bundle** that satisfies a `Content` type derived from the Spanish bundle, so a missing string or function does not compile. The Spanish files are moved, not rewritten.
+- **Grammar belongs to the content, not to the logic layer.** A proposition reaches the components as four slots (quantifier, subject, copula, predicate) joined by single spaces; each language fills them by its own rules. `Noun` keeps only its forms (`sg`, `pl`) in `logic/`.
+- **Each language has its own bank**, not a shared bank of facts with three tables of words: gender, length and the boundaries of concepts differ (*ave* and *pájaro* are one word in English and in Italian; «fruta» is not «fruit»).
+- **The messages of the resolution are written anew for each language**; those of the reduction share their dispatch. Parity tests over the real engine hold the languages together.
+- **Order:** the refactor with Spanish alone, proved against `main`; then the grammar and the banks of both languages, and only then the messages.
+- **A glossary comes first** (`GLOSSARY.md`) and is approved by the user before any translation is written.
+
 ## Open, for later phases
 
-Nothing.
+- The open points of `GLOSSARY.md` (Phase 4, M0b).

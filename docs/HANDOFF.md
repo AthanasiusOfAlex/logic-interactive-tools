@@ -1,8 +1,10 @@
 # Handoff
 
-**Updated:** 2026-12-03 · **Branch:** `main` (Phase 3 merged by fast-forward; released at dbb180b) · **Last commit:** "Bring the handoff in step with the push" (see `git log -1`)
+**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Plan Phase 4: English and Italian" (see `git log -1`)
 
 ## Where we are
+
+**Phase 4 (English and Italian) has begun: M0 and M1 are done; the glossary waits for the user.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students. The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (2026-12-04), the vocabulary in `GLOSSARY.md` (a draft: **no translation is written before the user approves it**). No code of the app has changed on this branch yet.
 
 **Phases 1, 2 and 3 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
@@ -135,24 +137,36 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - Not a fault: one pair came five times in 27 draws of «Resolver». A pair always missed weighs 4, twice that for the four emphasized moods, and the script missed everything.
 - **Phase 3 pushed for a preview on 2026-12-03** with the user's go-ahead: `phase-3-resolucion` up to commit eeff09c. The preview build succeeded («Ready», 43 s; read in the dashboard). Checked on the preview: the thirteen routes and `robots.txt` answer 200 with the `noindex` header, an unknown address and `/resolucion/boceto` answer 404; in the pane, the hub (three cards, «Tu progreso» empty on the fresh origin), the guided mode and «Resolver» each with an exercise drawn, and `/resolucion/algoritmo`, where a press in the explorer gives Celarent; no console errors. The commit that records this is not pushed (it goes with the merge).
 - **Phase 3 released on 2026-12-03** with the user's go-ahead: `npm run verify` passed (1321 tests), `phase-3-resolucion` was merged into `main` by fast-forward and `main` pushed at commit dbb180b. Cloudflare built and deployed it («Ready», 42 s; read in the dashboard). Checked on the live site: the thirteen routes and `robots.txt` answer 200 with `X-Robots-Tag: noindex, nofollow`, an unknown address and `/resolucion/boceto` answer 404; in the pane, the home page (three cards, the third opening `/resolucion`), the hub, the guided mode and «Resolver» each with an exercise drawn, the explorer of `/resolucion/algoritmo` (a press gives Celarent) and `/reduccion/directa`; no console errors. The commit that records the release (d303b5b, docs only) was pushed to `main` the same day with the user's go-ahead; the site it deploys is the same. Later docs-only commits may sit on `main` unpushed (see `git status`); they can go with the next push. `origin/phase-3-resolucion` stays at eeff09c.
+- **Phase 4, M0 Planning** (2026-12-04). The user's decisions (English terminology, translated paths under a prefix, English propositions in the plural, the course's mood names, the same unit numbers) and the arbiter's choices are in `DECISIONS.md` ("Phase 4 planning"); the milestones in `ROADMAP.md`; the draft vocabulary and the table of the translated paths in `GLOSSARY.md`. What the exploration found: 54 files import the content statically (36 components, 3 helpers, 15 routes) and nothing knows of a language; Spanish grammar sits in `logic/render.ts` and in `Noun` / `TermPair`; `reduccion.ts` and `resolucion.ts` compose sentences in code; `TermProse` finds the nouns by their forms; stored progress has no language in it; `../logic-mooc` has Italian sources (Contat's textbook, the slides) and English exercises.
+- **Phase 4, M1 Routing spike** (2026-12-04). Passed on the production build and the `preview` server. The throwaway is commit 40febac on the local branch `spike/phase-4-routing` (not pushed; it does not pass `npm run check`, since its links are not language-aware). It moved the thirteen pages under `src/routes/[[lang=lang]]/` and added `src/params.ts`, `src/hooks.ts` (a `reroute` over a small table), `src/hooks.server.ts` (`%lang%` in `app.html`) and `prerender.entries`. What it showed:
+  - The build writes `build/en.html`, `build/en/square.html`, `build/en/square/build.html` and `build/it/quadrato/costruire.html` with `lang="en"` and `lang="it"`; the Spanish pages are where they were, with `lang="es"`; `404.html` has `lang="es"`.
+  - `/en/square/build` hydrates and draws its exercise; a click on a link to another translated path navigates inside the same document (the client applies `reroute` too).
+  - `/en/cuadro/construir`, `/xx/cuadro`, `/fr` and `/en/nope` answer 404. The page of `/en/nope` is the Spanish error page: the root layout must read the language from the path (M2a, M3).
+  - A navigation from an English page to an Italian one inside the same document leaves `<html lang="en">`: hence the full load of the switcher and `document.documentElement.lang` in the root layout.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
 
-Nothing.
+Phase 4, M0b: the open points of `GLOSSARY.md` are put to the user.
 
 ## Next actions
 
-1. Nothing is scheduled after Phase 3. Ask the user what comes next: the backlog in `ROADMAP.md` (harder levels, combined exercises), or changes after students have used the tools. New work starts on a new branch from `main`.
-2. The notes 4.4 of the course can link to the tool (ask first).
+1. **M0b:** settle the points marked **(open)** in `GLOSSARY.md` with the user, write the answers into the glossary and `DECISIONS.md`, and take the "draft" status off the glossary. The translations (M4, M5) wait for this; the refactor (M2) does not.
+2. **M2a Routes** (Sonnet · medium, with a brief): see `ROADMAP.md`. Start from the spike (`git show 40febac --stat`; its four new files can be taken over and its `git mv` repeated), with Spanish alone in `LANGS`. Then M2b to M2d. The gate after each step is the comparison of the prerendered Spanish pages with a build of `main` (see the Phase 3 gotcha on the scratch worktree).
+3. The notes 4.4 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
-- What to work on next, if anything (see the backlog in `ROADMAP.md`).
+- The open points of `GLOSSARY.md`: the English names of the faults ("illicit process", whether to name the illicit minor), «species», «law», the title of the third tool in English, superaltern / subaltern; in Italian the E form with nouns, the elision after «Nessun», «quarta figura», «la parte più debole», «trasporre»; and the translated paths.
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas
 
+- **Phase 4:** SvelteKit 3 declares the matchers in one file, `src/params.ts` (`export const params = defineParams({ lang: (p) => … })` from `@sveltejs/kit/params`); a matcher returns the value or `undefined`, not a boolean. There is no `src/params/` directory.
+- **Phase 4:** `reroute` (in `src/hooks.ts`) is also called for the fallback page while building; it must return `undefined` for a path it does not know, never throw. `resolve()` does not apply it in reverse: links to translated paths come from the table.
+- **Phase 4:** with the pages under `[[lang=lang]]`, `'/'` and `'/cuadro'` are no longer route ids, so every `resolve('/…')` and `as RouteId` of today stops compiling (the spike builds, but does not pass `npm run check`).
+- **Phase 4:** the Spanish wording bans «distribuid» and «menor ilícito» in its tests (`resolucion.test.ts`); those bans are rules of the Spanish only. The English says *distributed*.
+- **Phase 4:** `DECISIONS.md` says 40 triples in the bank; the file has 39.
 - **Verify with `npm run verify`.** Piping the individual commands through `tail` in an `&&` chain hid a type error once.
 - **SvelteKit 3:** no `svelte.config.js` (adapter is in `vite.config.ts`); import with `#lib/...` and a `.js` suffix for TypeScript modules; internal links through `resolve()` from `$app/paths`, hrefs from content cast `as RouteId`.
 - Exercises are generated in `onMount`, never during SSR (pages are prerendered). The store must not touch `localStorage` at module scope.
