@@ -1,10 +1,10 @@
 # Handoff
 
-**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Record the draft of the wording of the illicit minor" (see `git log -1`)
+**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Name the illicit minor in Spanish (M3b)" (see `git log -1`)
 
 ## Where we are
 
-**Phase 4 (English and Italian) is under way: M0, M1, M0b, the whole refactor M2 (M2a to M2d) and the shell M3 are done; M3b is next and needs the user.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (the entries of 2026-12-04), the vocabulary in `GLOSSARY.md` (all of it approved by the user on 2026-12-04). The routes are language-aware and every component reads its text from the bundle of the page's language (`useContent()`); the app is still Spanish only (`RELEASED = ['es']` in `routes.ts`, one bundle) and its prerendered pages are the same as on `main` but for markers a student cannot see. The language switcher is built and shows once there is a second language; `npm run dev:pseudo` shows it today, with the other languages in a pseudo-language.
+**Phase 4 (English and Italian) is under way: M0, M1, M0b, the whole refactor M2 (M2a to M2d), the shell M3 and M3b are done; M4 is next.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (the entries of 2026-12-04), the vocabulary in `GLOSSARY.md` (all of it approved by the user on 2026-12-04). The routes are language-aware and every component reads its text from the bundle of the page's language (`useContent()`); the app is still Spanish only (`RELEASED = ['es']` in `routes.ts`, one bundle) and its prerendered pages are the same as on `main` but for markers a student cannot see and the two sentences of `/resolucion/algoritmo` that now name the «menor ilícito» (M3b). The language switcher is built and shows once there is a second language; `npm run dev:pseudo` shows it today, with the other languages in a pseudo-language.
 
 **Phases 1, 2 and 3 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
@@ -188,26 +188,28 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - `scripts/compare-builds.py --ignore-markers`: with it the fourteen pages equal those of `main`; without it thirteen differ by the markers of the empty switcher alone.
   - Checked in the pane. On the pseudo dev server: the switcher at 1100, 375 and 320 px (no overflow) and in the dark; `/en/reduction/direct` and `/en/square/build` with `lang="en"`, bracketed text and translated links; the switcher of a page leading to the same page in the other languages; `/it/nope` and `/en/cuadro/construir` answering 404 with the error page of their language, its link to that language's home; a sweep of the thirteen English pages at 320 px: no overflow, and nothing without brackets but the letters, the numerals, the arrows, the names of the moods and the names of the languages. On the production build: no switcher, the header where it was, `/en/square/build` a Spanish 404, `/resolucion/resolver` and `/cuadro/inferir` working, no console errors, the stored progress untouched. The build carries no code of the pseudo-language.
   - Found on the way: `DECISIONS.md` (Phase 4 planning) had Dimatis for the course's Dimaris; corrected there.
+- **Phase 4, M3b The illicit minor named in Spanish** (2026-12-04). By the arbiter; the four sentences were put to the user beside the old ones and **approved on 2026-12-04** («Yes, replace them»). `npm run verify` passes with 1437 tests. The choices are in `DECISIONS.md` ("The illicit minor named in Spanish").
+  - `src/lib/content/es/resolucion.ts`: `amplifiesMinor` is «ampliaría el término menor, y eso es el menor ilícito (ley 2)» (read in a wrong answer of the guided mode and in the verdict `minor-amplified`); in `algoritmo` the rule on the extremes says «Ampliar el término menor es el menor ilícito, y se evita con solo seguir el paso 4.»; the first tip begins «El menor ilícito, que es ampliar el término menor, se evita con solo seguir el paso 4, que da a la conclusión…». Nothing else of the Spanish changed.
+  - `es/resolucion.test.ts`: the ban on «menor ilícito» is gone; the test of Darapti expects the new phrase, and a new test holds that the consultation page names the «menor ilícito» twice and says each time how it is avoided.
+  - `DOCTRINE.md`: the vocabulary and the rule on the extremes name it.
+  - The gate: `compare-builds.py --ignore-markers` finds one page different from `main`, `/resolucion/algoritmo`, in those two sentences alone. Seen in the pane on the production build; no overflow.
+  - Left as it was, and put to the user: the line under the fourth condition where there is a conclusion (`conditionDetail`), «El término menor queda a salvo si se sigue el paso 4.», which the explorer of `/resolucion/algoritmo` shows on the same page as the new sentences.
 
 ## In progress
 
-Nothing. The working tree is clean. M3b is drafted and waits for the user (see "Next actions").
+Nothing. The working tree is clean after the commit of M3b.
 
 ## Next actions
 
-1. **M3b The illicit minor named in Spanish** (`ROADMAP.md`; the arbiter or an Opus subagent at high effort; the user approves the wording). Draft the Spanish sentences that name the «menor ilícito» where the text now says that the minor term «se ampliaría» (`amplifiesMinor` and its neighbours in `content/es/resolucion.ts`, the tip of the consultation page), put the old and the new side by side to the user, and only after their approval replace them, turn round the test that bans «menor ilícito» and amend `DOCTRINE.md`. Ask too whether notes 4.4 of the course are to name it.
-   - **The draft, put to the user on 2026-12-04 and not yet approved** (nothing is changed in the code):
-     - `amplifiesMinor`: «ampliaría el término menor (ley 2)» becomes «ampliaría el término menor, y eso es el menor ilícito (ley 2)». It is read in two messages: «En universal, la conclusión ampliaría el término menor, y eso es el menor ilícito (ley 2).» (a wrong answer of the guided mode) and «La conclusión solo puede ser particular: en universal ampliaría el término menor, y eso es el menor ilícito (ley 2).» (the verdict `minor-amplified`).
-     - `algoritmo` … `extremes`: «El término menor queda a salvo si se sigue el paso 4.» becomes «Ampliar el término menor es el menor ilícito, y se evita con solo seguir el paso 4.» (the sentences before and after it stay).
-     - `tips.items[0]`: «El término menor no puede ampliarse si se sigue el paso 4, que da a la conclusión…» becomes «El menor ilícito, que es ampliar el término menor, se evita con solo seguir el paso 4, que da a la conclusión…» (the rest of the tip stays).
-2. **M4 Grammar and banks, Italian and English** (four Opus subagents on disjoint files; the user approves the banks and the sentence forms). Each language's test calls `describeBanks(bundle, { nonsense, capitals })` and its bundle goes into `OTHERS` of `content/parity.test.ts`. A language shows on the pseudo dev server as soon as `contentFor` returns its bundle; it is released by adding it to `RELEASED`.
-3. Then M5 (the messages), M6 (QA and release).
-4. The notes 4.4 of the course can link to the tool (ask first).
+1. **M4 Grammar and banks, Italian and English** (`ROADMAP.md`; four Opus subagents at high effort on disjoint files; the user approves the banks and the sentence forms). The arbiter first writes the briefs from `GLOSSARY.md` and the contract in `content/types.ts`: for each language `grammar.ts` (`SquareGrammar`, its own noun and pair types with guards, as `es/grammar.ts`), `silogismo.ts` (`SyllogismWording`), `terminos.ts`, `ternas.ts`, each with its tests. Each language's test calls `describeBanks(bundle, { nonsense, capitals })` (`content/testing/bank.ts`); until its messages exist (M5) the bundle can be the Spanish with these four parts replaced, and it goes into `OTHERS` of `content/parity.test.ts`. The extensions of every translated triple are checked again as facts. A language shows on the pseudo dev server as soon as `contentFor` returns its bundle; it is released by adding it to `RELEASED`.
+2. Then M5 (the messages), M6 (QA and release).
+3. The notes 4.4 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
 - **The look of the switcher:** shown on 2026-12-04 (ES · EN · IT at the right of the header); the user may still ask for changes. To see it: `npm run dev:pseudo`.
-- At M3b: the Spanish sentences that name the «menor ilícito»; and whether notes 4.4 of the course are to be amended to name it.
+- **One more Spanish sentence (M3b):** whether «El término menor queda a salvo si se sigue el paso 4.» (the line under the fourth condition, `conditionDetail`) is to become «El menor ilícito se evita con solo seguir el paso 4.», to agree with the consultation page. Not changed without a yes.
+- Whether notes 4.4 of the course (`../logic-mooc`) are to be amended to name the «menor ilícito».
 - If the user meant their approval of the vocabulary for the terms only: the translated paths of `GLOSSARY.md` («Addresses»).
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 

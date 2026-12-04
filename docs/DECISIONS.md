@@ -373,6 +373,16 @@ The user chose the place of the switcher (the header, at the right of the naviga
 - **A pseudo-language for the dev server** (`npm run dev:pseudo`, port 5174 as `pseudo` in `.claude/launch.json`): `VITE_PSEUDO=1` makes `LANGS` the three languages on the dev server only (`PSEUDO` in `routes.ts`; a build ignores it and carries none of its code), and a language that is not written yet is shown as the Spanish with every text in square brackets (`content/testing/pseudo.ts`; ids, the locale and the banks kept). What shows without brackets bypasses the content. It is also how the switcher is seen before a language exists.
 - **The checks of a bank that hold in every language** are in `content/testing/bank.ts` (`describeBanks(content, options)`), the harvesters of every message in `content/testing/texts.ts`, and `content/parity.test.ts` holds every other bundle against the Spanish (today the pseudo-language alone). A generic bank needs at least eight pairs of each materia (the Spanish keeps its ten) and may have capitals only where the language asks for them (English: «Greeks»).
 
+## 2026-12-04 — The illicit minor named in Spanish (Phase 4, M3b)
+
+The wording was drafted by the arbiter and **approved by the user on 2026-12-04**, as it stood. It carries out the decision of the glossary (above) and reverses "No «menor ilícito»" of 2026-12-03.
+
+- **The phrase of the messages** (`amplifiesMinor`): «ampliaría el término menor, y eso es el menor ilícito (ley 2)». The name comes after the fact, as with the major («se ampliaría: es el mayor ilícito»), and with «y eso es» rather than a colon because one of its two sentences already has one.
+- **The consultation page** names it twice, and each time says how it is avoided: «Ampliar el término menor es el menor ilícito, y se evita con solo seguir el paso 4.» (the rule on the extremes) and «El menor ilícito, que es ampliar el término menor, se evita con solo seguir el paso 4, que da a la conclusión la cantidad con que S está tomado en la menor.» (the first tip).
+- **The messages of an exercise do not repeat how it is avoided**: they already say how *S* is taken in the minor and that the conclusion can only be particular.
+- **Not changed:** the line under the fourth condition, «El término menor queda a salvo si se sigue el paso 4.», which does not name it. Whether it should is put to the user.
+- **The translations** are made from this wording (M5): «illicit minor», «minore illecito».
+
 ## Open, for later phases
 
 Nothing.

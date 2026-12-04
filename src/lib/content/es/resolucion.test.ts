@@ -37,7 +37,6 @@ function expectClean(text: string, where: string) {
 	expect(text, `${where}: space before punctuation`).not.toMatch(/\s[.,;:!?)»]/);
 	expect(text, `${where}: doubled punctuation`).not.toMatch(/[.,;:][.,;:]/);
 	expect(text, `${where}: distribuido`).not.toMatch(/distribuid/i);
-	expect(text, `${where}: menor ilícito`).not.toMatch(/menor ilícito/i);
 	// Guillemets open and close in turn, never nested.
 	let open = false;
 	for (const char of text) {
@@ -308,7 +307,15 @@ describe('the rule on the extremes', () => {
 			const text = verdictText(verdict, answer, r, lexicon);
 			expect(text).toContain('predicado');
 			expect(text).toContain(opening(r.minor, lexicon));
-			expect(text).toContain('ampliaría el término menor (ley 2)');
+			expect(text).toContain('ampliaría el término menor, y eso es el menor ilícito (ley 2)');
+		}
+	});
+
+	it('names the menor ilícito on the consultation page, and says each time how it is avoided', () => {
+		const named = stringsIn(resolucion).filter(([, text]) => /menor ilícito/.test(text));
+		expect(named.map(([path]) => path)).toHaveLength(2);
+		for (const [path, text] of named) {
+			expect(text, path).toContain('se evita con solo seguir el paso 4');
 		}
 	});
 });

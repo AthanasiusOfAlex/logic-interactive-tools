@@ -152,7 +152,7 @@ The premise to refute is always the one in O; its contradictory (an A) is the co
 
 - To **resolver** a syllogism is to find the **conclusión** that follows from two given premises, "o reconocer que no se sigue ninguna". It is the way of *síntesis*; the *análisis* (from the conclusion to the middle) is not studied.
 - Premises from which nothing follows are **estériles**; the right answer is then that **no hay conclusión**.
-- A term is **tomado universalmente** or **tomado particularmente** (never "distribuido"); an extreme that is wider in the conclusion than in its premise **se amplía**. For the major term that is the **mayor ilícito**. The notes do not name a "menor ilícito".
+- A term is **tomado universalmente** or **tomado particularmente** (never "distribuido"); an extreme that is wider in the conclusion than in its premise **se amplía**. For the major term that is the **mayor ilícito**, for the minor term the **menor ilícito**. The notes name only the first; the tool names both since 2026-12-04 (the author's decision, to agree with the English and the Italian), and wherever it names the «menor ilícito» it says that it is avoided simply by following step 4.
 - The laws are cited by what they say, with the number after: «de dos negativas no se sigue nada (ley 5)».
 - The mood is named after the conclusion, in passing: «(Es *Darapti*.)». Nobody is asked for it.
 
@@ -176,7 +176,7 @@ The premise to refute is always the one in O; its contradictory (an A) is the co
 
 ### The rule on the extremes (ley 2), as the user wants it taught
 
-- **The minor cannot be amplified if the method is followed**, since step 4 reads the quantity of the conclusion off *S* itself. The one thing to watch is *S* as the **predicate of a universal affirmative**: in «Todo *M* es *S*» it is taken particularly, though the premise says «Todo». So Darapti, Felapton, Bamalip and Fesapo conclude in a particular from two universals.
+- **The illicit minor (the minor term amplified) cannot arise if the method is followed**, since step 4 reads the quantity of the conclusion off *S* itself. The one thing to watch is *S* as the **predicate of a universal affirmative**: in «Todo *M* es *S*» it is taken particularly, though the premise says «Todo». So Darapti, Felapton, Bamalip and Fesapo conclude in a particular from two universals.
 - **The illicit major is the serious trap, and it can only arise when a premise is negative.** The conclusion is then negative; *P* is always its predicate; the predicate of a negative is taken universally. With two affirmative premises there is nothing to check.
 - **Where to look: how *P* is taken in the major.** It is easier to see when *P* is the **subject** of the major, where the quantifier says it («Algún *P*…»). It is best disguised when the major is a **universal affirmative with *P* as its predicate** and the minor is negative: the major says «Todo», yet *P* is taken particularly.
 - **The shorthand of notes 4.4 §2 is not a rule.** «Si la mayor es afirmativa y alguna premisa es negativa, no hay conclusión» holds only where *P* is the predicate of the major (first and third figures). In the second and fourth *P* is its subject: Camestres, Camenes and Baroco have an affirmative major and a negative minor and are valid, and OA-2 and OA-4 have a negative major and commit the fault. The app always compares how *P* is taken in the major with how it would be taken in the conclusion.

@@ -34,10 +34,10 @@ import { parts, quoted, termName, termTaken, type Lexicon } from './silogismo';
 // ----- small words ---------------------------------------------------------------------
 
 /**
- * The one name for an amplified minor term. The notes name only the «mayor
- * ilícito»; whether to call this the «menor ilícito» is for the author.
+ * The one name for an amplified minor term: the «menor ilícito», as the
+ * other languages name it (decided by the author on 2026-12-04).
  */
-const amplifiesMinor = 'ampliaría el término menor (ley 2)';
+const amplifiesMinor = 'ampliaría el término menor, y eso es el menor ilícito (ley 2)';
 
 const adverbs = {
 	universal: 'universalmente',
@@ -436,7 +436,7 @@ const algoritmo = {
 			middle:
 				'El término medio ha de estar tomado universalmente al menos una vez (ley 4). Si está tomado particularmente las dos veces, no media. Es la regla que más silogismos descarta.',
 			extremes:
-				'Ningún extremo puede tener en la conclusión más extensión que en su premisa (ley 2). El término menor queda a salvo si se sigue el paso 4. El peligro está en el término mayor, y solo cuando alguna premisa es negativa: es el mayor ilícito.'
+				'Ningún extremo puede tener en la conclusión más extensión que en su premisa (ley 2). Ampliar el término menor es el menor ilícito, y se evita con solo seguir el paso 4. El peligro está en el término mayor, y solo cuando alguna premisa es negativa: es el mayor ilícito.'
 		} satisfies Record<ConditionId, string>
 	},
 	taking: {
@@ -471,7 +471,7 @@ const algoritmo = {
 	tips: {
 		heading: 'Lo que hay que vigilar',
 		items: [
-			'El término menor no puede ampliarse si se sigue el paso 4, que da a la conclusión la cantidad con que S está tomado en la menor. Lo único que hay que vigilar es S como predicado de una universal afirmativa: en «Todo M es S» está tomado particularmente, aunque la premisa diga «Todo». Por eso Darapti, Felapton, Bamalip y Fesapo concluyen en particular a partir de dos universales.',
+			'El menor ilícito, que es ampliar el término menor, se evita con solo seguir el paso 4, que da a la conclusión la cantidad con que S está tomado en la menor. Lo único que hay que vigilar es S como predicado de una universal afirmativa: en «Todo M es S» está tomado particularmente, aunque la premisa diga «Todo». Por eso Darapti, Felapton, Bamalip y Fesapo concluyen en particular a partir de dos universales.',
 			'El mayor ilícito solo puede darse cuando alguna premisa es negativa: la conclusión es entonces negativa, P es su predicado, y el predicado de una negativa está tomado universalmente. Si las dos premisas son afirmativas, no hay nada que comprobar.',
 			'Hay que mirar cómo está tomado P en la mayor. Salta a la vista cuando P es sujeto de una particular, porque lo dice el cuantificador: «Algún P…». Se ve también cuando es predicado de una particular afirmativa, «Algún M es P». El caso que mejor se disfraza es el de una mayor universal afirmativa con P como predicado, «Todo M es P», y una menor negativa: la mayor dice «Todo», y sin embargo P está tomado particularmente.',
 			'Una mayor afirmativa con una menor negativa no basta para que no haya conclusión. Si P es el sujeto de una mayor universal, «Todo P es M», está tomado universalmente y nada se amplía: así concluyen Camestres, Camenes y Baroco.'
