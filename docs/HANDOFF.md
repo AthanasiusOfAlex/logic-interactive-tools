@@ -1,10 +1,10 @@
 # Handoff
 
-**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Share the dispatch of the reduction's messages (M2d)" (see `git log -1`)
+**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Add the language switcher and the shell of the languages (M3)" (see `git log -1`)
 
 ## Where we are
 
-**Phase 4 (English and Italian) is under way: M0, M1, M0b and the whole refactor M2 (M2a to M2d) are done; M3 is next and needs the user.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (2026-12-04, three entries), the vocabulary in `GLOSSARY.md` (all of it approved by the user on 2026-12-04). The routes are language-aware and every component reads its text from the bundle of the page's language (`useContent()`); the app is still Spanish only (`LANGS = ['es']`, one bundle) and its prerendered pages are the same as on `main`.
+**Phase 4 (English and Italian) is under way: M0, M1, M0b, the whole refactor M2 (M2a to M2d) and the shell M3 are done; M3b is next and needs the user.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (the entries of 2026-12-04), the vocabulary in `GLOSSARY.md` (all of it approved by the user on 2026-12-04). The routes are language-aware and every component reads its text from the bundle of the page's language (`useContent()`); the app is still Spanish only (`RELEASED = ['es']` in `routes.ts`, one bundle) and its prerendered pages are the same as on `main` but for markers a student cannot see. The language switcher is built and shows once there is a second language; `npm run dev:pseudo` shows it today, with the other languages in a pseudo-language.
 
 **Phases 1, 2 and 3 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
@@ -179,29 +179,40 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - The gate: no existing test touched; the dump of every message of the reduction (`reduccion.test.ts` and `ternas.test.ts` with `--silent=false`, 836 lines) is the same, plus the four new string members; `scripts/compare-builds.py` finds the fourteen pages equal to those of `main`.
   - Checked in the pane on the production build: `/reduccion/modos` with Camestres (the four steps, the seven lines of the letters, the live text); `/reduccion/directa` (a first-figure claim refused with the figure named, a conversion that ends in a dead end, the hint, the step listed); no console errors; the stored progress untouched.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
+- **Phase 4, M3 Shell** (2026-12-04). The user chose the header for the switcher. The switcher, the routes, the pseudo-language, the gate and the review by the arbiter; the generic checks and the parity test by a Sonnet subagent with a brief, its diff read (and the parity test proved by breaking the pseudo-language on purpose: 65 failures). `npm run verify` passes with 1436 tests. The choices are in `DECISIONS.md` ("Shell of the languages").
+  - `src/lib/components/LanguageSwitcher.svelte` in `SiteHeader.svelte` (the wordmark now pushes the rest to the far side with `margin-inline-end: auto`; under 34rem the tools take `order: 1`); `src/lib/content/shared/languages.ts`; `shell.app.langLabel` («Idioma»); `keyOf(routeId)` in `i18n/links.ts`.
+  - `src/lib/i18n/routes.ts`: `RELEASED`, `PSEUDO` (true only on the dev server with `VITE_PSEUDO=1`), `LANGS` made from the two, and `NO_PAGE`, where `internalPath` sends a path under a prefix that is no page of its language.
+  - `src/routes/+layout.svelte` sets `document.documentElement.lang` from `data.lang`.
+  - `src/lib/content/testing/pseudo.ts` (`pseudo(content)`), loaded by `content/index.ts` for a language that is not written, on the pseudo dev server only; `npm run dev:pseudo`; the `pseudo` entry of `.claude/launch.json` (port 5174).
+  - `src/lib/content/testing/texts.ts` (`reduccionTexts`, `reduccionMessages`, `everyReduccionText`, `resolucionTexts`, `stringsIn`, `asWord`, `ALL_OPERATIONS`, `ANSWERS`), moved out of the Spanish tests, which now call them with the bundle; `src/lib/content/testing/bank.ts` (`describeBanks(content, { nonsense, capitals })`), called once from `es/ternas.test.ts`; `es/resolucion-bank.test.ts` is gone (all of it is in `bank.ts`); `src/lib/content/parity.test.ts` (91 tests over `OTHERS`, today the pseudo-language).
+  - `scripts/compare-builds.py --ignore-markers`: with it the fourteen pages equal those of `main`; without it thirteen differ by the markers of the empty switcher alone.
+  - Checked in the pane. On the pseudo dev server: the switcher at 1100, 375 and 320 px (no overflow) and in the dark; `/en/reduction/direct` and `/en/square/build` with `lang="en"`, bracketed text and translated links; the switcher of a page leading to the same page in the other languages; `/it/nope` and `/en/cuadro/construir` answering 404 with the error page of their language, its link to that language's home; a sweep of the thirteen English pages at 320 px: no overflow, and nothing without brackets but the letters, the numerals, the arrows, the names of the moods and the names of the languages. On the production build: no switcher, the header where it was, `/en/square/build` a Spanish 404, `/resolucion/resolver` and `/cuadro/inferir` working, no console errors, the stored progress untouched. The build carries no code of the pseudo-language.
+  - Found on the way: `DECISIONS.md` (Phase 4 planning) had Dimatis for the course's Dimaris; corrected there.
 
 ## In progress
 
-Nothing. The working tree is clean after the commit of M2d.
+Nothing. The working tree is clean after the commit of M3.
 
 ## Next actions
 
-1. **M3 Shell** (`ROADMAP.md`; the arbiter, and the user approves the switcher). In order:
-   - **Ask the user where the language switcher goes** before building it (the one change to the Spanish pages): propose the header, at the right of the navigation, as three short links (ES · EN · IT) with `data-sveltekit-reload`, `hreflang` and `lang`, the current one marked with `aria-current`; show it on the dev server with `LANGS` set to the three languages (put back before any commit that is not the release). Until a language is in `LANGS` the switcher must not show it, so on the Spanish-only build it renders nothing and the pages stay equal to `main`.
-   - The error page by the language of its path (the root `load` already gives `lang` and `content`), and `document.documentElement.lang` set in the root layout.
-   - The checks of the banks made generic (`content/testing/bank.ts`: the rules that hold in every language, taken out of `es/content.test.ts` and `es/ternas.test.ts`), `content/parity.test.ts` (every language's bundle against the Spanish: the same routes and ids in the shell, every message function answering for the 64 pairs and the 19 moods), and a dev-only pseudo-language that brackets every Spanish string, to exercise the routes, the 404 and overflow, and to expose text that bypasses the content.
-2. Then M3b (the Spanish «menor ilícito»: the new sentences go to the user before they replace the released ones), M4 (grammar and banks, Italian and English: four Opus subagents; the user approves the banks and the sentence forms), M5, M6.
-3. The notes 4.4 of the course can link to the tool (ask first).
+1. **M3b The illicit minor named in Spanish** (`ROADMAP.md`; the arbiter or an Opus subagent at high effort; the user approves the wording). Draft the Spanish sentences that name the «menor ilícito» where the text now says that the minor term «se ampliaría» (`amplifiesMinor` and its neighbours in `content/es/resolucion.ts`, the tip of the consultation page), put the old and the new side by side to the user, and only after their approval replace them, turn round the test that bans «menor ilícito» and amend `DOCTRINE.md`. Ask too whether notes 4.4 of the course are to name it.
+2. **M4 Grammar and banks, Italian and English** (four Opus subagents on disjoint files; the user approves the banks and the sentence forms). Each language's test calls `describeBanks(bundle, { nonsense, capitals })` and its bundle goes into `OTHERS` of `content/parity.test.ts`. A language shows on the pseudo dev server as soon as `contentFor` returns its bundle; it is released by adding it to `RELEASED`.
+3. Then M5 (the messages), M6 (QA and release).
+4. The notes 4.4 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
-- **M3 waits for the user:** where the language switcher goes and how it looks.
+- **The look of the switcher:** shown on 2026-12-04 (ES · EN · IT at the right of the header); the user may still ask for changes. To see it: `npm run dev:pseudo`.
 - At M3b: the Spanish sentences that name the «menor ilícito»; and whether notes 4.4 of the course are to be amended to name it.
 - If the user meant their approval of the vocabulary for the terms only: the translated paths of `GLOSSARY.md` («Addresses»).
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas
 
+- **Phase 4:** `LANGS` is `RELEASED`, or the three languages on the pseudo dev server (`VITE_PSEUDO=1`, dev only). Release a language by adding it to `RELEASED`; never edit `LANGS` to try something out, use `npm run dev:pseudo`. `routes.ts` is also read by `vite.config.ts` in plain Node, where `import.meta.env` is absent: hence its cast and `?.`.
+- **Phase 4:** the pseudo-language keeps the strings under the keys `id`, `route`, `answer`, `outcome` and `numeral`, the locale and the banks; a new string of the content that is an id and not text needs its key in `IDS` (`content/testing/pseudo.ts`), or `parity.test.ts` and the pseudo pages break.
+- **Phase 4:** from M3 on, compare with `main` by `scripts/compare-builds.py --ignore-markers`: the empty switcher leaves hydration markers in every page. Stop the dev and preview servers before `npm run build` or `npm run verify`.
+- **Phase 4:** on the dev server an internal path under a prefix (`/en/cuadro/construir`) would match the route if `reroute` let it through; `internalPath` sends it to `NO_PAGE`. Keep that when touching `routes.ts`.
 - **Phase 4:** `useContent()` reads a Svelte context: call it at the top level of a component's instance script (never in `<script module>`, a plain module, a store or a handler). A plain module takes what it needs as a parameter. The bundle is a constant: plain `const`, no `$derived`.
 - **Phase 4:** nothing under `src/` but `src/lib/content/` and the tests may import from `content/es/` (ESLint refuses it). Types come from `#lib/content/types.js`; `Lexicon` from `#lib/logic/triples.js`.
 - **Phase 4:** `types.ts` derives the tables from the Spanish modules by `import type`, and the Spanish modules import their shared types from `types.ts`: the circle is of types only and must stay so (no value import from `es/` in `types.ts`).

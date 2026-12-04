@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { exerciseFor, settingsFor } from '../../logic/exercises/resolucion';
-import { SPECIES } from '../../logic/proposition';
 import {
 	CONDITIONS,
 	PAIRS,
@@ -12,8 +11,10 @@ import {
 	type Resolution,
 	type Verdict
 } from '../../logic/resolution';
-import { TERMS, categorical, type Categorical } from '../../logic/syllogism';
-import { holds, type Noun, type TermTriple } from '../../logic/triples';
+import { categorical, type Categorical } from '../../logic/syllogism';
+import { holds, type TermTriple } from '../../logic/triples';
+import { ANSWERS, resolucionTexts, stringsIn } from '../testing/texts';
+import { es as bundle } from './index';
 import { es, resolucionModes } from './shell';
 import {
 	conditionDetail,
@@ -27,16 +28,6 @@ import {
 } from './resolucion';
 import { parts, quoted, type Lexicon } from './silogismo';
 import { ternas } from './ternas';
-
-/** Every string reachable in a value, with its path, skipping functions. */
-function stringsIn(value: unknown, path = ''): [string, string][] {
-	if (typeof value === 'string') return [[path, value]];
-	if (Array.isArray(value)) return value.flatMap((item, i) => stringsIn(item, `${path}[${i}]`));
-	if (value !== null && typeof value === 'object') {
-		return Object.entries(value).flatMap(([key, item]) => stringsIn(item, `${path}.${key}`));
-	}
-	return [];
-}
 
 function expectClean(text: string, where: string) {
 	expect(text, where).not.toBe('');
@@ -70,56 +61,8 @@ function expectSentence(text: string, where: string) {
 	expect(text, `${where}: final punctuation`).toMatch(/[.?!]$/);
 }
 
-/** Every conclusion a student can build, and «none» with each reason. */
-const ANSWERS: readonly Answer[] = [
-	...SPECIES.flatMap((species) =>
-		TERMS.flatMap((subject) =>
-			TERMS.filter((predicate) => predicate !== subject).map((predicate): Answer => ({
-				kind: 'conclusion',
-				proposition: categorical(species, subject, predicate)
-			}))
-		)
-	),
-	...CONDITIONS.map((reason): Answer => ({ kind: 'none', reason }))
-];
-
 const describeAnswer = (answer: Answer, lexicon: Lexicon) =>
 	answer.kind === 'none' ? `none (${answer.reason})` : quoted(answer.proposition, lexicon);
-
-interface Rendered {
-	where: string;
-	text: string;
-}
-
-/** Every message of the tool for a pair, with a lexicon. */
-function render(pair: PremisePair, lexicon: Lexicon): Rendered[] {
-	const r = resolvePair(pair);
-	const tag = `${pair.id} ${lexicon?.id ?? 'S-M-P'}`;
-	const out: Rendered[] = [];
-	for (const q of questionsFor(r, lexicon)) {
-		out.push({ where: `${tag} ${q.id} text`, text: q.text });
-		out.push({ where: `${tag} ${q.id} right`, text: q.right });
-		for (const option of q.options) {
-			if (option.id !== q.answer) {
-				out.push({ where: `${tag} ${q.id} wrong ${option.id}`, text: q.wrong(option.id) });
-			}
-		}
-	}
-	out.push({ where: `${tag} closing`, text: guidedClosing(r, lexicon) });
-	for (const id of CONDITIONS) {
-		out.push({ where: `${tag} condition ${id}`, text: conditionDetail(id, r, lexicon) });
-	}
-	hintTexts(r, lexicon).forEach((text, i) => out.push({ where: `${tag} hint ${i}`, text }));
-	solutionSteps(r, lexicon).forEach((text, i) => out.push({ where: `${tag} solution ${i}`, text }));
-	for (const answer of ANSWERS) {
-		const verdict = diagnose(answer, r);
-		out.push({
-			where: `${tag} verdict ${verdict.kind} for ${describeAnswer(answer, lexicon)}`,
-			text: verdictText(verdict, answer, r, lexicon)
-		});
-	}
-	return out;
-}
 
 /**
  * The settings a pair is rendered with: one where the conclusion that tempts
@@ -195,7 +138,8 @@ describe('the messages of the sixty-four pairs', () => {
 		const lexicons = lexiconsFor(pair);
 		expect(lexicons.length, id).toBeGreaterThanOrEqual(2);
 		for (const lexicon of [null, ...lexicons]) {
-			for (const { where, text } of render(pair, lexicon)) expectSentence(text, where);
+			for (const { where, text } of resolucionTexts(bundle, pair, lexicon))
+				expectSentence(text, where);
 			for (const q of questionsFor(resolvePair(pair), lexicon)) {
 				for (const option of q.options) expectClean(option.label, `${id} ${q.id} option`);
 				expect(
@@ -383,7 +327,7 @@ describe('the eight pairs that conclude in the other order', () => {
 			const r = resolvePair(pair);
 			if (r.reversed === null) throw new Error('not reversed');
 			for (const lexicon of [null, ...lexiconsFor(pair)]) {
-				for (const { where, text } of render(pair, lexicon)) {
+				for (const { where, text } of resolucionTexts(bundle, pair, lexicon)) {
 					expect(text, where).not.toMatch(/no se sigue (nada|ninguna)|ni siquiera|estériles/i);
 				}
 				const closing = guidedClosing(r, lexicon);
@@ -408,7 +352,7 @@ describe('the abstract wording', () => {
 
 	it('quotes only propositions over S, M and P, their openings and the copula', () => {
 		const texts = [
-			...PAIRS.flatMap((pair) => render(pair, null).map((r) => r.text)),
+			...PAIRS.flatMap((pair) => resolucionTexts(bundle, pair, null).map((r) => r.text)),
 			...stringsIn(resolucion).map(([, text]) => text)
 		];
 		for (const text of texts) {
@@ -422,33 +366,6 @@ describe('the abstract wording', () => {
 		// Each lone capital among S, M, P must be a term: never an abbreviation.
 		for (const [path, text] of stringsIn(resolucion.algoritmo)) {
 			expect(text, path).not.toMatch(/(?<!\p{L})[SMP]\./u);
-		}
-	});
-});
-
-// ----- the scan of ternas.test.ts, for this tool ------------------------------------------
-
-const asWord = (form: string) =>
-	new RegExp(`(?<!\\p{L})${form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\p{L})`, 'iu');
-
-describe('the fixed wording and the bank', () => {
-	it('has no form of the bank in its fixed wording', () => {
-		const texts = [
-			...PAIRS.flatMap((pair) => render(pair, null).map((r) => r.text)),
-			...PAIRS.flatMap((pair) =>
-				questionsFor(resolvePair(pair), null).flatMap((q) => q.options.map((o) => o.label))
-			),
-			...stringsIn(resolucion).map(([, text]) => text),
-			...stringsIn(es.resolucion).map(([, text]) => text),
-			...stringsIn(resolucionModes).map(([, text]) => text)
-		];
-		expect(texts.length).toBeGreaterThan(3000);
-		const nouns = ternas.flatMap((t) => TERMS.map((id) => t.terms[id]));
-		const forms = new Set(nouns.flatMap((n: Noun) => [n.sg, n.pl]));
-		for (const form of forms) {
-			const pattern = asWord(form);
-			const hit = texts.find((text) => pattern.test(text));
-			expect(hit, `«${form}» in: ${hit}`).toBeUndefined();
 		}
 	});
 });

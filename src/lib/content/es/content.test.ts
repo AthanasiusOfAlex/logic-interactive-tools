@@ -1,19 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { othersOf, SPECIES, type Species } from '../../logic/proposition';
 import { infer, MATERIAS, type RuleId, type TruthValue } from '../../logic/square';
+import { stringsIn } from '../testing/texts';
 import { cuadro } from './cuadro';
 import { sentence } from './grammar';
 import { terminos } from './terminos';
-
-/** Every string reachable in a value, with its path, skipping functions. */
-function stringsIn(value: unknown, path = ''): [string, string][] {
-	if (typeof value === 'string') return [[path, value]];
-	if (Array.isArray(value)) return value.flatMap((item, i) => stringsIn(item, `${path}[${i}]`));
-	if (value !== null && typeof value === 'object') {
-		return Object.entries(value).flatMap(([key, item]) => stringsIn(item, `${path}.${key}`));
-	}
-	return [];
-}
 
 function expectClean(text: string, where: string) {
 	expect(text, where).not.toBe('');
@@ -24,12 +15,6 @@ function expectClean(text: string, where: string) {
 const VALUES: readonly TruthValue[] = ['V', 'F'];
 
 describe('terminos', () => {
-	it('has unique ids in lowercase kebab-case without accents', () => {
-		const ids = terminos.map((pair) => pair.id);
-		expect(new Set(ids).size).toBe(ids.length);
-		for (const id of ids) expect(id).toMatch(/^[a-z]+(-[a-z]+)*$/);
-	});
-
 	it('has exactly ten pairs of each materia', () => {
 		for (const materia of MATERIAS) {
 			expect(terminos.filter((pair) => pair.materia === materia).length, materia).toBe(10);

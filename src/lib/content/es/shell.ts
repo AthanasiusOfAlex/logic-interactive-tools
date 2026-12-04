@@ -123,7 +123,8 @@ export const es = {
 	app: {
 		name: 'Lógica interactiva',
 		skipToContent: 'Saltar al contenido',
-		navLabel: 'Herramientas'
+		navLabel: 'Herramientas',
+		langLabel: 'Idioma'
 	},
 	home: {
 		eyebrow: 'Lógica aristotélica',

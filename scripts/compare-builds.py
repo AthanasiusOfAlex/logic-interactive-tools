@@ -12,11 +12,23 @@ The gate of a refactor that must leave the Spanish pages as they are
     git worktree remove --force <dir>
     npm run build && python3 scripts/compare-builds.py <ref> build
 
-usage: compare-builds.py <dir-a> <dir-b>
+With --ignore-markers the comments by which Svelte finds its blocks when it
+hydrates (`<!--[-->`, `<!--[-1-->`, `<!--]-->`, `<!---->`) are left out too: a
+block that renders nothing, like the language switcher while there is one
+language, leaves only those behind (and, between two tags, the white space
+beside them), and a student cannot see them.
+
+usage: compare-builds.py [--ignore-markers] <dir-a> <dir-b>
 """
 import pathlib, re, sys, difflib
 
+args = [x for x in sys.argv[1:] if x != '--ignore-markers']
+IGNORE_MARKERS = len(args) != len(sys.argv[1:])
+
 def norm(html):
+    if IGNORE_MARKERS:
+        html = re.sub(r'(?<=>)\s*(?:<!--(?:\[!?-?\d*|\])?-->\s*)+(?=<)', '', html)  # between two tags, with the white space beside them
+        html = re.sub(r'<!--(?:\[!?-?\d*|\])?-->', '', html)
     html = re.sub(r'_app/immutable/(entry|chunks|nodes|assets)/[^"\'\s)]+', r'_app/immutable/\1/X', html)
     html = re.sub(r'svelte-[a-z0-9]+', 'svelte-X', html)
     html = re.sub(r'__sveltekit_\w+', '__sveltekit_X', html)
@@ -28,7 +40,7 @@ def norm(html):
     rest = [l for l in lines if 'rel="modulepreload"' not in l]
     return rest, len(preloads)
 
-a, b = map(pathlib.Path, sys.argv[1:3])
+a, b = map(pathlib.Path, args[:2])
 fa = sorted(p.relative_to(a) for p in a.rglob('*.html'))
 fb = sorted(p.relative_to(b) for p in b.rglob('*.html'))
 print(f'{len(fa)} pages in {a.name}, {len(fb)} in {b.name}')

@@ -13,10 +13,22 @@ export type Lang = (typeof ALL_LANGS)[number];
 export const DEFAULT_LANG: Lang = 'es';
 
 /**
- * The languages that are built and offered. A language is released by adding
- * it here; nothing else needs to change.
+ * The languages that are released. A language is released by adding it here;
+ * nothing else needs to change.
  */
-export const LANGS: readonly Lang[] = ['es'];
+const RELEASED: readonly Lang[] = ['es'];
+
+/**
+ * `npm run dev:pseudo`: the dev server offers every language, and shows the
+ * ones that are not written yet in the pseudo-language
+ * (content/testing/pseudo.ts). Never in a build. (`import.meta.env` is absent
+ * when `vite.config.ts` reads this file, hence the cast.)
+ */
+const env = (import.meta as { env?: { DEV?: boolean; VITE_PSEUDO?: string } }).env;
+export const PSEUDO: boolean = env?.DEV === true && env.VITE_PSEUDO === '1';
+
+/** The languages that are built and offered. */
+export const LANGS: readonly Lang[] = PSEUDO ? ALL_LANGS : RELEASED;
 
 export type RouteKey =
 	| ''
@@ -149,13 +161,22 @@ function isPrefix(value: string | undefined): value is Lang {
 	return (ALL_LANGS as readonly string[]).includes(value ?? '') && value !== DEFAULT_LANG;
 }
 
+/** A path that no route answers. */
+export const NO_PAGE = '/-';
+
 /**
  * For `reroute`: the internal route path of a public path of a non-default
  * language, or `undefined` for everything else. Never throws.
+ *
+ * A path under the prefix of a language that is no page of it goes nowhere:
+ * otherwise `/en/cuadro/construir`, an internal path, would show the page.
  */
 export function internalPath(pathname: string, langs: readonly Lang[] = LANGS): string | undefined {
 	const parsed = parsePath(pathname, langs);
-	if (parsed === null || parsed.lang === DEFAULT_LANG) return undefined;
+	if (parsed === null) {
+		return isLang(pathname.split('/')[1], prefixedLangs(langs)) ? NO_PAGE : undefined;
+	}
+	if (parsed.lang === DEFAULT_LANG) return undefined;
 	const internal = paths[parsed.key][DEFAULT_LANG];
 	return internal === '' ? `/${parsed.lang}` : `/${parsed.lang}/${internal}`;
 }

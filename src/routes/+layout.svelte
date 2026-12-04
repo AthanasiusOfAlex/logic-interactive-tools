@@ -16,6 +16,12 @@
 	const { content } = data;
 	setContent(content);
 	const { shell } = content;
+
+	// The page that answers an unknown address is built once, in Spanish, and
+	// served under every prefix: the document takes the language of its path.
+	$effect(() => {
+		document.documentElement.lang = data.lang;
+	});
 </script>
 
 <div class="shell">

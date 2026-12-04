@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	ALL_LANGS,
 	LANGS,
+	NO_PAGE,
 	ROUTE_KEYS,
 	internalPath,
 	langOf,
@@ -73,8 +74,15 @@ describe('internalPath', () => {
 		expect(internalPath('/en', ALL_LANGS)).toBe('/en');
 	});
 
+	it('sends a path that is no page of its language nowhere', () => {
+		for (const p of ['/en/cuadro/construir', '/en/nope', '/it/square/build', '/en/square/build/x'])
+			expect(internalPath(p, ALL_LANGS)).toBe(NO_PAGE);
+		expect(internalPath('/it/quadrato', ['es', 'en'])).toBeUndefined();
+		expect(parsePath(NO_PAGE, ALL_LANGS)).toBeNull();
+	});
+
 	it('leaves everything else alone', () => {
-		for (const p of ['/cuadro', '/en/cuadro/construir', '/xx/cuadro', '/_app/immutable/x.js', ''])
+		for (const p of ['/cuadro', '/xx/cuadro', '/_app/immutable/x.js', '/english', ''])
 			expect(internalPath(p, ALL_LANGS)).toBeUndefined();
 	});
 

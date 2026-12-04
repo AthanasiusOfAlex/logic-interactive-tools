@@ -1,7 +1,7 @@
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
 import type { RouteId } from '$app/types';
-import { pathFor, type Lang, type RouteKey } from './routes.js';
+import { pathFor, ROUTE_KEYS, type Lang, type RouteKey } from './routes.js';
 
 /**
  * The href of a link. A translated path is not a route id, so it goes through
@@ -33,4 +33,9 @@ export type RoutesCovered = Expect<Equal<KeyOf<RouteId>, RouteKey>>;
 /** The generated route id of a key, to compare with `page.route.id`. */
 export function routeIdOf(key: RouteKey): RouteId {
 	return key === '' ? '/[[lang=lang]]' : `/[[lang=lang]]/${key}`;
+}
+
+/** The key of a generated route id; null where there is no page (the error page). */
+export function keyOf(id: string | null): RouteKey | null {
+	return ROUTE_KEYS.find((key) => routeIdOf(key) === id) ?? null;
 }

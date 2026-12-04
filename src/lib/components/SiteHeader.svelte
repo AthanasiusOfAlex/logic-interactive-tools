@@ -3,6 +3,7 @@
 	import { link, routeIdOf } from '#lib/i18n/links.js';
 	import type { RouteKey } from '#lib/i18n/routes.js';
 	import { useContent } from '#lib/content/context.js';
+	import LanguageSwitcher from './LanguageSwitcher.svelte';
 
 	const { shell } = useContent();
 
@@ -28,6 +29,7 @@
 				{/each}
 			</ul>
 		</nav>
+		<LanguageSwitcher />
 	</div>
 </header>
 
@@ -43,13 +45,14 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
 		column-gap: var(--space-5);
 	}
 
 	.wordmark {
 		display: inline-flex;
 		align-items: center;
+		/* The navigation, and the languages after it, go to the far side. */
+		margin-inline-end: auto;
 		min-height: var(--tap);
 		font-family: var(--font-serif);
 		font-size: var(--text-lg);
@@ -96,6 +99,8 @@
 
 	@media (max-width: 34rem) {
 		nav {
+			/* Under the wordmark; the languages stay beside it, on the first line. */
+			order: 1;
 			flex-basis: 100%;
 			/* Line the first link's text up with the wordmark above it. */
 			margin-inline-start: calc(-1 * var(--space-1));

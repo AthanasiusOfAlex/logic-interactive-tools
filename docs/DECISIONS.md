@@ -286,7 +286,7 @@ The user's decisions (2026-12-03):
 - **The term banks** are translated as they stand, and changed wherever something fits the new language better.
 - **Addresses:** Spanish stays at the root; English and Italian under a prefix, with translated paths (`/en/square/build`, `/it/quadrato/costruire`).
 - **English propositions are plural throughout**, with letters and with nouns: «All S are P», «No S are P», «Some S are P», «Some S are not P»; «All whales are mammals», «No whales are fish». No article is then needed on a predicate noun.
-- **The names of the moods are the course's in every language** (Bamalip, Camenes, Dimatis, Fesapo, Fresison), not the Bramantip and Dimaris of English textbooks.
+- **The names of the moods are the course's in every language** (Bamalip, Camenes, Dimaris, Fesapo, Fresison), not the Bramantip and Dimatis of some English textbooks. (Corrected on 2026-12-04: this line had Dimatis and Dimaris the wrong way round; the course and the app say Dimaris.)
 - **The references to the course keep the same unit numbers** in every language («Unit 3 · 3.5», «Unità 3 · 3.5»).
 
 The arbiter's choices, approved with the plan:
@@ -360,6 +360,18 @@ The contract by the arbiter; the factory and the plain module by an Opus subagen
 - **The messages of the resolution are not shared**: they are written anew for each language, as planned (their sentences are composed in ways that do not carry over).
 - **`components/term-prose.ts`** (`splitProse(source, lexicon, locale)`) is the splitting of a message into its terms, out of `TermProse.svelte`, now with tests. It finds a noun by its two forms; whether that is enough for Italian and English is settled with their banks (M4).
 - **`CLAUDE.md`** now describes the content per language, `useContent()`, the routes under the language parameter and the rule on links.
+
+## 2026-12-04 — Shell of the languages (Phase 4, M3)
+
+The user chose the place of the switcher (the header, at the right of the navigation); the rest are the arbiter's choices.
+
+- **The language switcher** (`components/LanguageSwitcher.svelte`, in `SiteHeader`) is a second `<nav>` after the tools: one short link for each language of `LANGS` (ES, EN, IT), each with `lang`, `hreflang`, its name in itself as `aria-label` («Español», «English», «Italiano»; `content/shared/languages.ts`, the same on every page) and `data-sveltekit-reload`; the language of the page has `aria-current="true"` and the underline of the current tool. A link goes to the same page in the other language (`keyOf(page.route.id)` in `i18n/links.ts`), and from the error page to that language's home. A hairline sets it apart from the tools; under 34rem it stays on the first line beside the wordmark and the tools go below (by `order`, so the focus goes to the tools first there). Its label for a screen reader is `shell.app.langLabel` («Idioma»).
+- **With one language it renders nothing**, so the Spanish pages are as they were until a language is released. Svelte still leaves the markers of an empty block in the HTML, which a student cannot see: `scripts/compare-builds.py --ignore-markers` leaves them out, and with it the pages equal those of `main`.
+- **Nothing is remembered about the language** (as planned): the address carries it, and the switcher is the only way from one to another.
+- **A path under a language's prefix that is no page of that language answers 404** (`NO_PAGE` in `internalPath`): without it `/en/cuadro/construir`, the internal path, would show the page in the browser.
+- **The document takes the language of its path** (`document.documentElement.lang` in the root layout): `404.html` is built once with `lang="es"` and served under every prefix. The error page already had its text from the content of that language (M2b).
+- **A pseudo-language for the dev server** (`npm run dev:pseudo`, port 5174 as `pseudo` in `.claude/launch.json`): `VITE_PSEUDO=1` makes `LANGS` the three languages on the dev server only (`PSEUDO` in `routes.ts`; a build ignores it and carries none of its code), and a language that is not written yet is shown as the Spanish with every text in square brackets (`content/testing/pseudo.ts`; ids, the locale and the banks kept). What shows without brackets bypasses the content. It is also how the switcher is seen before a language exists.
+- **The checks of a bank that hold in every language** are in `content/testing/bank.ts` (`describeBanks(content, options)`), the harvesters of every message in `content/testing/texts.ts`, and `content/parity.test.ts` holds every other bundle against the Spanish (today the pseudo-language alone). A generic bank needs at least eight pairs of each materia (the Spanish keeps its ten) and may have capitals only where the language asks for them (English: «Greeks»).
 
 ## Open, for later phases
 
