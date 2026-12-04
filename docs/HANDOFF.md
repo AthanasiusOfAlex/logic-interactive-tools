@@ -1,6 +1,6 @@
 # Handoff
 
-**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Draft the Italian and English messages (M5)" (see `git log -1`)
+**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Take the sign away from the odd and the even numbers" (see `git log -1`)
 
 ## Where we are
 
@@ -153,7 +153,7 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - Compared with the build before the change (`cmp.py` in the scratchpad; it normalises asset hashes, node numbers, the order of the preloads, the CSS scope hashes, which change with the paths of the route files, and the build id): the fourteen HTML files are equal, the `href` values untouched.
   - The subagent's trial with `LANGS = ['es', 'en', 'it']` (reverted): 40 pages; `build/en/square/build.html` with `lang="en"` and links to `../../en/square`; the Spanish pages unchanged.
   - Checked in the pane on the production build: the home page, the hubs and an exercise of the square and of the resolution by clicks (the tool marked current on its hub and its pages, the back links, navigation inside one document), `/en` and `/en/square` 404, the error page; no console errors.
-- **Phase 4, the vocabulary approved** (2026-12-04): the user approved all the vocabulary of `GLOSSARY.md`. The arbiter takes that to cover the translated paths, which are in the glossary (`DECISIONS.md`, "Glossary"); the user was told so.
+- **Phase 4, the vocabulary approved** (2026-12-04): the user approved all the vocabulary of `GLOSSARY.md`. The translated paths, which are in the glossary, were approved by the user the same day.
 - **Phase 4, M2b Content per language** (2026-12-04). The move, the contract, the bundle and the loader by the arbiter; `useContent()` in the importers by four Sonnet subagents on disjoint files (the shell, the square, the reduction with the shared components of the syllogism, the resolution), each diff read. `npm run verify` passes with 1333 tests. The choices are in `DECISIONS.md` ("Content per language").
   - `src/lib/content/es/`: the Spanish files, moved (`es.ts` is now `es/shell.ts`), with their tests; `es/index.ts` assembles the bundle `es: Content`.
   - `src/lib/content/types.ts`: `Content` (`locale`, `shell`, `progreso`, `cuadro`, `silogismo`, `reduccion`, `resolucion`, `terminos`, `ternas`); the tables derived from the Spanish (`Widen`), `Cuadro` with its relations and rules written out, `SyllogismWording`, `ReduccionMessages`, `ResolucionMessages`; and the shared types that the Spanish modules used to declare (`ToolText`, `ModeText`, `RelationText`, `PropositionParts`, `LegendEntry`, `OperationFeedback`, `Question`, `QuestionId`, `TermMark`, …).
@@ -199,7 +199,7 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - `src/lib/content/it/`: `nouns.ts` (by the arbiter: `ItalianNoun` with its gender, `ItalianPair`, `ItalianTriple`, the guards `italianNoun` and `italianPair`, and the quantifiers by the sound that follows, `tutti`, `nessun`, `alcuni`), `grammar.ts` (`SquareGrammar`), `silogismo.ts` (the wording of the syllogism, the same exports as `es/silogismo.ts`), `terminos.ts` (30 pairs, 10 of each materia), `ternas.ts` (39 triples), each with its test.
   - `src/lib/content/en/`: `nouns.ts` (`EnglishNoun`, `EnglishPair` with one predicate string, the guard `englishPair`), `grammar.ts`, `silogismo.ts`, `terminos.ts` (30 pairs), `ternas.ts` (39 triples), each with its test.
   - `src/lib/content/testing/bank.ts` is three functions: `describePairs(terminos, grammar)`, `describeTriples(ternas, { capitals })` (with the settings of the resolution) and `describeBankWording(content, nonsense)` (the two scans of the fixed wording, which need a whole bundle). The Spanish calls the three; Italian and English call the first two, and the third from M5.
-  - `src/lib/content/es/ternas.ts`: «número positivo» for «número negativo» in three triples (positivo-impar-racional, positivo-par-impar, positivo-entero-par).
+  - `src/lib/content/es/ternas.ts`: «número positivo» for «número negativo» in three triples (positivo-impar-racional, positivo-par-impar, positivo-entero-par). Later the same day the first two gave way to mascota-gato-felino and astro-satélite-estrella, in the three languages, so that no premise sets the odd or the even numbers beside a sign (`DECISIONS.md`, "Three answers of the user after the M5 draft").
   - The review file `docs/review/m4-banks.md` (commit 498de51) is deleted: the bank files are the record.
 
 ## In progress
@@ -222,10 +222,8 @@ The live URL is deliberately **not written anywhere in this repository**: the re
 ## Waiting on the user
 
 - **The wording of the Italian and the English (M5):** `docs/review/m5-wording.md`, with the points listed in `DECISIONS.md` (M5, last item). To read it in the app: `npm run dev:pseudo`.
-- **The odd and even numbers, if the user wants more:** with «positive number» beside them a given premise can still read «Algunos números impares no son números positivos». Removing that too means two new triples in each bank (`DECISIONS.md`, M4, answer 7).
+- **In `../logic-mooc`, for the user to commit:** the notes now name the «menor ilícito» (4.4 §2 and item 5, 4.2 §6, 5.5), amended in the working tree on 2026-12-04 with the user's leave. Item 6 of notes 4.4 says «todo satélite es un cuerpo celeste»; the new triple astro-satélite-estrella takes the satellites we launch for satellites too (told to the user).
 - **The look of the switcher:** shown on 2026-12-04 (ES · EN · IT at the right of the header); the user may still ask for changes. To see it: `npm run dev:pseudo`.
-- Whether notes 4.4 of the course (`../logic-mooc`) are to be amended to name the «menor ilícito».
-- If the user meant their approval of the vocabulary for the terms only: the translated paths of `GLOSSARY.md` («Addresses»).
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas

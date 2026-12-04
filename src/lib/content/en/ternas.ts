@@ -73,6 +73,7 @@ const bee = noun('bee', 'bees');
 const bird = noun('bird', 'birds');
 const butterfly = noun('butterfly', 'butterflies');
 const carnivore = noun('carnivore', 'carnivores');
+const cat = noun('cat', 'cats');
 const cobra = noun('cobra', 'cobras');
 const feline = noun('feline', 'felines');
 const fish = noun('fish', 'fish');
@@ -86,6 +87,8 @@ const lion = noun('lion', 'lions');
 const mammal = noun('mammal', 'mammals');
 const mollusk = noun('mollusk', 'mollusks');
 const octopus = noun('octopus', 'octopuses');
+// Some cats are no one's pet, and some pets are birds or fish.
+const pet = noun('pet', 'pets');
 const reptile = noun('reptile', 'reptiles');
 const seaAnimal = noun('sea animal', 'sea animals');
 const snake = noun('snake', 'snakes');
@@ -119,10 +122,10 @@ const rectangle = noun('rectangle', 'rectangles');
 const sphere = noun('sphere', 'spheres');
 const triangle = noun('triangle', 'triangles');
 
-// Numbers. The odd and the even numbers stand beside the positive ones, never
-// beside the negative ones: no student should have to ask whether −3 is odd
-// (the author, 2026-12-04). A positive number need not be whole (1/2), nor
-// rational (√2).
+// Numbers. No premise sets the odd or the even numbers beside a sign: no
+// student should have to ask whether −3 is odd (the author, 2026-12-04). The
+// positive numbers meet the even ones only in a conclusion, which says nothing
+// of a negative number. A positive number need not be whole (1/2).
 const evenNumber = noun('even number', 'even numbers');
 const integer = noun('integer', 'integers');
 const naturalNumber = noun('natural number', 'natural numbers');
@@ -136,6 +139,8 @@ const rationalNumber = noun('rational number', 'rational numbers');
 const celestialBody = noun('celestial body', 'celestial bodies');
 const comet = noun('comet', 'comets');
 const planet = noun('planet', 'planets');
+// The moons are celestial bodies; the satellites we launch are not.
+const satellite = noun('satellite', 'satellites');
 const star = noun('star', 'stars');
 
 // ----- the triples -------------------------------------------------------------------
@@ -161,7 +166,7 @@ export const ternas: readonly EnglishTriple[] = [
 	triple(bat, bird, sparrow, 'apart', 'contains', 'apart'),
 
 	// overlaps/within/overlaps: M in P, S across both. Darii, Datisi.
-	triple(positiveNumber, oddNumber, rationalNumber, 'overlaps', 'within', 'overlaps'),
+	triple(pet, cat, feline, 'overlaps', 'within', 'overlaps'),
 	triple(seaAnimal, mammal, vertebrate, 'overlaps', 'within', 'overlaps'),
 	triple(carnivore, reptile, vertebrate, 'overlaps', 'within', 'overlaps'),
 	triple(herbivore, insect, invertebrate, 'overlaps', 'within', 'overlaps'),
@@ -188,10 +193,10 @@ export const ternas: readonly EnglishTriple[] = [
 	// Ferio, Festino, Ferison, Fresison.
 	triple(invertebrate, seaAnimal, butterfly, 'overlaps', 'apart', 'contains'),
 	triple(aquaticAnimal, reptile, whale, 'overlaps', 'apart', 'contains'),
+	triple(celestialBody, satellite, star, 'overlaps', 'apart', 'contains'),
 
 	// overlaps/apart/overlaps: M and P apart, S across both.
 	// Ferio, Festino, Ferison, Fresison.
-	triple(positiveNumber, evenNumber, oddNumber, 'overlaps', 'apart', 'overlaps'),
 	triple(seaAnimal, mammal, fish, 'overlaps', 'apart', 'overlaps'),
 
 	// contains/contains/contains: P in M, M in S. Baroco, Disamis, Bocardo, Bamalip.

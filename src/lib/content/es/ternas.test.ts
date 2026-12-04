@@ -51,7 +51,7 @@ describe('for review', () => {
 		console.log(`\n=== The bank (${ternas.length}) ===\n${lines.join('\n')}\n`);
 		const animals = ternas.filter((t) =>
 			nounsOf(t).some((n) =>
-				/animal|mamífero|vertebrado|insecto|reptil|pez|herbívoro|carnívoro|pájaro|molusco/.test(
+				/animal|mamífero|vertebrado|insecto|reptil|pez|herbívoro|carnívoro|pájaro|molusco|mascota/.test(
 					n.sg
 				)
 			)

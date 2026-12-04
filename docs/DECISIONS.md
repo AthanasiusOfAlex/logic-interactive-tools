@@ -408,6 +408,16 @@ Drafted by four Opus subagents from one common brief and reviewed by the arbiter
   8. The Italian as drafted: «sfere rotonde», «corpi rotondi» (the school name of the solids of revolution), «animale volante».
 - **Capitals**: the triples of the three languages are lower case (`describeTriples(…, { capitals: false })`; the option is there for a language that would need them). Of the pairs, only the English has capitals, where English requires them (Athenians, Greeks).
 
+## 2026-12-04 — Three answers of the user after the M5 draft
+
+- **The odd and the even numbers meet no sign in a premise** (the user: «your proposal is fine»). Two triples of each bank are replaced, in the three languages; this changes the Spanish bank again, with the user's leave.
+  - positivo-impar-racional gives way to **mascota-gato-felino** (overlaps/within/overlaps; Darii, Datisi): `pet-cat-feline`, `animale-domestico-gatto-felino`. Italian has no one word for a pet: «animale domestico» is the pet and the tame animal alike, and it stands only beside nouns of which both readings say the same.
+  - positivo-par-impar gives way to **astro-satélite-estrella** (overlaps/apart/contains; Ferio, Festino, Ferison, Fresison): `celestial-body-satellite-star`, `corpo-celeste-satellite-stella`. Not a second triple about pets, because the English bank would then be more than half about animals. The tag says that not every satellite is an «astro» (the ones we launch are not); item 6 of notes 4.4 says «todo satélite es un cuerpo celeste», of the natural ones. No sentence the app shows decides between the two readings (it says «Algunos satélites son astros», «Ningún satélite es estrella»): told to the user.
+  - positivo-entero-par stays: its premises set the positive numbers beside the integers, and only its conclusion sets them beside the even ones («Algunos números positivos no son números pares»), which asks nothing about a negative number. Every proposition the three triples can show was printed and read.
+  - The counts of the animals in the tests now know «mascota» and «pet»: 18, 18 and 19 of 39.
+- **The course notes name the «menor ilícito»** (the user: «you may harmonize them»). In the working tree of `../logic-mooc`, not committed there: notes 4.4 §2 («Ampliar el término menor *S* es el «menor ilícito», y se evita con solo seguir el paso 4…», the app's sentence) and the feedback of its item 5; notes 4.2 §6, rule 4 («el «mayor ilícito» o el «menor ilícito», según el extremo que se amplíe»); and notes 5.5, which said «ilícito mayor / ilícito menor» and now has the order of the rest of the course.
+- **The translated paths are approved** (the user: «that is fine»), as `GLOSSARY.md` gives them.
+
 ## 2026-12-04 — Messages, Italian and English (Phase 4, M5)
 
 Drafted by six Opus subagents (for each language: the shell with the progress and the square; the reduction; the resolution) from one common brief, and reviewed by the arbiter. **The wording waits for the user's approval** (`docs/review/m5-wording.md`); what the user changes is recorded here when M5 closes.

@@ -68,6 +68,9 @@ const triple = (
 // Animals. «Uccello» is every bird: Italian has no second word, as the
 // Spanish has «ave» beside «pájaro».
 const animale = noun('animale', 'animali', 'm');
+// «Animale domestico» is the pet and the tame animal alike; it stands only
+// beside nouns of which both readings say the same (the wild cat, the lion).
+const animaleDomestico = noun('animale domestico', 'animali domestici', 'm');
 const animaleAcquatico = noun('animale acquatico', 'animali acquatici', 'm');
 const animaleMarino = noun('animale marino', 'animali marini', 'm');
 const animaleVolante = noun('animale volante', 'animali volanti', 'm');
@@ -122,10 +125,10 @@ const sfera = noun('sfera', 'sfere', 'f');
 const solido = noun('solido', 'solidi', 'm');
 const triangolo = noun('triangolo', 'triangoli', 'm');
 
-// Numbers. The odd and the even numbers stand beside the positive ones, never
-// beside the negative ones: no student should have to ask whether −3 is odd
-// (the author, 2026-12-04). A positive number need not be whole (1/2), nor
-// rational (√2).
+// Numbers. No premise sets the odd or the even numbers beside a sign: no
+// student should have to ask whether −3 is odd (the author, 2026-12-04). The
+// positive numbers meet the even ones only in a conclusion, which says nothing
+// of a negative number. A positive number need not be whole (1/2).
 const numeroDispari = noun('numero dispari', 'numeri dispari', 'm');
 const numeroIntero = noun('numero intero', 'numeri interi', 'm');
 const numeroNaturale = noun('numero naturale', 'numeri naturali', 'm');
@@ -137,6 +140,8 @@ const numeroRazionale = noun('numero razionale', 'numeri razionali', 'm');
 // The sky.
 const corpoCeleste = noun('corpo celeste', 'corpi celesti', 'm');
 const pianeta = noun('pianeta', 'pianeti', 'm');
+// The moons are celestial bodies; the satellites we launch are not.
+const satellite = noun('satellite', 'satelliti', 'm');
 const stella = noun('stella', 'stelle', 'f');
 
 // ----- the triples -------------------------------------------------------------------
@@ -162,7 +167,7 @@ export const ternas: readonly ItalianTriple[] = [
 	triple(pipistrello, uccello, passero, 'apart', 'contains', 'apart'),
 
 	// overlaps/within/overlaps: M in P, S across both. Darii, Datisi.
-	triple(numeroPositivo, numeroDispari, numeroRazionale, 'overlaps', 'within', 'overlaps'),
+	triple(animaleDomestico, gatto, felino, 'overlaps', 'within', 'overlaps'),
 	triple(animaleMarino, mammifero, vertebrato, 'overlaps', 'within', 'overlaps'),
 	triple(predatore, rettile, vertebrato, 'overlaps', 'within', 'overlaps'),
 	triple(erbivoro, insetto, invertebrato, 'overlaps', 'within', 'overlaps'),
@@ -189,10 +194,10 @@ export const ternas: readonly ItalianTriple[] = [
 	// Ferio, Festino, Ferison, Fresison.
 	triple(invertebrato, animaleMarino, farfalla, 'overlaps', 'apart', 'contains'),
 	triple(animaleAcquatico, rettile, balena, 'overlaps', 'apart', 'contains'),
+	triple(corpoCeleste, satellite, stella, 'overlaps', 'apart', 'contains'),
 
 	// overlaps/apart/overlaps: M and P apart, S across both.
 	// Ferio, Festino, Ferison, Fresison.
-	triple(numeroPositivo, numeroPari, numeroDispari, 'overlaps', 'apart', 'overlaps'),
 	triple(animaleMarino, mammifero, pesce, 'overlaps', 'apart', 'overlaps'),
 
 	// contains/contains/contains: P in M, M in S. Baroco, Disamis, Bocardo, Bamalip.
