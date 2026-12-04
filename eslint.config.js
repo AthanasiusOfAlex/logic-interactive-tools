@@ -40,6 +40,10 @@ export default defineConfig(
 	{
 		// Override or add rule settings here, such as:
 		// 'svelte/button-has-type': 'error'
-		rules: {}
+		rules: {
+			// Every link takes its href from `link()` / `href()` in `#lib/i18n/links`,
+			// which calls `resolve()`; the rule only sees a `resolve()` written in the template.
+			'svelte/no-navigation-without-resolve': ['error', { ignoreLinks: true }]
+		}
 	}
 );

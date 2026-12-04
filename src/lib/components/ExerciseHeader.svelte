@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { link } from '#lib/i18n/links.js';
 	import { es } from '#lib/content/es.js';
 	import { cuadro } from '#lib/content/cuadro.js';
 
@@ -21,7 +21,7 @@
 </script>
 
 <header class="intro">
-	<a class="eyebrow back" href={resolve('/cuadro')}>{es.cuadro.heading}</a>
+	<a class="eyebrow back" href={link('cuadro')}>{es.cuadro.heading}</a>
 	<h1>{title}</h1>
 	<p class="lead">{instructions}</p>
 	{#if termsMode && onterms}

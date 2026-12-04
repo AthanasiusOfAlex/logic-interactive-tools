@@ -181,10 +181,10 @@ describe('the static strings', () => {
 		for (const id of CONDITIONS) {
 			expect(algoritmo.conditions.explanation[id], id).toMatch(/\(ley \d\)/);
 		}
-		expect(resolucionModes.map((m) => m.href)).toEqual([
-			'/resolucion/guiada',
-			'/resolucion/resolver',
-			'/resolucion/algoritmo'
+		expect(resolucionModes.map((m) => m.route)).toEqual([
+			'resolucion/guiada',
+			'resolucion/resolver',
+			'resolucion/algoritmo'
 		]);
 	});
 });

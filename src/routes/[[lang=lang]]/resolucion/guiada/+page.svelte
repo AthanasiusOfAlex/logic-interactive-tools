@@ -147,7 +147,7 @@
 
 <div class="page">
 	<PageIntro
-		back={{ href: '/resolucion', label: tool.short }}
+		back={{ route: 'resolucion', label: tool.short }}
 		title={guiada.title}
 		lead={guiada.lead}
 	/>

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { localizedEntries } from './src/lib/i18n/routes.ts';
 
 export default defineConfig({
 	plugins: [
@@ -12,7 +13,10 @@ export default defineConfig({
 			},
 			// 404.html makes Cloudflare answer unknown URLs with a real 404
 			// instead of falling back to the home page.
-			adapter: adapter({ fallback: '404.html' })
+			adapter: adapter({ fallback: '404.html' }),
+			// '*' is every page reachable by links; the translated paths are not
+			// linked from a Spanish page, so they are listed.
+			prerender: { entries: ['*', ...localizedEntries()] }
 		})
 	],
 	test: {

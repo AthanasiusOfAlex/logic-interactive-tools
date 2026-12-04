@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { link } from '#lib/i18n/links.js';
 	import { es } from '#lib/content/es.js';
 
 	let { eyebrow, title }: { eyebrow: string; title: string } = $props();
@@ -10,7 +10,7 @@
 	<h1>{title}</h1>
 	<p class="pill">{es.placeholder.heading}</p>
 	<p class="body">{es.placeholder.body}</p>
-	<a class="back" href={resolve('/')}><span aria-hidden="true">←</span> {es.placeholder.back}</a>
+	<a class="back" href={link('')}><span aria-hidden="true">←</span> {es.placeholder.back}</a>
 </section>
 
 <style>

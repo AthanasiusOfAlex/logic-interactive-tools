@@ -97,7 +97,7 @@
 
 <div class="page">
 	<PageIntro
-		back={{ href: '/reduccion', label: tool.short }}
+		back={{ route: 'reduccion', label: tool.short }}
 		title={modos.title}
 		lead={modos.intro}
 	/>

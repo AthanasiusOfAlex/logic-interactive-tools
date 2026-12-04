@@ -1,12 +1,11 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
-	import type { RouteId } from '$app/types';
+	import { link } from '#lib/i18n/links.js';
 	import { es, type ModeText } from '#lib/content/es.js';
 
 	let { mode }: { mode: ModeText<string> } = $props();
 </script>
 
-<a class="card" class:quiet={!mode.available} href={resolve(mode.href as RouteId)}>
+<a class="card" class:quiet={!mode.available} href={link(mode.route)}>
 	<span class="text">
 		<h3>{mode.title}</h3>
 		<p>{mode.description}</p>

@@ -1,26 +1,25 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { resolve } from '$app/paths';
-	import type { RouteId } from '$app/types';
+	import { link, routeIdOf } from '#lib/i18n/links.js';
+	import type { RouteKey } from '#lib/i18n/routes.js';
 	import { es, tools } from '#lib/content/es.js';
 
-	function isCurrent(href: string): boolean {
-		const path = page.url.pathname;
-		return path === href || path.startsWith(href + '/');
+	// A tool is current on its hub and on its sub-pages.
+	function isCurrent(route: RouteKey): boolean {
+		const id = page.route.id;
+		const tool = routeIdOf(route);
+		return id === tool || (id?.startsWith(tool + '/') ?? false);
 	}
 </script>
 
 <header>
 	<div class="bar">
-		<a class="wordmark" href={resolve('/')}>{es.app.name}</a>
+		<a class="wordmark" href={link('')}>{es.app.name}</a>
 		<nav aria-label={es.app.navLabel}>
 			<ul>
 				{#each tools as tool (tool.id)}
 					<li>
-						<a
-							href={resolve(tool.href as RouteId)}
-							aria-current={isCurrent(tool.href) ? 'page' : undefined}
-						>
+						<a href={link(tool.route)} aria-current={isCurrent(tool.route) ? 'page' : undefined}>
 							{tool.short}
 						</a>
 					</li>

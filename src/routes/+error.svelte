@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { resolve } from '$app/paths';
+	import { link } from '#lib/i18n/links.js';
 	import { es } from '#lib/content/es.js';
 
 	const notFound = $derived(page.status === 404);
@@ -15,7 +15,7 @@
 	<p class="eyebrow">{page.status}</p>
 	<h1>{title}</h1>
 	<p class="body">{notFound ? es.error.notFoundBody : es.error.otherBody}</p>
-	<a class="back" href={resolve('/')}><span aria-hidden="true">←</span> {es.error.back}</a>
+	<a class="back" href={link('')}><span aria-hidden="true">←</span> {es.error.back}</a>
 </section>
 
 <style>

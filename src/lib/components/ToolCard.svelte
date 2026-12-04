@@ -1,13 +1,12 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
-	import type { RouteId } from '$app/types';
+	import { link } from '#lib/i18n/links.js';
 	import { es, type ToolText } from '#lib/content/es.js';
 	import ToolGlyph from './ToolGlyph.svelte';
 
 	let { tool }: { tool: ToolText } = $props();
 </script>
 
-<a class="card" class:quiet={!tool.available} href={resolve(tool.href as RouteId)}>
+<a class="card" class:quiet={!tool.available} href={link(tool.route)}>
 	<span class="top">
 		<span class="numeral">{tool.numeral}</span>
 		<span class="glyph"><ToolGlyph tool={tool.id} /></span>

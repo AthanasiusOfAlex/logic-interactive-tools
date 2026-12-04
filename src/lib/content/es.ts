@@ -3,11 +3,13 @@
  * Text that belongs to one tool lives in that tool's own file (cuadro.ts, …).
  */
 
+import type { RouteKey } from '#lib/i18n/routes.js';
+
 export type ToolId = 'cuadro' | 'reduccion' | 'resolucion';
 
 export interface ToolText {
 	id: ToolId;
-	href: `/${string}`;
+	route: RouteKey;
 	numeral: string;
 	/** Short name for the navigation bar. */
 	short: string;
@@ -21,7 +23,7 @@ export interface ToolText {
 export const tools: readonly ToolText[] = [
 	{
 		id: 'cuadro',
-		href: '/cuadro',
+		route: 'cuadro',
 		numeral: 'I',
 		short: 'Cuadro',
 		title: 'El cuadro de oposiciones',
@@ -32,7 +34,7 @@ export const tools: readonly ToolText[] = [
 	},
 	{
 		id: 'reduccion',
-		href: '/reduccion',
+		route: 'reduccion',
 		numeral: 'II',
 		short: 'Reducción',
 		title: 'La reducción de los modos imperfectos',
@@ -43,7 +45,7 @@ export const tools: readonly ToolText[] = [
 	},
 	{
 		id: 'resolucion',
-		href: '/resolucion',
+		route: 'resolucion',
 		numeral: 'III',
 		short: 'Resolución',
 		title: 'La resolución de silogismos',
@@ -61,7 +63,7 @@ export type ResolucionModeId = 'guiada' | 'resolver' | 'algoritmo';
 /** A mode of a tool. `Id` defaults to the square's modes, which the existing code relies on. */
 export interface ModeText<Id extends string = CuadroModeId> {
 	id: Id;
-	href: `/${string}`;
+	route: RouteKey;
 	title: string;
 	description: string;
 	available: boolean;
@@ -70,14 +72,14 @@ export interface ModeText<Id extends string = CuadroModeId> {
 export const cuadroModes: readonly ModeText[] = [
 	{
 		id: 'construir',
-		href: '/cuadro/construir',
+		route: 'cuadro/construir',
 		title: 'Construir el cuadro',
 		description: 'A partir de una enunciación, forma las otras tres del cuadro.',
 		available: true
 	},
 	{
 		id: 'inferir',
-		href: '/cuadro/inferir',
+		route: 'cuadro/inferir',
 		title: 'Inferir valores de verdad',
 		description:
 			'Conocido el valor de una enunciación, deduce el de las demás o reconoce que queda indeterminado.',
@@ -85,7 +87,7 @@ export const cuadroModes: readonly ModeText[] = [
 	},
 	{
 		id: 'explorar',
-		href: '/cuadro/explorar',
+		route: 'cuadro/explorar',
 		title: 'Explorar el cuadro',
 		description: 'Consulta las relaciones, sus reglas y los valores de verdad según la materia.',
 		available: true
@@ -95,7 +97,7 @@ export const cuadroModes: readonly ModeText[] = [
 export const reduccionModes: readonly ModeText<ReduccionModeId>[] = [
 	{
 		id: 'directa',
-		href: '/reduccion/directa',
+		route: 'reduccion/directa',
 		title: 'Reducción directa',
 		description:
 			'Lleva cada modo imperfecto a la primera figura convirtiendo y transponiendo sus premisas.',
@@ -103,7 +105,7 @@ export const reduccionModes: readonly ModeText<ReduccionModeId>[] = [
 	},
 	{
 		id: 'absurdum',
-		href: '/reduccion/absurdum',
+		route: 'reduccion/absurdum',
 		title: 'Reducción ad absurdum',
 		description:
 			'Prueba Baroco y Bocardo suponiendo falsa la conclusión hasta llegar a una contradicción.',
@@ -111,7 +113,7 @@ export const reduccionModes: readonly ModeText<ReduccionModeId>[] = [
 	},
 	{
 		id: 'modos',
-		href: '/reduccion/modos',
+		route: 'reduccion/modos',
 		title: 'Los modos',
 		description:
 			'Consulta los diecinueve modos por figura y la reducción de cada uno, paso a paso.',
@@ -122,14 +124,14 @@ export const reduccionModes: readonly ModeText<ReduccionModeId>[] = [
 export const resolucionModes: readonly ModeText<ResolucionModeId>[] = [
 	{
 		id: 'guiada',
-		href: '/resolucion/guiada',
+		route: 'resolucion/guiada',
 		title: 'Resolución guiada',
 		description: 'Halla la conclusión de dos premisas paso a paso, con una pregunta en cada paso.',
 		available: true
 	},
 	{
 		id: 'resolver',
-		href: '/resolucion/resolver',
+		route: 'resolucion/resolver',
 		title: 'Resolver',
 		description:
 			'Forma la conclusión de dos premisas, o reconoce que no la hay y di qué condición falla.',
@@ -137,7 +139,7 @@ export const resolucionModes: readonly ModeText<ResolucionModeId>[] = [
 	},
 	{
 		id: 'algoritmo',
-		href: '/resolucion/algoritmo',
+		route: 'resolucion/algoritmo',
 		title: 'El algoritmo',
 		description:
 			'Consulta los cuatro pasos y las cuatro condiciones, y explora los sesenta y cuatro pares de premisas.',
