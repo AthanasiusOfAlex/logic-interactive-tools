@@ -1,10 +1,10 @@
 # Handoff
 
-**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Plan Phase 4: English and Italian" (see `git log -1`)
+**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Record the glossary answers and M2a" (see `git log -1`)
 
 ## Where we are
 
-**Phase 4 (English and Italian) has begun: M0 and M1 are done; the glossary waits for the user.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students. The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (2026-12-04), the vocabulary in `GLOSSARY.md` (a draft: **no translation is written before the user approves it**). No code of the app has changed on this branch yet.
+**Phase 4 (English and Italian) is under way: M0, M1, M0b and M2a are done.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (2026-12-04, three entries), the vocabulary in `GLOSSARY.md` (its open points are settled). The routes are language-aware; the app is still Spanish only (`LANGS = ['es']`) and its prerendered pages are the same as on `main`.
 
 **Phases 1, 2 and 3 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
@@ -143,28 +143,46 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - `/en/square/build` hydrates and draws its exercise; a click on a link to another translated path navigates inside the same document (the client applies `reroute` too).
   - `/en/cuadro/construir`, `/xx/cuadro`, `/fr` and `/en/nope` answer 404. The page of `/en/nope` is the Spanish error page: the root layout must read the language from the path (M2a, M3).
   - A navigation from an English page to an Italian one inside the same document leaves `<html lang="en">`: hence the full load of the switcher and `document.documentElement.lang` in the root layout.
+- **Phase 4, M0b Glossary** (2026-12-04). The user answered the eight points put to them; the answers are in `DECISIONS.md` ("Glossary") and written into `GLOSSARY.md`. The user has not read the tables of the glossary line by line, nor the translated paths other than `/en/solving`.
+- **Phase 4, M2a Routes** (2026-12-04). By a Sonnet subagent with a brief, reviewed by the arbiter (the diff read; `npm run verify` run again; the builds compared; the site tried in the pane). `npm run verify` passes with 1333 tests. The choices are in `DECISIONS.md` ("Routes under a language").
+  - The thirteen pages are under `src/routes/[[lang=lang]]/`; `+layout.svelte`, `+layout.ts` and `+error.svelte` stay in `src/routes/`.
+  - `src/lib/i18n/routes.ts` (no `$app` imports): `ALL_LANGS`, `Lang`, `DEFAULT_LANG`, `LANGS` (Spanish alone), `RouteKey`, `ROUTE_KEYS`, `paths`, `pathFor`, `parsePath`, `internalPath`, `langOf`, `prefixedLangs`, `localizedEntries`; tested in `routes.test.ts` (round trip, no collisions, equal segment counts, the keys equal to the pages on disk).
+  - `src/lib/i18n/links.ts`: `href(key, lang)`, `link(key)` (the language from `page.data.lang`), `routeIdOf(key)`, and the type `RoutesCovered`, which fails `npm run check` when a page has no paths.
+  - `src/params.ts` (the matcher), `src/hooks.ts` (`reroute`), `src/hooks.server.ts` and `%lang%` in `src/app.html`, `prerender.entries` in `vite.config.ts`, the root `load` (`lang` from the parameter, or from the path for the error page), `App.PageData.lang`.
+  - `es.ts`: `route` in place of `href` in `ToolText` and `ModeText`. `PageIntro` takes `back: { route, label }`. No `resolve('/…')` or `as RouteId` is left outside `links.ts`.
+  - Compared with the build before the change (`cmp.py` in the scratchpad; it normalises asset hashes, node numbers, the order of the preloads, the CSS scope hashes, which change with the paths of the route files, and the build id): the fourteen HTML files are equal, the `href` values untouched.
+  - The subagent's trial with `LANGS = ['es', 'en', 'it']` (reverted): 40 pages; `build/en/square/build.html` with `lang="en"` and links to `../../en/square`; the Spanish pages unchanged.
+  - Checked in the pane on the production build: the home page, the hubs and an exercise of the square and of the resolution by clicks (the tool marked current on its hub and its pages, the back links, navigation inside one document), `/en` and `/en/square` 404, the error page; no console errors.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
 
-Phase 4, M0b: the open points of `GLOSSARY.md` are put to the user.
+Nothing. The working tree is clean after the commit of M2a.
 
 ## Next actions
 
-1. **M0b:** settle the points marked **(open)** in `GLOSSARY.md` with the user, write the answers into the glossary and `DECISIONS.md`, and take the "draft" status off the glossary. The translations (M4, M5) wait for this; the refactor (M2) does not.
-2. **M2a Routes** (Sonnet · medium, with a brief): see `ROADMAP.md`. Start from the spike (`git show 40febac --stat`; its four new files can be taken over and its `git mv` repeated), with Spanish alone in `LANGS`. Then M2b to M2d. The gate after each step is the comparison of the prerendered Spanish pages with a build of `main` (see the Phase 3 gotcha on the scratch worktree).
+1. **M2b Content per language** (`ROADMAP.md`): the arbiter writes `src/lib/content/types.ts` (`Content`: the tables derived from the Spanish bundle with a mapped type that widens literals to `string`; `Shell`, `SquareGrammar`, `SyllogismWording` and the message functions as explicit interfaces) and `content/context.ts` (`setContent`, `useContent`); the move to `content/es/` and `useContent()` in the 54 importers go to Sonnet subagents (medium) on disjoint files: the square, the reduction with the shared components of the syllogism, the resolution, the shell. The root `+layout.ts` returns the bundle beside `lang` (Spanish imported statically). Gate: the build comparison with `main` (`cmp.py`) and the Spanish tests changed only in their imports.
+2. Then M2c (grammar out of `logic/`), M2d (the shared dispatch of the reduction; `CLAUDE.md` brought up to date), M3 (the switcher: show it to the user), M3b (the Spanish «menor ilícito»: wording to the user).
 3. The notes 4.4 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
-- The open points of `GLOSSARY.md`: the English names of the faults ("illicit process", whether to name the illicit minor), «species», «law», the title of the third tool in English, superaltern / subaltern; in Italian the E form with nouns, the elision after «Nessun», «quarta figura», «la parte più debole», «trasporre»; and the translated paths.
+- Nothing blocks M2b to M2d.
+- At M3: where the language switcher goes (the one change to the Spanish pages).
+- At M3b: the Spanish sentences that name the «menor ilícito»; and whether notes 4.4 of the course are to be amended to name it.
+- Whenever they wish: a reading of `GLOSSARY.md` line by line, and of the translated paths.
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas
 
 - **Phase 4:** SvelteKit 3 declares the matchers in one file, `src/params.ts` (`export const params = defineParams({ lang: (p) => … })` from `@sveltejs/kit/params`); a matcher returns the value or `undefined`, not a boolean. There is no `src/params/` directory.
 - **Phase 4:** `reroute` (in `src/hooks.ts`) is also called for the fallback page while building; it must return `undefined` for a path it does not know, never throw. `resolve()` does not apply it in reverse: links to translated paths come from the table.
-- **Phase 4:** with the pages under `[[lang=lang]]`, `'/'` and `'/cuadro'` are no longer route ids, so every `resolve('/…')` and `as RouteId` of today stops compiling (the spike builds, but does not pass `npm run check`).
+- **Phase 4:** with the pages under `[[lang=lang]]`, `'/'` and `'/cuadro'` are no longer route ids. Every link goes through `link(key)` or `href(key, lang)` of `#lib/i18n/links.js`; never write `resolve('/…')` in a component.
+- **Phase 4:** `src/params.ts`, `src/hooks.ts` and `vite.config.ts` import `./lib/i18n/routes.ts` by a relative path **with the `.ts` extension**: the kit loads `params.ts` natively in Node, where `#lib/….js` fails with `ERR_MODULE_NOT_FOUND`. `Handle` and `Reroute` come from `@sveltejs/kit/hooks`.
+- **Phase 4:** the generated `Path` type is `never` (no static route outside the optional parameter), hence the one cast of `resolve` in `links.ts`.
+- **Phase 4:** a translated path must have as many segments as its Spanish path; the relative links of a prerendered page depend on it (`routes.test.ts`).
+- **Phase 4:** to try the other languages, set `LANGS` to `['es', 'en', 'it']` in `routes.ts` and build; put it back before a commit. Until M5 the English and Italian pages show Spanish text.
+- **Phase 4:** moving a route file changes the scope hash of its CSS (`svelte-xxxx`), so a comparison of builds must normalise those classes (`cmp.py` does).
 - **Phase 4:** the Spanish wording bans «distribuid» and «menor ilícito» in its tests (`resolucion.test.ts`); those bans are rules of the Spanish only. The English says *distributed*.
 - **Phase 4:** `DECISIONS.md` says 40 triples in the bank; the file has 39.
 - **Verify with `npm run verify`.** Piping the individual commands through `tail` in an `&&` chain hid a type error once.

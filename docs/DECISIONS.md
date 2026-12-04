@@ -301,6 +301,30 @@ The arbiter's choices, approved with the plan:
 - **Order:** the refactor with Spanish alone, proved against `main`; then the grammar and the banks of both languages, and only then the messages.
 - **A glossary comes first** (`GLOSSARY.md`) and is approved by the user before any translation is written.
 
+## 2026-12-04 — Glossary (Phase 4, M0b)
+
+The points of `GLOSSARY.md` put to the user, as they answered on 2026-12-04:
+
+- **The fault is the "illicit process"** of a term (the request had said "illicit procession"). **English names both** the illicit major and the illicit minor, and explains that the illicit minor is straightforwardly avoided by using the distribution (the quantity) of the minor term in its premise.
+- **The Spanish and the Italian are harmonized with the English on this point only:** they too name the «menor ilícito» / «minore illecito», with the same explanation. This reverses, for the Spanish, the decision of 2026-12-03 ("No «menor ilícito»"); nothing else of the released Spanish changes, and it keeps «tomado universalmente». The new Spanish sentences are put to the user before they replace the released ones (M3b). The notes 4.4 of the course name only the «mayor ilícito»: ask the user whether they are to be amended.
+- **The third tool in English is «Solving syllogisms»** («Guided solving», «Solve», «The algorithm»), at `/en/solving`: in scholastic English "resolution" is analysis.
+- **English keeps the course's words:** «the four species», «law 5» with the course's numbers, «Both premises are negative» said plainly.
+- **«Superaltern» / «subaltern»** for «subalternante» / «subalternada».
+- **Italian E with nouns has no article:** «Nessun cane è gatto».
+- **No feminine noun with an initial vowel in the Italian bank**, so that «Nessun'…» never arises.
+- **Where the Spanish notes and Contat differ, the Italian follows the notes:** «quarta figura», «la parte più debole», «trasporre le premesse (mutare)».
+
+Not gone through by the user line by line: the rest of the tables of `GLOSSARY.md`, and the translated paths other than `/en/solving`. They stand as the arbiter proposed them and are open to correction.
+
+## 2026-12-04 — Routes under a language (Phase 4, M2a)
+
+By a Sonnet subagent with a brief, reviewed by the arbiter. The arbiter's choices:
+
+- **The route key is the Spanish path** (`'cuadro/construir'`, `''` for the home page). The shell's `href` fields are now `route` keys; a link is `link(key)` (`src/lib/i18n/links.ts`), which reads the language of the page from `page.data.lang`.
+- **`LANGS` holds the languages that are built** (Spanish alone for now) and `ALL_LANGS` the three; the matcher accepts only the prefixes of `LANGS`, so `/en/…` does not exist until English is released.
+- **A translated path has as many segments as the Spanish one**, because the relative links of a prerendered page are computed from its internal path. A test holds the table to it.
+- **The ESLint rule `svelte/no-navigation-without-resolve` ignores links** (`ignoreLinks: true`): it only recognises a `resolve()` written in the template, and every link now goes through `link()`, which calls it.
+
 ## Open, for later phases
 
-- The open points of `GLOSSARY.md` (Phase 4, M0b).
+Nothing.
