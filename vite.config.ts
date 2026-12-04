@@ -12,7 +12,8 @@ export default defineConfig({
 			},
 			// 404.html makes Cloudflare answer unknown URLs with a real 404
 			// instead of falling back to the home page.
-			adapter: adapter({ fallback: '404.html' })
+			adapter: adapter({ fallback: '404.html' }),
+			prerender: { entries: ['*', '/en', '/en/square', '/en/square/build', '/it/quadrato/costruire'] }
 		})
 	],
 	test: {
