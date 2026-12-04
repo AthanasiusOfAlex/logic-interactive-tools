@@ -292,7 +292,8 @@ describe('the rule on the extremes', () => {
 				const text = conditionDetail('extremes', r, lexicon);
 				expect(text).toContain('sin ampliarlo');
 				expect(text).toContain('La mayor es afirmativa, pero');
-				expect(text).not.toMatch(/ilícito/);
+				expect(text).not.toMatch(/mayor ilícito/);
+				expect(text).toContain('El menor ilícito se evita con solo seguir el paso 4.');
 			}
 		}
 	);

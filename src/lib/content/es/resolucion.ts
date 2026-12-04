@@ -268,12 +268,12 @@ function shortFault(id: ConditionId, r: Resolution, lexicon: Lexicon): string {
 
 /**
  * The line under a settled condition. Where there is a conclusion, the fourth
- * adds that the minor term is safe, which is the other half of the law.
+ * adds how the illicit minor is avoided, which is the other half of the law.
  */
 export function conditionDetail(id: ConditionId, r: Resolution, lexicon: Lexicon): string {
 	const text = conditionText(id, r, lexicon);
 	return id === 'extremes' && r.conclusion !== null
-		? `${text} El término menor queda a salvo si se sigue el paso 4.`
+		? `${text} El menor ilícito se evita con solo seguir el paso 4.`
 		: text;
 }
 

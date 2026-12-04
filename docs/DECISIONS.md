@@ -379,8 +379,8 @@ The wording was drafted by the arbiter and **approved by the user on 2026-12-04*
 
 - **The phrase of the messages** (`amplifiesMinor`): «ampliaría el término menor, y eso es el menor ilícito (ley 2)». The name comes after the fact, as with the major («se ampliaría: es el mayor ilícito»), and with «y eso es» rather than a colon because one of its two sentences already has one.
 - **The consultation page** names it twice, and each time says how it is avoided: «Ampliar el término menor es el menor ilícito, y se evita con solo seguir el paso 4.» (the rule on the extremes) and «El menor ilícito, que es ampliar el término menor, se evita con solo seguir el paso 4, que da a la conclusión la cantidad con que S está tomado en la menor.» (the first tip).
-- **The messages of an exercise do not repeat how it is avoided**: they already say how *S* is taken in the minor and that the conclusion can only be particular.
-- **Not changed:** the line under the fourth condition, «El término menor queda a salvo si se sigue el paso 4.», which does not name it. Whether it should is put to the user.
+- **The messages on a wrong answer do not repeat how it is avoided**: they already say how *S* is taken in the minor and that the conclusion can only be particular.
+- **The line under the fourth condition** where there is a conclusion (approved by the user the same day, after the first three): «El menor ilícito se evita con solo seguir el paso 4.», where it said «El término menor queda a salvo si se sigue el paso 4.».
 - **The translations** are made from this wording (M5): «illicit minor», «minore illecito».
 
 ## Open, for later phases
