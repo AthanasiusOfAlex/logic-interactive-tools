@@ -18,7 +18,7 @@ import {
 	type TermTriple
 } from './triples';
 
-const NOUN: Noun = { sg: 'x', pl: 'xs', gender: 'm' };
+const NOUN: Noun = { sg: 'x', pl: 'xs' };
 
 function triple(SM: Extension, MP: Extension, SP: Extension): TermTriple {
 	return {
@@ -228,7 +228,7 @@ describe('suits', () => {
 });
 
 describe('CASTS and recast', () => {
-	const nounOf = (sg: string): Noun => ({ sg, pl: `${sg}s`, gender: 'm' });
+	const nounOf = (sg: string): Noun => ({ sg, pl: `${sg}s` });
 	const named: TermTriple = {
 		id: 'perro-mamifero-gato',
 		terms: { S: nounOf('perro'), M: nounOf('mamífero'), P: nounOf('gato') },

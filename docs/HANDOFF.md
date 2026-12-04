@@ -1,10 +1,10 @@
 # Handoff
 
-**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Give each language its content as one bundle (M2b)" (see `git log -1`)
+**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Take the Spanish grammar out of the logic layer (M2c)" (see `git log -1`)
 
 ## Where we are
 
-**Phase 4 (English and Italian) is under way: M0, M1, M0b, M2a and M2b are done.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (2026-12-04, three entries), the vocabulary in `GLOSSARY.md` (all of it approved by the user on 2026-12-04). The routes are language-aware and every component reads its text from the bundle of the page's language (`useContent()`); the app is still Spanish only (`LANGS = ['es']`, one bundle) and its prerendered pages are the same as on `main`.
+**Phase 4 (English and Italian) is under way: M0, M1, M0b, M2a, M2b and M2c are done.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (2026-12-04, three entries), the vocabulary in `GLOSSARY.md` (all of it approved by the user on 2026-12-04). The routes are language-aware and every component reads its text from the bundle of the page's language (`useContent()`); the app is still Spanish only (`LANGS = ['es']`, one bundle) and its prerendered pages are the same as on `main`.
 
 **Phases 1, 2 and 3 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
@@ -164,21 +164,28 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - The gate: the Spanish tests differ from those of the last commit only in their import paths (`../logic` to `../../logic`, `./es` to `./shell`); `scripts/compare-builds.py` finds the fourteen prerendered pages equal to those of a build of `main` (only the number of `modulepreload` links differs).
   - Measured: the build is 50 JavaScript files, 316 kB raw (47 files, 306 kB on `main`). The whole Spanish content now comes with the first page: 69.6 kB gzipped for the home page (44.1 on `main`), 82.3 for `/resolucion/resolver` (78.2). Accepted (`DECISIONS.md`).
   - Checked in the pane on the production build: the home page; `/reduccion/directa` (a mood drawn, a conversion applied and listed in «Pasos», the hint); `/resolucion/guiada` (an exercise with nouns, a wrong answer and its message); `/cuadro/inferir` (an exercise drawn); the 404 page; navigation by clicks from the error page to the hub and to `/resolucion/algoritmo` (Barbara in the explorer); `/reduccion/modos`; no console errors but the 404 of the unknown address itself; the stored progress untouched.
+- **Phase 4, M2c Grammar out of the logic layer** (2026-12-04). The contract (`SentenceParts`, `SquareGrammar`, `cuadro.grammar`, `silogismo.piece` in `types.ts`) by the arbiter; the move by an Opus subagent with a brief, the diff read. `npm run verify` passes with 1335 tests. The choices are in `DECISIONS.md` ("Grammar out of the logic layer").
+  - `src/lib/logic/render.ts` is the builder alone: `TermPair { id, materia }`, `Terms`, the choices and their ids, `Build`, `EMPTY_BUILD`, `buildFor`, `classifyBuild`. `Noun` in `logic/triples.ts` is `{ sg, pl }`. No Spanish word or gender is left in `logic/` but in comments that quote an example.
+  - `src/lib/content/es/grammar.ts`: `Gender`, `GrammaticalNumber`, `SpanishNoun`, `SpanishPair`, `SpanishTriple`; the functions of the old `render.ts` unchanged (`partsOf`, `partsOfBuild`, `sentence`, `quantifierText`, `copulaText`, `numberFor`, …); the guards `spanishPair` and `spanishNoun`; `grammar: SquareGrammar`. `es/silogismo.ts` reads the gender through `spanishNoun` and has `piece`. The banks are typed `SpanishPair[]` and `SpanishTriple[]`; no entry changed.
+  - The three `/cuadro` pages call `cuadro.grammar.…`; `ConclusionBuilder` writes its pieces with `silogismo.piece`; `Proposition` takes the `SentenceParts` of `types.ts`.
+  - Tests: the sentence tests of `logic/render.test.ts` are in `content/es/grammar.test.ts`, character for character but for the type of their fixtures; two new tests for the guards; the fixtures of the logic tests lost their gender and forms. No assertion changed.
+  - The gate: `scripts/compare-builds.py` finds the fourteen pages equal to those of `main`.
+  - Checked in the pane on the production build: `/cuadro/construir` with concrete terms (the pieces «Todos los», «Ningún», «Algunos»; the copulas go from «son / no son» to «es / no es» once «Ningún» is chosen; the corner shows «Ningún ateniense no es griego»); `/resolucion/resolver` (the pieces with singular nouns, the partial sentence «Algún árbol … …», the built one «Algunos árboles no son olivos»); no console errors; the stored progress untouched.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
 
-Nothing. The working tree is clean after the commit of M2b.
+Nothing. The working tree is clean after the commit of M2c.
 
 ## Next actions
 
-1. **M2c Grammar out of the logic layer** (`ROADMAP.md`; an Opus subagent, medium, with a brief): `logic/render.ts` keeps `Build`, `classifyBuild`, `buildFor` and the ids of the choices; `logic/triples.ts` keeps `Noun { sg, pl }` (the gender goes to the content); `content/es/grammar.ts` implements `SquareGrammar` (new in `types.ts`, written by the arbiter first: what `render.ts` now does for the square, as four slots) and `SyllogismWording` (today's `parts`, `sentence`, `quoted`, `termName` of `es/silogismo.ts`); the three `/cuadro` pages, `Proposition`, `ConclusionBuilder` (its `quantifiers` keyed `todo`, `ningun`, `algun`) and the fixtures read them from `useContent()`; the sentence tests move to `content/es/grammar.test.ts` with their assertions unchanged. Gate: `npm run verify`, and `scripts/compare-builds.py` against a build of `main`.
-2. Then M2d (the shared dispatch of the reduction; `CLAUDE.md` brought up to date: its Architecture and Language sections still describe the content as it was before M2b), M3 (the switcher: show it to the user), M3b (the Spanish «menor ilícito»: wording to the user).
+1. **M2d Shared dispatch of the reduction** (`ROADMAP.md`; an Opus subagent, medium, with a brief): `content/shared/reduccion-messages.ts` holds the six functions of `ReduccionMessages` (`letterText`, `stepLabel`, `refusalText`, `operationFeedback`, `completionText`, `hintText`), which call the engine and end their switches in a `never` check, parameterised by the phrases of a language; `es/reduccion.ts` keeps its phrases and builds its six functions from the factory (its tests unchanged). The arbiter first writes in `types.ts` the type of the phrases the factory needs (today they are members of `reduccion.directa`, plus a few strings written inside the functions: «Primera figura», the lines of `letterText`). Also `components/term-prose.ts` (the splitting of a message into terms, out of `TermProse.svelte`, with the locale as a parameter), and `CLAUDE.md` brought up to date (its Language and Architecture sections still describe the content as it was before M2b). Gate: `npm run verify`, and `scripts/compare-builds.py` against a build of `main`.
+2. Then M3 (the switcher: show it to the user), M3b (the Spanish «menor ilícito»: wording to the user).
 3. The notes 4.4 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
-- Nothing blocks M2c and M2d.
+- Nothing blocks M2d.
 - At M3: where the language switcher goes (the one change to the Spanish pages).
 - At M3b: the Spanish sentences that name the «menor ilícito»; and whether notes 4.4 of the course are to be amended to name it.
 - If the user meant their approval of the vocabulary for the terms only: the translated paths of `GLOSSARY.md` («Addresses»).
@@ -191,6 +198,8 @@ Nothing. The working tree is clean after the commit of M2b.
 - **Phase 4:** `types.ts` derives the tables from the Spanish modules by `import type`, and the Spanish modules import their shared types from `types.ts`: the circle is of types only and must stay so (no value import from `es/` in `types.ts`).
 - **Phase 4:** a function inside a table of the Spanish gives its own signature to `Content` (`Widen` keeps functions as they are). If a translation needs a parameter the Spanish function does not declare, write that member out in `types.ts`, as `Cuadro` does for `rules`.
 - **Phase 4:** in the root layout the content is read once from `data` under a `svelte-ignore state_referenced_locally`: deliberate, since a change of language loads the page anew.
+- **Phase 4:** a pair of the square and a noun are neutral in `logic/` (`TermPair { id, materia }`, `Noun { sg, pl }`); the Spanish ones carry more and are recovered by `spanishPair` / `spanishNoun` (`content/es/grammar.ts`), which throw on an object that is not of the Spanish bank. A fixture for a Spanish sentence must be a `SpanishPair` or a `SpanishTriple`; anything in `logic/` that rebuilds a noun (instead of passing the object on, as `recast` does) would lose its gender.
+- **Phase 4:** the square and the syllogism each have a `sentence`: `es/grammar.ts` (a species and a pair) and `es/silogismo.ts` (a `Categorical` and a lexicon). Do not merge the two files.
 - **Phase 4:** the gate of M2 is `scripts/compare-builds.py <reference> build` (its header says how to build `main` in a scratch worktree). It normalises the names of the assets, the CSS scope classes, the build version and the hash comment of each `<svelte:head>`, which changes with the path of the file.
 - **Phase 4:** SvelteKit 3 declares the matchers in one file, `src/params.ts` (`export const params = defineParams({ lang: (p) => … })` from `@sveltejs/kit/params`); a matcher returns the value or `undefined`, not a boolean. There is no `src/params/` directory.
 - **Phase 4:** `reroute` (in `src/hooks.ts`) is also called for the fallback page while building; it must return `undefined` for a path it does not know, never throw. `resolve()` does not apply it in reverse: links to translated paths come from the table.

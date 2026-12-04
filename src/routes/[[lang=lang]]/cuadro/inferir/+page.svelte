@@ -3,7 +3,6 @@
 	import { onMount, tick } from 'svelte';
 	import { progress } from '#lib/stores/progress.svelte.js';
 	import { othersOf, SPECIES, type Species } from '#lib/logic/proposition.js';
-	import { partsOf } from '#lib/logic/render.js';
 	import { infer, truthInMateria, type Inferred } from '#lib/logic/square.js';
 	import {
 		allCorrect,
@@ -246,7 +245,10 @@
 		{#if exercise}
 			<p class="lead-in">{cuadro.infer.given(exercise.value)}</p>
 			<p class="given">
-				{quotes.open}<Proposition parts={partsOf(exercise.given, terms)} {terms} />{quotes.close}
+				{quotes.open}<Proposition
+					parts={cuadro.grammar.partsOf(exercise.given, terms)}
+					{terms}
+				/>{quotes.close}
 				<span class="given-value"><TruthBadge value={exercise.value} size="md" /></span>
 			</p>
 			<p class="question">{cuadro.infer.question}</p>
@@ -265,7 +267,7 @@
 				onclick={editable(s) ? () => (selected = s) : undefined}
 			>
 				{#if exercise}
-					<Proposition parts={partsOf(s, terms)} {terms} size="corner" />
+					<Proposition parts={cuadro.grammar.partsOf(s, terms)} {terms} size="corner" />
 				{/if}
 				{#snippet footer()}
 					<span class="slot">

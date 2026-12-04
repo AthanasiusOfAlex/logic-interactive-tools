@@ -246,7 +246,7 @@ const SUITING: Record<MoodId, string[]> = {
 	fresison: ['overlaps/apart/contains', 'overlaps/apart/overlaps']
 };
 
-const NOUN = { sg: 'x', pl: 'xs', gender: 'm' as const };
+const NOUN = { sg: 'x', pl: 'xs' };
 
 /** Two triples (distinct ids) for every combination that suits some mood. */
 function buildBank(): TermTriple[] {

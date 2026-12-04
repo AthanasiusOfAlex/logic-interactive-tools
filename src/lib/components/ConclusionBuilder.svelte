@@ -42,25 +42,23 @@
 	const built = $derived(builtOf(draft));
 	const canCheck = $derived(answerOf(draft) !== 'incomplete');
 
-	/** How a term is written in the pieces: its singular noun, or its letter. */
-	function nounOf(term: TermId): string {
-		return lex.current ? lex.current.terms[term].sg : term;
-	}
-
 	/** The sentence while it is built: the pieces chosen so far, the others blank. */
 	const preview = $derived.by(() => {
 		if (built) return silogismo.sentence(built, lex.current);
 		return [
 			draft.quantifier ? builder.quantifiers[draft.quantifier] : builder.blank,
-			draft.subject ? nounOf(draft.subject) : builder.blank,
+			draft.subject ? silogismo.piece(draft.subject, lex.current) : builder.blank,
 			draft.copula ? builder.copulas[draft.copula] : builder.blank,
-			draft.predicate ? nounOf(draft.predicate) : builder.blank
+			draft.predicate ? silogismo.piece(draft.predicate, lex.current) : builder.blank
 		].join(' ');
 	});
 
 	/** The terms in alphabetical order, so that the order gives no role away. */
 	const nouns = $derived.by(() => {
-		const options = TERMS.map((term) => ({ value: term, text: nounOf(term) }));
+		const options = TERMS.map((term) => ({
+			value: term,
+			text: silogismo.piece(term, lex.current)
+		}));
 		return lex.current ? options.sort((a, b) => a.text.localeCompare(b.text, locale)) : options;
 	});
 

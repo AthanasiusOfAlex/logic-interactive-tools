@@ -2,6 +2,7 @@
 
 import type { Content } from '../types';
 import { cuadro } from './cuadro';
+import { grammar } from './grammar';
 import { progreso } from './progreso';
 import {
 	completionText,
@@ -23,7 +24,7 @@ import {
 	verdictText
 } from './resolucion';
 import { cuadroModes, es as shell, reduccionModes, resolucionModes, tools } from './shell';
-import { figureLabel, ordinals, parts, quoted, sentence, termName } from './silogismo';
+import { figureLabel, ordinals, parts, piece, quoted, sentence, termName } from './silogismo';
 import { terminos } from './terminos';
 import { ternas } from './ternas';
 
@@ -31,8 +32,8 @@ export const es: Content = {
 	locale: 'es',
 	shell: { ...shell, tools, cuadroModes, reduccionModes, resolucionModes },
 	progreso,
-	cuadro,
-	silogismo: { parts, sentence, quoted, termName, ordinals, figureLabel },
+	cuadro: { ...cuadro, grammar },
+	silogismo: { parts, sentence, quoted, termName, piece, ordinals, figureLabel },
 	reduccion: {
 		...reduccion,
 		letterText,

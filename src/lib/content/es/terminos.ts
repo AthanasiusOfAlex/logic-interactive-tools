@@ -13,9 +13,9 @@
  * predicate forms agree with the subject and take no article.
  */
 
-import type { TermPair } from '../../logic/render';
+import type { SpanishPair } from './grammar';
 
-export const terminos: readonly TermPair[] = [
+export const terminos: readonly SpanishPair[] = [
 	// ----- Necessary matter: the predicate belongs to the subject per se -------
 	{
 		id: 'hombres-mortales',

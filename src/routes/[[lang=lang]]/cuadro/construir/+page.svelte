@@ -6,14 +6,9 @@
 	import {
 		buildFor,
 		classifyBuild,
-		copulaText,
 		COPULA_CHOICES,
 		EMPTY_BUILD,
-		numberFor,
-		partsOf,
-		partsOfBuild,
 		QUANTIFIER_CHOICES,
-		quantifierText,
 		type Build,
 		type CopulaChoice,
 		type QuantifierChoice
@@ -264,12 +259,12 @@
 	// Builder pieces for the selected corner.
 	const current = $derived(selected ? answers[selected] : EMPTY_BUILD);
 	const quantifierOptions = $derived(
-		QUANTIFIER_CHOICES.map((q) => ({ value: q, text: quantifierText(q, terms) }))
+		QUANTIFIER_CHOICES.map((q) => ({ value: q, text: cuadro.grammar.quantifierText(q, terms) }))
 	);
 	const copulaOptions = $derived(
 		COPULA_CHOICES.map((c) => ({
 			value: c,
-			text: copulaText(c, numberFor(current.quantifier, terms), terms)
+			text: cuadro.grammar.copulaText(c, current, terms)
 		}))
 	);
 	const nonCanonical = $derived(classifyBuild(current) === 'non-canonical');
@@ -299,7 +294,9 @@
 			>
 				{#if exercise}
 					<Proposition
-						parts={s === given ? partsOf(s, terms) : partsOfBuild(answers[s], terms)}
+						parts={s === given
+							? cuadro.grammar.partsOf(s, terms)
+							: cuadro.grammar.partsOfBuild(answers[s], terms)}
 						{terms}
 						size="corner"
 					/>

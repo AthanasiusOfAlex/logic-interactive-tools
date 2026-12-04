@@ -16,7 +16,8 @@ import {
 	type Operation
 } from '../../logic/reduction';
 import { categorical, FIGURES, MOODS, syllogismOf, TERMS, type Mood } from '../../logic/syllogism';
-import { consistent, suits, type Noun, type TermTriple } from '../../logic/triples';
+import { consistent, suits, type Noun } from '../../logic/triples';
+import type { SpanishTriple } from './grammar';
 import {
 	completionText,
 	hintText,
@@ -32,10 +33,10 @@ import { ternas } from './ternas';
 const { shared, directa, absurdum, modos } = reduccion;
 
 const formsOf = (n: Noun) => [n.sg, n.pl];
-const nounsOf = (t: TermTriple) => TERMS.map((id) => t.terms[id]);
+const nounsOf = (t: SpanishTriple) => TERMS.map((id) => t.terms[id]);
 
 /** «animal-marino-ballena-pez»: the singulars S-M-P, kebab case, no accents. */
-const idOf = (t: TermTriple) =>
+const idOf = (t: SpanishTriple) =>
 	nounsOf(t)
 		.map((n) => n.sg)
 		.join(' ')
@@ -162,7 +163,7 @@ function everyText(lexicon: Lexicon): string[] {
 }
 
 /** Nonsense nouns, so that what is left of a message is its fixed wording. */
-const NONSENSE: TermTriple = {
+const NONSENSE: SpanishTriple = {
 	id: 'nonsense',
 	terms: {
 		S: { sg: 'zesq', pl: 'zesqs', gender: 'f' },

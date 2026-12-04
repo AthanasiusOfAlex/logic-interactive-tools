@@ -341,6 +341,16 @@ The contract, the bundle and the loader by the arbiter; `useContent()` in the im
 - **The whole content of a language loads with the first page**, whichever page it is. Measured on the production build: the home page asks for 69.6 kB of gzipped JavaScript where `main` asks for 44.1 kB; `/cuadro/construir` 77.7 for 56.3; `/reduccion/directa` 82.8 for 70.3; `/resolucion/resolver` 82.3 for 78.2. The total of the build is the same (316 kB raw), and after the first page nothing of it is fetched again. Accepted: it is fetched once and cached, and one bundle keeps `Content` and `useContent()` simple. If it ever matters, the content of each tool can be loaded by the layout of its routes.
 - **`scripts/compare-builds.py`** is the gate of the refactor (the prerendered pages of two builds, tag by tag); it is kept in the repository, since the scratch copy of M2a was lost with its session.
 
+## 2026-12-04 — Grammar out of the logic layer (Phase 4, M2c)
+
+The contract by the arbiter; the move by an Opus subagent with a brief, reviewed. The arbiter's choices:
+
+- **The logic knows a pair of the square by its `id` and its `materia`, and a noun by its two forms** (`TermPair` in `logic/render.ts`, `Noun` in `logic/triples.ts`). What a grammar needs besides (the gender, the forms of the predicate, ser or estar) is added by the bank of the language: `SpanishNoun`, `SpanishPair`, `SpanishTriple` in `content/es/grammar.ts`.
+- **A pair or a noun crosses the neutral layers and comes back to its grammar typed as neutral.** The components and the generators cannot be generic in the language, so each grammar narrows what it receives with a guard that checks it at run time (`spanishPair`, `spanishNoun`) and throws if the object is not of its bank. `recast` passes the noun objects through, so the gender survives it.
+- **`SquareGrammar`** (`cuadro.grammar` in the bundle): `partsOf`, `partsOfBuild`, `sentence`, `quantifierText`, `copulaText`. A proposition of the square is four slots (`SentenceParts` in `types.ts`); the grammatical number is the Spanish grammar's own business, so `copulaText` takes the build so far and not a number.
+- **`render.ts` keeps its name** and is now the builder alone (the choices of the student, which species they state). The ids `todo`, `ningun`, `algun` are ids in every language.
+- **The wording of the syllogism stays in `es/silogismo.ts`**, not in `grammar.ts` as the plan said: both have a `sentence`, and its tests and importers stay as they are. `SyllogismWording` gains `piece(term, lexicon)`, the term as a piece of the conclusion builder (the singular noun in Spanish; English, with its plural propositions, may choose otherwise).
+
 ## Open, for later phases
 
 Nothing.

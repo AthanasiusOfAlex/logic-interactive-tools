@@ -15,8 +15,6 @@ import {
 
 const pair = (id: string, materia: TermPair['materia']): TermPair => ({
 	id,
-	subject: { sg: 's', pl: 'ss', gender: 'm' },
-	predicate: { sg: 'p', pl: 'pp' },
 	materia
 });
 

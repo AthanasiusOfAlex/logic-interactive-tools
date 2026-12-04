@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { othersOf, SPECIES, type Species } from '../../logic/proposition';
-import { sentence } from '../../logic/render';
 import { infer, MATERIAS, type RuleId, type TruthValue } from '../../logic/square';
 import { cuadro } from './cuadro';
+import { sentence } from './grammar';
 import { terminos } from './terminos';
 
 /** Every string reachable in a value, with its path, skipping functions. */

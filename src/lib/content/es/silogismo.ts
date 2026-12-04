@@ -16,9 +16,9 @@
 import type { Species } from '../../logic/proposition';
 import type { Categorical, Figure, TermId } from '../../logic/syllogism';
 import type { Target } from '../../logic/reduction';
-import type { Gender, GrammaticalNumber } from '../../logic/render';
 import type { Lexicon } from '../../logic/triples';
 import type { LegendEntry, PropositionParts, SpeciesWords } from '../types';
+import { spanishNoun, type Gender, type GrammaticalNumber } from './grammar';
 
 export type { Lexicon };
 
@@ -57,7 +57,7 @@ export function parts(p: Categorical, lexicon: Lexicon = null): PropositionParts
 		const subject = lexicon.terms[p.subject];
 		const predicate = lexicon.terms[p.predicate];
 		const concrete = concreteWords[p.species];
-		quantifier = concrete.quantifier[subject.gender];
+		quantifier = concrete.quantifier[spanishNoun(subject).gender];
 		copula = concrete.copula;
 		subjectText = subject[concrete.number];
 		predicateText = predicate[concrete.number];
@@ -100,6 +100,10 @@ export function termName(t: TermId, lexicon: Lexicon = null): string {
 export function termTaken(t: TermId, lexicon: Lexicon): string {
 	return lexicon === null ? t : `el término ${termName(t, lexicon)}`;
 }
+
+/** A term as a piece of the conclusion builder: the letter, or the singular noun. */
+export const piece = (t: TermId, lexicon: Lexicon): string =>
+	lexicon === null ? t : lexicon.terms[t].sg;
 
 export const ordinals = { 1: '1.ª', 2: '2.ª', 3: '3.ª', 4: '4.ª' } as const satisfies Record<
 	Figure,

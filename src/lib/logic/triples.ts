@@ -5,14 +5,17 @@
  * concrete syllogism is offered only where its premises are really true.
  */
 
-import type { Gender } from './render';
 import { TERMS, type Categorical, type Syllogism, type TermId } from './syllogism';
 
-/** A term that can stand as subject or as predicate: a noun, never an adjective. */
+/**
+ * A term that can stand as subject or as predicate: a noun, never an
+ * adjective, in its singular and plural forms. The bank of a language may add
+ * what its grammar needs (a gender); `recast` passes the nouns through
+ * untouched, so those additions survive it.
+ */
 export interface Noun {
 	sg: string;
 	pl: string;
-	gender: Gender;
 }
 
 /**

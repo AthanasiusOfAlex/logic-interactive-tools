@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { useContent } from '#lib/content/context.js';
 	import { othersOf, type Species } from '#lib/logic/proposition.js';
-	import { partsOf } from '#lib/logic/render.js';
 	import {
 		EDGES,
 		MATERIAS,
@@ -91,7 +90,7 @@
 				label={cuadro.ui.corner(s)}
 				onclick={() => selectSpecies(s)}
 			>
-				<Proposition parts={partsOf(s, null)} terms={null} size="corner" />
+				<Proposition parts={cuadro.grammar.partsOf(s, null)} terms={null} size="corner" />
 				{#snippet footer()}
 					<span class="slot">
 						{#if materia}<TruthBadge value={truthInMateria(materia, s)} />{/if}
@@ -132,7 +131,10 @@
 				<span class="cap">{cuadro.species[s].name}</span>
 			</h2>
 			<p class="form">
-				{quotes.open}<Proposition parts={partsOf(s, null)} terms={null} />{quotes.close}
+				{quotes.open}<Proposition
+					parts={cuadro.grammar.partsOf(s, null)}
+					terms={null}
+				/>{quotes.close}
 			</p>
 			<div class="euler">
 				<figure>

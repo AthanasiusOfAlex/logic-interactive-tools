@@ -23,7 +23,7 @@ import type {
 	OperationResult,
 	Refusal
 } from '../logic/reduction';
-import type { TermPair } from '../logic/render';
+import type { Build, CopulaChoice, QuantifierChoice, TermPair, Terms } from '../logic/render';
 import type { Answer, ConditionId, Resolution, Taken, Verdict } from '../logic/resolution';
 import type { Inferred, Materia, Relation, RuleId, TruthValue } from '../logic/square';
 import type { Categorical, Figure, Mood, MoodId, TermId } from '../logic/syllogism';
@@ -133,9 +133,38 @@ export interface MateriaText {
 export type RuleText = (given: Species, target: Species, value: TruthValue) => string;
 
 /**
- * The text of the square. The relations and the rules are declared in full:
- * a language may give a relation more or fewer rules than the Spanish, a note
- * where the Spanish has none, and use the truth value in any rule.
+ * A proposition of the square in its four slots, which a component writes
+ * joined by single spaces. Null marks a slot the student has not chosen yet.
+ */
+export interface SentenceParts {
+	quantifier: string | null;
+	subject: string;
+	copula: string | null;
+	predicate: string;
+}
+
+/**
+ * How a language writes the propositions of the square: over S and P (`terms`
+ * null) or over a pair of its own bank, whose forms only it knows.
+ */
+export interface SquareGrammar {
+	/** The four slots of a species. */
+	partsOf: (species: Species, terms: Terms) => SentenceParts;
+	/** The slots of what the student is assembling in the builder. */
+	partsOfBuild: (build: Build, terms: Terms) => SentenceParts;
+	/** The plain sentence, without quotation marks or final stop. */
+	sentence: (species: Species, terms: Terms) => string;
+	/** A quantifier as a piece of the builder. */
+	quantifierText: (quantifier: QuantifierChoice, terms: Terms) => string;
+	/** A copula as a piece of the builder; it may follow the quantifier chosen so far (its number). */
+	copulaText: (copula: CopulaChoice, build: Build, terms: Terms) => string;
+}
+
+/**
+ * The text of the square and its grammar. The relations and the rules are
+ * declared in full: a language may give a relation more or fewer rules than
+ * the Spanish, a note where the Spanish has none, and use the truth value in
+ * any rule.
  */
 export type Cuadro = Override<
 	Widen<typeof cuadro>,
@@ -146,7 +175,7 @@ export type Cuadro = Override<
 		materia: Readonly<Record<Materia, MateriaText>>;
 		rules: Readonly<Record<RuleId, RuleText>>;
 	}
->;
+> & { grammar: SquareGrammar };
 
 // ----- the wording of a proposition of a syllogism -------------------------------------------
 
@@ -192,6 +221,8 @@ export interface SyllogismWording {
 	quoted: (p: Categorical, lexicon?: Lexicon) => string;
 	/** A term mentioned alone inside a sentence: the letter, or the noun in quotation marks. */
 	termName: (t: TermId, lexicon?: Lexicon) => string;
+	/** A term as a piece of the conclusion builder: the letter, or the noun in the form the pieces use. */
+	piece: (t: TermId, lexicon: Lexicon) => string;
 	/** «1.ª», «2.ª», … */
 	ordinals: Readonly<Record<Figure, string>>;
 	/** «2.ª figura». */

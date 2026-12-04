@@ -33,19 +33,19 @@
  *    UI finds the terms in a message by their forms (ternas.test.ts).
  */
 
-import type { Gender } from '../../logic/render';
-import type { Extension, Noun, TermTriple } from '../../logic/triples';
+import type { Extension } from '../../logic/triples';
+import type { Gender, SpanishNoun, SpanishTriple } from './grammar';
 
-const noun = (sg: string, pl: string, gender: Gender): Noun => ({ sg, pl, gender });
+const noun = (sg: string, pl: string, gender: Gender): SpanishNoun => ({ sg, pl, gender });
 
 const triple = (
-	S: Noun,
-	M: Noun,
-	P: Noun,
+	S: SpanishNoun,
+	M: SpanishNoun,
+	P: SpanishNoun,
 	SM: Extension,
 	MP: Extension,
 	SP: Extension
-): TermTriple => ({
+): SpanishTriple => ({
 	id: [S, M, P]
 		.map((n) => n.sg)
 		.join('-')
@@ -133,7 +133,7 @@ const planeta = noun('planeta', 'planetas', 'm');
 
 // ----- the triples -------------------------------------------------------------------
 
-export const ternas: readonly TermTriple[] = [
+export const ternas: readonly SpanishTriple[] = [
 	// within/within/within: S in M, M in P. Barbara.
 	triple(pino, conifera, planta, 'within', 'within', 'within'),
 	triple(naranja, citrico, fruta, 'within', 'within', 'within'),
