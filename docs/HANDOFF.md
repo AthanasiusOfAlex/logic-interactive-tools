@@ -1,10 +1,10 @@
 # Handoff
 
-**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Release English and Italian in the build (M6)" (see `git log -1`)
+**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; pushed up to c0ecd24 for a preview) · **Last commit:** "Record the preview of Phase 4" (see `git log -1`)
 
 ## Where we are
 
-**Phase 4 (English and Italian) is under way: M0, M1, M0b, the whole refactor M2 (M2a to M2d), the shell M3 and M3b are done; and M4 (the grammar and the banks of Italian and English, approved by the user) are done; M5 (the messages of Italian and English, the wording approved by the user) is done too; M6 is half done: the QA passed and both languages are released in the build, on the branch; the push for a preview and the merge to `main` wait for the user's go-ahead.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (the entries of 2026-12-04), the vocabulary in `GLOSSARY.md` (all of it approved by the user on 2026-12-04). The routes are language-aware and every component reads its text from the bundle of the page's language (`useContent()`); on the branch the build has the three languages (`RELEASED = ['es', 'en', 'it']` in `routes.ts`: 39 pages and the 404 page), while the live site is still the Spanish of `main`. The Spanish pages of the branch differ from `main` by the language switcher in the header (ES · EN · IT), by the sentences of `/resolucion/algoritmo` that name the «menor ilícito» (M3b), and by markers a student cannot see.
+**Phase 4 (English and Italian) is under way: M0, M1, M0b, the whole refactor M2 (M2a to M2d), the shell M3 and M3b are done; and M4 (the grammar and the banks of Italian and English, approved by the user) are done; M5 (the messages of Italian and English, the wording approved by the user) is done too; M6 is half done: the QA passed and both languages are released in the build, on the branch; the branch is pushed and its preview checked; the merge to `main`, which deploys, waits for the user's go-ahead.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (the entries of 2026-12-04), the vocabulary in `GLOSSARY.md` (all of it approved by the user on 2026-12-04). The routes are language-aware and every component reads its text from the bundle of the page's language (`useContent()`); on the branch the build has the three languages (`RELEASED = ['es', 'en', 'it']` in `routes.ts`: 39 pages and the 404 page), while the live site is still the Spanish of `main`. The Spanish pages of the branch differ from `main` by the language switcher in the header (ES · EN · IT), by the sentences of `/resolucion/algoritmo` that name the «menor ilícito» (M3b), and by markers a student cannot see.
 
 **Phases 1, 2 and 3 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
@@ -210,7 +210,7 @@ The live URL is deliberately **not written anywhere in this repository**: the re
 
 ## In progress
 
-**Phase 4, M6 QA and release: the QA is done and the languages are released in the build (2026-12-04); nothing is pushed.** `npm run verify` passes with 2489 tests in 36 files.
+**Phase 4, M6 QA and release: the QA is done, the languages are released in the build and the branch is pushed for a preview (2026-12-04); `main` is untouched.** `npm run verify` passes with 2489 tests in 36 files.
 
 - `src/lib/i18n/routes.ts`: `RELEASED = ['es', 'en', 'it']`. `routes.test.ts` no longer assumes a Spanish-only app: the tests of "one language only" pass `['es']`, and one test holds the released list.
 - `src/routes/[[lang=lang]]/resolucion/algoritmo/+page.svelte`: under 22.5rem the cells of the table of how a term is taken have `--space-1` between them. The Italian «un'affermativa» does not break, and the table was 6 px wider than its column at 320 px. Spanish and English keep their widths.
@@ -221,16 +221,17 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - the exercises to the end, each with wrong answers first, at 320 px: English «Build the square», «Infer truth values», «Direct reduction» (Cesare), «Reduction ad absurdum» (Bocardo), «Guided solving» (a sterile pair, to «No conclusion follows»); Italian «Inferire», «Riduzione diretta» (Festino, with a useless conversion and its undoing), «Riduzione ad absurdum» (Baroco), «Risolvere» (Baroco: a universal conclusion named «il minore illecito», the hint, «Non c'è conclusione» with a wrong condition, then the right conclusion). With the checks of M5 (English «Solve», Italian «Risoluzione guidata» and «Costruire») every exercise of both languages was done once;
   - the progress is one for the three languages (a Baroco done in Italian counts in the English page, and the hubs of the three languages show the same numbers);
   - keyboard: the focus ring shows and Space works a corner of the square; the switcher is three links; dark mode at 1280 px (an English hub, the Italian table of the moods).
+- **Pushed for a preview on 2026-12-04** with the user's go-ahead: `phase-4-idiomas` up to commit c0ecd24. The preview build succeeded (the check «Workers Builds» on the commit, read with `gh api …/commits/<sha>/check-runs`). Checked on the preview: the 39 routes answer 200 with their `lang` and the `noindex` header; `robots.txt` answers 200 and disallows everything; five unknown addresses answer 404; in the pane, English «Infer truth values» answered and checked, Italian «Risoluzione guidata» with an exercise drawn (the new triple of the satellites) and a wrong answer explained; no console errors. The commit that records this is not pushed (it goes with the merge).
 
 ## Next actions
 
-1. **Finish M6, with the user's go-ahead for each push:** push `phase-4-idiomas` for a preview build, check the preview (the 39 routes, `robots.txt`, the `noindex` header, one exercise in each language), then merge into `main` by fast-forward and push `main`, which deploys. Then tick M6 in `ROADMAP.md`, write the release into this file and close Phase 4.
+1. **Finish M6, with the user's go-ahead:** merge `phase-4-idiomas` into `main` by fast-forward and push `main`, which deploys; check the live site (the 39 routes, the header, one exercise in each language). Then tick M6 in `ROADMAP.md`, write the release into this file and close Phase 4.
 2. The notes 4.4 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
 - **In `../logic-mooc`, for the user to commit:** the notes now name the «menor ilícito» (4.4 §2 and item 5, 4.2 §6, 5.5), amended in the working tree on 2026-12-04 with the user's leave. Item 6 of notes 4.4 says «todo satélite es un cuerpo celeste»; the new triple astro-satélite-estrella takes the satellites we launch for satellites too (told to the user).
-- **The go-ahead to push** the branch for a preview, and then `main` (asked on 2026-12-04).
+- **The go-ahead to merge into `main` and push**, which deploys the three languages (asked on 2026-12-04, after the preview).
 - **The look of the switcher:** shown on 2026-12-04 (ES · EN · IT at the right of the header); the user may still ask for changes. To see it: `npm run dev` (it is in every page now).
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
@@ -275,6 +276,7 @@ The live URL is deliberately **not written anywhere in this repository**: the re
 - The Cloudflare build log can be read in the browser pane (the user is signed in to dash.cloudflare.com there). Cloudflare reports nothing back to GitHub.
 - Unknown URLs get the top-level `404.html` (the adapter's `fallback: '404.html'`) through `not_found_handling: "404-page"`.
 - **A push to `main` deploys to the live site.** Every push needs the user's go-ahead. A push of the phase branch starts a preview build and also needs the go-ahead.
+- **The build of a pushed commit can be read without the dashboard:** Cloudflare posts a check («Workers Builds: logic-interactive-tools») on the commit; `gh api repos/<owner>/<repo>/commits/<sha>/check-suites` shows when it is completed.
 - **Where the preview of a branch is in the dashboard:** on the Worker's page, the selector at the top that says «Production» lists the previews by branch name. Choosing the branch shows its own overview, with its address at the top (a «Visit» button opens it) and its builds under «Deployments». The Worker's ordinary «Deployments» and build history list only `main`. Settings → Builds → «Previews Base» holds the switch «Builds for Preview branches» (on) and the preview command (`npx wrangler preview`). Do not write the preview address in this repository either.
 - The preview of a branch answers with `X-Robots-Tag: noindex` alone and the live site with `noindex, nofollow` (the rule of `static/_headers`); seen on 2026-12-03. Both keep the pages out of the indexes.
 - **`wrangler preview` needs the `previews` block in `wrangler.jsonc`**, even empty; without it the preview build fails at the deploy step after a successful site build. `assets` and `compatibility_date` stay at the top level.
