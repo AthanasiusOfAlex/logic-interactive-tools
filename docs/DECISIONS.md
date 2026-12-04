@@ -420,7 +420,7 @@ Drafted by four Opus subagents from one common brief and reviewed by the arbiter
 
 ## 2026-12-04 — Messages, Italian and English (Phase 4, M5)
 
-Drafted by six Opus subagents (for each language: the shell with the progress and the square; the reduction; the resolution) from one common brief, and reviewed by the arbiter. **The wording waits for the user's approval** (`docs/review/m5-wording.md`); what the user changes is recorded here when M5 closes.
+Drafted by six Opus subagents (for each language: the shell with the progress and the square; the reduction; the resolution) from one common brief, and reviewed by the arbiter. **The wording was approved by the user on 2026-12-04, as it stood** («Approved as is»), after reading it side by side with the Spanish; the points put to them with the draft (the last item below) stand as drafted.
 
 - **A translation mirrors the Spanish file**: the same exports, keys, signatures and cases; the table of the shell is exported as `shell`; each table is annotated with its type (`ShellText`, `Progreso`, `CuadroText`, `ReduccionText`, `ResolucionText` in `content/types.ts`), so a missing key fails in the file of the language. The bundles are `italian` and `english` (`it` is Vitest's name).
 - **A function of a table may return any wording** (`Widen` in `types.ts` widens the return type of a function, and keeps its parameters): the Spanish `deadEnd` returned a union of Spanish literals, which no translation could satisfy.
