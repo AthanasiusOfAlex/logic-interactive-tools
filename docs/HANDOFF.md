@@ -1,6 +1,6 @@
 # Handoff
 
-**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Add the language switcher and the shell of the languages (M3)" (see `git log -1`)
+**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Record the draft of the wording of the illicit minor" (see `git log -1`)
 
 ## Where we are
 
@@ -191,11 +191,15 @@ The live URL is deliberately **not written anywhere in this repository**: the re
 
 ## In progress
 
-Nothing. The working tree is clean after the commit of M3.
+Nothing. The working tree is clean. M3b is drafted and waits for the user (see "Next actions").
 
 ## Next actions
 
 1. **M3b The illicit minor named in Spanish** (`ROADMAP.md`; the arbiter or an Opus subagent at high effort; the user approves the wording). Draft the Spanish sentences that name the «menor ilícito» where the text now says that the minor term «se ampliaría» (`amplifiesMinor` and its neighbours in `content/es/resolucion.ts`, the tip of the consultation page), put the old and the new side by side to the user, and only after their approval replace them, turn round the test that bans «menor ilícito» and amend `DOCTRINE.md`. Ask too whether notes 4.4 of the course are to name it.
+   - **The draft, put to the user on 2026-12-04 and not yet approved** (nothing is changed in the code):
+     - `amplifiesMinor`: «ampliaría el término menor (ley 2)» becomes «ampliaría el término menor, y eso es el menor ilícito (ley 2)». It is read in two messages: «En universal, la conclusión ampliaría el término menor, y eso es el menor ilícito (ley 2).» (a wrong answer of the guided mode) and «La conclusión solo puede ser particular: en universal ampliaría el término menor, y eso es el menor ilícito (ley 2).» (the verdict `minor-amplified`).
+     - `algoritmo` … `extremes`: «El término menor queda a salvo si se sigue el paso 4.» becomes «Ampliar el término menor es el menor ilícito, y se evita con solo seguir el paso 4.» (the sentences before and after it stay).
+     - `tips.items[0]`: «El término menor no puede ampliarse si se sigue el paso 4, que da a la conclusión…» becomes «El menor ilícito, que es ampliar el término menor, se evita con solo seguir el paso 4, que da a la conclusión…» (the rest of the tip stays).
 2. **M4 Grammar and banks, Italian and English** (four Opus subagents on disjoint files; the user approves the banks and the sentence forms). Each language's test calls `describeBanks(bundle, { nonsense, capitals })` and its bundle goes into `OTHERS` of `content/parity.test.ts`. A language shows on the pseudo dev server as soon as `contentFor` returns its bundle; it is released by adding it to `RELEASED`.
 3. Then M5 (the messages), M6 (QA and release).
 4. The notes 4.4 of the course can link to the tool (ask first).
