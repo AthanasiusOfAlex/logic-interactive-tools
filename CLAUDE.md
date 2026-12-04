@@ -15,7 +15,7 @@ One static web app with three tools for students of the Aristotelian logic cours
 
 ## Language
 
-- The app is written in **Spanish**, the original, and is being given **English** and **Italian** (Phase 4). A language is built and offered only once it is in `RELEASED` (`src/lib/i18n/routes.ts`); until then the app is Spanish only. The Spanish must not change for its students.
+- The app is written in **Spanish**, the original, and is offered in **English** and **Italian** too (Phase 4). A language is built and offered only once it is in `RELEASED` (`src/lib/i18n/routes.ts`), where all three are since 2026-12-04. The Spanish must not change for its students.
 - Everything the student sees comes from the content of the page's language: one bundle of type `Content` (`src/lib/content/types.ts`), assembled in `src/lib/content/<lang>/index.ts`. Each language (`es/`, `it/`, `en/`) has `shell.ts` for the shell, one file per tool (`cuadro.ts`, `reduccion.ts`, `resolucion.ts`), `grammar.ts` and `silogismo.ts` for the sentences, `progreso.ts`, and the term banks `terminos.ts` and `ternas.ts`; Italian and English also have `nouns.ts` (their noun types). The Spanish is the original: a translation has the same keys and the same cases.
 - Components read the content with `useContent()` (`src/lib/content/context.ts`). No text is hard-coded in components, and nothing outside `src/lib/content/` imports from a language's directory (ESLint refuses it).
 - The vocabulary of the three languages is in `docs/GLOSSARY.md`; it binds every translation.

@@ -17,7 +17,7 @@ export const DEFAULT_LANG: Lang = 'es';
  * nothing else needs to change (vite.config.ts reads this list to decide
  * which languages a build carries).
  */
-export const RELEASED: readonly Lang[] = ['es'];
+export const RELEASED: readonly Lang[] = ['es', 'en', 'it'];
 
 /**
  * `npm run dev:pseudo`: the dev server offers every language, released or

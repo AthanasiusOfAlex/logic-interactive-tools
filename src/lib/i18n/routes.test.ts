@@ -56,8 +56,8 @@ describe('pathFor and parsePath', () => {
 	});
 
 	it('knows only the given languages', () => {
-		expect(parsePath('/cuadro')).toEqual({ lang: 'es', key: 'cuadro' });
-		expect(parsePath('/en/square/build')).toBeNull();
+		expect(parsePath('/cuadro', ['es'])).toEqual({ lang: 'es', key: 'cuadro' });
+		expect(parsePath('/en/square/build', ['es'])).toBeNull();
 		expect(parsePath('/en/square/build', ['es', 'en'])).toEqual({
 			lang: 'en',
 			key: 'cuadro/construir'
@@ -86,12 +86,17 @@ describe('internalPath', () => {
 			expect(internalPath(p, ALL_LANGS)).toBeUndefined();
 	});
 
-	it('does nothing with the languages released today', () => {
-		expect(LANGS).toEqual(['es']);
+	it('does nothing where Spanish is the only language', () => {
 		for (const p of ['/', '/cuadro', '/en', '/en/square/build', '/it/quadrato'])
-			expect(internalPath(p)).toBeUndefined();
-		expect(localizedEntries()).toEqual([]);
-		expect(prefixedLangs()).toEqual([]);
+			expect(internalPath(p, ['es'])).toBeUndefined();
+		expect(localizedEntries(['es'])).toEqual([]);
+		expect(prefixedLangs(['es'])).toEqual([]);
+	});
+
+	it('offers the three languages, released on 2026-12-04', () => {
+		expect(LANGS).toEqual(['es', 'en', 'it']);
+		expect(internalPath('/en/square/build')).toBe('/en/cuadro/construir');
+		expect(localizedEntries()).toHaveLength(26);
 	});
 });
 
@@ -99,9 +104,9 @@ describe('langOf and localizedEntries', () => {
 	it('reads the first segment alone', () => {
 		expect(langOf('/en/whatever', ALL_LANGS)).toBe('en');
 		expect(langOf('/it', ALL_LANGS)).toBe('it');
-		expect(langOf('/en/whatever')).toBe('es');
+		expect(langOf('/en/whatever', ['es'])).toBe('es');
 		expect(langOf('/cuadro', ALL_LANGS)).toBe('es');
-		expect(langOf('/')).toBe('es');
+		expect(langOf('/', ['es'])).toBe('es');
 	});
 
 	it('lists every path of the prefixed languages', () => {

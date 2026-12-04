@@ -364,6 +364,14 @@
 		}
 	}
 
+	/* The narrowest phones: the Italian «un'affermativa» does not break. */
+	@media (max-width: 22.5rem) {
+		th,
+		td {
+			padding-inline: var(--space-1);
+		}
+	}
+
 	/* ----- what to watch ----- */
 
 	.tips {

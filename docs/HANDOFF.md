@@ -1,10 +1,10 @@
 # Handoff
 
-**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Close M5: the wording approved" (see `git log -1`)
+**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Release English and Italian in the build (M6)" (see `git log -1`)
 
 ## Where we are
 
-**Phase 4 (English and Italian) is under way: M0, M1, M0b, the whole refactor M2 (M2a to M2d), the shell M3 and M3b are done; and M4 (the grammar and the banks of Italian and English, approved by the user) are done; M5 (the messages of Italian and English, the wording approved by the user) is done too; M6 (QA and release) is next.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (the entries of 2026-12-04), the vocabulary in `GLOSSARY.md` (all of it approved by the user on 2026-12-04). The routes are language-aware and every component reads its text from the bundle of the page's language (`useContent()`); the app is still Spanish only (`RELEASED = ['es']` in `routes.ts`; the Italian and English bundles exist but no build carries them) and its prerendered pages are the same as on `main` but for markers a student cannot see and the sentences of `/resolucion/algoritmo` that now name the «menor ilícito» (M3b). The language switcher is built and shows once there is a second language; `npm run dev:pseudo` shows it today, with the Italian and the English as drafted.
+**Phase 4 (English and Italian) is under way: M0, M1, M0b, the whole refactor M2 (M2a to M2d), the shell M3 and M3b are done; and M4 (the grammar and the banks of Italian and English, approved by the user) are done; M5 (the messages of Italian and English, the wording approved by the user) is done too; M6 is half done: the QA passed and both languages are released in the build, on the branch; the push for a preview and the merge to `main` wait for the user's go-ahead.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (the entries of 2026-12-04), the vocabulary in `GLOSSARY.md` (all of it approved by the user on 2026-12-04). The routes are language-aware and every component reads its text from the bundle of the page's language (`useContent()`); on the branch the build has the three languages (`RELEASED = ['es', 'en', 'it']` in `routes.ts`: 39 pages and the 404 page), while the live site is still the Spanish of `main`. The Spanish pages of the branch differ from `main` by the language switcher in the header (ES · EN · IT), by the sentences of `/resolucion/algoritmo` that name the «menor ilícito» (M3b), and by markers a student cannot see.
 
 **Phases 1, 2 and 3 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
@@ -210,17 +210,28 @@ The live URL is deliberately **not written anywhere in this repository**: the re
 
 ## In progress
 
-Nothing. The working tree is clean after the commit that closes M5.
+**Phase 4, M6 QA and release: the QA is done and the languages are released in the build (2026-12-04); nothing is pushed.** `npm run verify` passes with 2489 tests in 36 files.
+
+- `src/lib/i18n/routes.ts`: `RELEASED = ['es', 'en', 'it']`. `routes.test.ts` no longer assumes a Spanish-only app: the tests of "one language only" pass `['es']`, and one test holds the released list.
+- `src/routes/[[lang=lang]]/resolucion/algoritmo/+page.svelte`: under 22.5rem the cells of the table of how a term is taken have `--space-1` between them. The Italian «un'affermativa» does not break, and the table was 6 px wider than its column at 320 px. Spanish and English keep their widths.
+- The gate: `compare-builds.py --ignore-markers` against `main` finds the 13 Spanish pages different, by the switcher alone (a `nav` with three links in each) and by the three sentences of M3b in `/resolucion/algoritmo`.
+- QA by the arbiter on the production build (`preview` server), with the stored progress of the origin saved and put back:
+  - the 39 pages answer 200 with their `lang`, title and `h1`; in each the switcher marks its language and leads to the same page in the other two; eight unknown paths answer 404 (`/en/cuadro/construir`, `/it/square/build`, `/xx`…), and the 404 page speaks the language of its prefix;
+  - no overflow at 320 px or at 1280 px in the 26 new pages;
+  - the exercises to the end, each with wrong answers first, at 320 px: English «Build the square», «Infer truth values», «Direct reduction» (Cesare), «Reduction ad absurdum» (Bocardo), «Guided solving» (a sterile pair, to «No conclusion follows»); Italian «Inferire», «Riduzione diretta» (Festino, with a useless conversion and its undoing), «Riduzione ad absurdum» (Baroco), «Risolvere» (Baroco: a universal conclusion named «il minore illecito», the hint, «Non c'è conclusione» with a wrong condition, then the right conclusion). With the checks of M5 (English «Solve», Italian «Risoluzione guidata» and «Costruire») every exercise of both languages was done once;
+  - the progress is one for the three languages (a Baroco done in Italian counts in the English page, and the hubs of the three languages show the same numbers);
+  - keyboard: the focus ring shows and Space works a corner of the square; the switcher is three links; dark mode at 1280 px (an English hub, the Italian table of the moods).
 
 ## Next actions
 
-1. **M6 QA and release** (`ROADMAP.md`): every page of both languages in the pane (the exercises of each tool to the end, light and dark, 320 px), then add the languages to `RELEASED`, build, compare the Spanish pages with `main`, and ask the user before any push.
+1. **Finish M6, with the user's go-ahead for each push:** push `phase-4-idiomas` for a preview build, check the preview (the 39 routes, `robots.txt`, the `noindex` header, one exercise in each language), then merge into `main` by fast-forward and push `main`, which deploys. Then tick M6 in `ROADMAP.md`, write the release into this file and close Phase 4.
 2. The notes 4.4 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
 - **In `../logic-mooc`, for the user to commit:** the notes now name the «menor ilícito» (4.4 §2 and item 5, 4.2 §6, 5.5), amended in the working tree on 2026-12-04 with the user's leave. Item 6 of notes 4.4 says «todo satélite es un cuerpo celeste»; the new triple astro-satélite-estrella takes the satellites we launch for satellites too (told to the user).
-- **The look of the switcher:** shown on 2026-12-04 (ES · EN · IT at the right of the header); the user may still ask for changes. To see it: `npm run dev:pseudo`.
+- **The go-ahead to push** the branch for a preview, and then `main` (asked on 2026-12-04).
+- **The look of the switcher:** shown on 2026-12-04 (ES · EN · IT at the right of the header); the user may still ask for changes. To see it: `npm run dev` (it is in every page now).
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas

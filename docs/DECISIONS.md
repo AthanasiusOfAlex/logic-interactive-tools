@@ -432,6 +432,12 @@ Drafted by six Opus subagents (for each language: the shell with the progress an
 - **The checks.** Each language has `cuadro.test.ts` (with the shell and the progress), `reduccion.test.ts` and `resolucion.test.ts`, the counterparts of the Spanish tests with the rules restated for the language (the English bans «taken universally», the Italian «distribuit»), each with a "for review" printout; `parity.test.ts` holds both languages against the Spanish; the scan of the fixed wording for forms of the bank is split in two (`describeReduccionWording`, `describeResolucionWording`) and passes without a word changed.
 - **Put to the user with the draft:** the English and Italian of «porque excluye su razón» (impossible matter: «because it excludes its nature», «perché ne esclude la ragione»); «ese cuantificador mide a su sujeto» («that quantifier measures its subject», «misura il suo soggetto») and «media» («mediates», «media»); the note that the subalterns are no opposition («since there is no difference between affirming and denying»), as ambiguous as the Spanish; «Sin determinar» as the absence of a matter («Unspecified», «Non determinata»); the glossary's names in parentheses in the English faults («(undistributed middle)», «(illicit process)»).
 
+## 2026-12-04 — Release of the languages in the build (Phase 4, M6)
+
+- **Both languages are released together**: both are approved, and the roadmap's leave to release the Italian first was not needed.
+- **The table of how a term is taken is tighter on the narrowest phones** (under 22.5rem, `--space-1` between its cells), for every language, rather than a change of the approved Italian words: «un'affermativa» does not break, and the table stood 6 px outside its column at 320 px.
+- **Apostrophes stay straight** in the Italian and the English («L'algoritmo», «c'è»), as the writers left them and as the glossary does not say otherwise. A typographic apostrophe would be a change of every string at once; open to the user.
+
 ## Open, for later phases
 
 Nothing.
