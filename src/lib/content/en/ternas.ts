@@ -64,7 +64,7 @@ const triple = (
 // ----- the nouns ---------------------------------------------------------------------
 
 // Animals. «Animal» is used only where no student would set it against the
-// noun beside it (lion, amphibian, mollusc, herbivore).
+// noun beside it (lion, amphibian, mollusk, herbivore).
 const amphibian = noun('amphibian', 'amphibians');
 const animal = noun('animal', 'animals');
 const aquaticAnimal = noun('aquatic animal', 'aquatic animals');
@@ -84,7 +84,7 @@ const insect = noun('insect', 'insects');
 const invertebrate = noun('invertebrate', 'invertebrates');
 const lion = noun('lion', 'lions');
 const mammal = noun('mammal', 'mammals');
-const mollusc = noun('mollusc', 'molluscs');
+const mollusk = noun('mollusk', 'mollusks');
 const octopus = noun('octopus', 'octopuses');
 const reptile = noun('reptile', 'reptiles');
 const seaAnimal = noun('sea animal', 'sea animals');
@@ -119,8 +119,10 @@ const rectangle = noun('rectangle', 'rectangles');
 const sphere = noun('sphere', 'spheres');
 const triangle = noun('triangle', 'triangles');
 
-// Numbers. A negative number need not be whole (−1/2), nor rational (−√2);
-// odd and even numbers are integers, negative ones included.
+// Numbers. The odd and the even numbers stand beside the positive ones, never
+// beside the negative ones: no student should have to ask whether −3 is odd
+// (the author, 2026-12-04). A positive number need not be whole (1/2), nor
+// rational (√2).
 const evenNumber = noun('even number', 'even numbers');
 const integer = noun('integer', 'integers');
 const naturalNumber = noun('natural number', 'natural numbers');
@@ -148,7 +150,7 @@ export const ternas: readonly EnglishTriple[] = [
 	// within/apart/apart: S in M, M apart from P. Celarent, Cesare.
 	triple(pentagon, polygon, circle, 'within', 'apart', 'apart'),
 	triple(cube, polyhedron, sphere, 'within', 'apart', 'apart'),
-	triple(primeNumber, positiveNumber, negativeNumber, 'within', 'apart', 'apart'),
+	triple(primeNumber, naturalNumber, negativeNumber, 'within', 'apart', 'apart'),
 	triple(whale, mammal, fish, 'within', 'apart', 'apart'),
 	triple(bee, insect, spider, 'within', 'apart', 'apart'),
 
@@ -159,7 +161,7 @@ export const ternas: readonly EnglishTriple[] = [
 	triple(bat, bird, sparrow, 'apart', 'contains', 'apart'),
 
 	// overlaps/within/overlaps: M in P, S across both. Darii, Datisi.
-	triple(negativeNumber, oddNumber, rationalNumber, 'overlaps', 'within', 'overlaps'),
+	triple(positiveNumber, oddNumber, rationalNumber, 'overlaps', 'within', 'overlaps'),
 	triple(seaAnimal, mammal, vertebrate, 'overlaps', 'within', 'overlaps'),
 	triple(carnivore, reptile, vertebrate, 'overlaps', 'within', 'overlaps'),
 	triple(herbivore, insect, invertebrate, 'overlaps', 'within', 'overlaps'),
@@ -189,7 +191,7 @@ export const ternas: readonly EnglishTriple[] = [
 
 	// overlaps/apart/overlaps: M and P apart, S across both.
 	// Ferio, Festino, Ferison, Fresison.
-	triple(evenNumber, negativeNumber, naturalNumber, 'overlaps', 'apart', 'overlaps'),
+	triple(positiveNumber, evenNumber, oddNumber, 'overlaps', 'apart', 'overlaps'),
 	triple(seaAnimal, mammal, fish, 'overlaps', 'apart', 'overlaps'),
 
 	// contains/contains/contains: P in M, M in S. Baroco, Disamis, Bocardo, Bamalip.
@@ -199,13 +201,13 @@ export const ternas: readonly EnglishTriple[] = [
 	triple(animal, amphibian, frog, 'contains', 'contains', 'contains'),
 
 	// overlaps/contains/contains: P in M and in S, S across M. Baroco.
-	triple(carnivore, mollusc, octopus, 'overlaps', 'contains', 'contains'),
+	triple(carnivore, mollusk, octopus, 'overlaps', 'contains', 'contains'),
 
 	// overlaps/contains/overlaps: P in M, S across both. Baroco.
 	triple(positiveNumber, integer, evenNumber, 'overlaps', 'contains', 'overlaps'),
 
 	// contains/overlaps/contains: M and P in S, across each other. Disamis, Bocardo, Dimaris.
-	triple(animal, mollusc, herbivore, 'contains', 'overlaps', 'contains'),
+	triple(animal, mollusk, herbivore, 'contains', 'overlaps', 'contains'),
 
 	// contains/overlaps/overlaps: M in S, P across both. Disamis, Bocardo, Dimaris.
 	triple(invertebrate, insect, flyingAnimal, 'contains', 'overlaps', 'overlaps')

@@ -158,9 +158,9 @@ export const terminos: readonly EnglishPair[] = [
 		materia: 'contingent'
 	},
 	{
-		id: 'men-sitting',
+		id: 'men-seated',
 		subject: { sg: 'man', pl: 'men' },
-		predicate: 'sitting',
+		predicate: 'seated',
 		materia: 'contingent'
 	},
 	{

@@ -26,7 +26,7 @@ describe('ternas', () => {
 // ----- for review: `npx vitest run src/lib/content/en/ternas.test.ts --silent=false` -----
 
 const ANIMALS =
-	/animal|mammal|vertebrate|insect|reptile|fish|herbivore|carnivore|bird|mollusc|amphibian/;
+	/animal|mammal|vertebrate|insect|reptile|fish|herbivore|carnivore|bird|mollusk|amphibian/;
 
 describe('for review', () => {
 	it('prints the bank and a syllogism of every mood with every triple', () => {

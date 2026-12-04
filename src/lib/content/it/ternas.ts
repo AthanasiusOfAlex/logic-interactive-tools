@@ -122,12 +122,15 @@ const sfera = noun('sfera', 'sfere', 'f');
 const solido = noun('solido', 'solidi', 'm');
 const triangolo = noun('triangolo', 'triangoli', 'm');
 
-// Numbers. A negative number need not be whole (−1/2), nor rational (−√2).
+// Numbers. The odd and the even numbers stand beside the positive ones, never
+// beside the negative ones: no student should have to ask whether −3 is odd
+// (the author, 2026-12-04). A positive number need not be whole (1/2), nor
+// rational (√2).
 const numeroDispari = noun('numero dispari', 'numeri dispari', 'm');
 const numeroIntero = noun('numero intero', 'numeri interi', 'm');
 const numeroNaturale = noun('numero naturale', 'numeri naturali', 'm');
-const numeroNegativo = noun('numero negativo', 'numeri negativi', 'm');
 const numeroPari = noun('numero pari', 'numeri pari', 'm');
+const numeroPositivo = noun('numero positivo', 'numeri positivi', 'm');
 const numeroPrimo = noun('numero primo', 'numeri primi', 'm');
 const numeroRazionale = noun('numero razionale', 'numeri razionali', 'm');
 
@@ -159,7 +162,7 @@ export const ternas: readonly ItalianTriple[] = [
 	triple(pipistrello, uccello, passero, 'apart', 'contains', 'apart'),
 
 	// overlaps/within/overlaps: M in P, S across both. Darii, Datisi.
-	triple(numeroNegativo, numeroDispari, numeroRazionale, 'overlaps', 'within', 'overlaps'),
+	triple(numeroPositivo, numeroDispari, numeroRazionale, 'overlaps', 'within', 'overlaps'),
 	triple(animaleMarino, mammifero, vertebrato, 'overlaps', 'within', 'overlaps'),
 	triple(predatore, rettile, vertebrato, 'overlaps', 'within', 'overlaps'),
 	triple(erbivoro, insetto, invertebrato, 'overlaps', 'within', 'overlaps'),
@@ -189,7 +192,7 @@ export const ternas: readonly ItalianTriple[] = [
 
 	// overlaps/apart/overlaps: M and P apart, S across both.
 	// Ferio, Festino, Ferison, Fresison.
-	triple(numeroPari, numeroNegativo, numeroNaturale, 'overlaps', 'apart', 'overlaps'),
+	triple(numeroPositivo, numeroPari, numeroDispari, 'overlaps', 'apart', 'overlaps'),
 	triple(animaleMarino, mammifero, pesce, 'overlaps', 'apart', 'overlaps'),
 
 	// contains/contains/contains: P in M, M in S. Baroco, Disamis, Bocardo, Bamalip.
@@ -202,7 +205,7 @@ export const ternas: readonly ItalianTriple[] = [
 	triple(predatore, mollusco, polpo, 'overlaps', 'contains', 'contains'),
 
 	// overlaps/contains/overlaps: P in M, S across both. Baroco.
-	triple(numeroNegativo, numeroIntero, numeroPari, 'overlaps', 'contains', 'overlaps'),
+	triple(numeroPositivo, numeroIntero, numeroPari, 'overlaps', 'contains', 'overlaps'),
 
 	// contains/overlaps/contains: M and P in S, across each other. Disamis, Bocardo, Dimaris.
 	triple(animale, mollusco, erbivoro, 'contains', 'overlaps', 'contains'),
