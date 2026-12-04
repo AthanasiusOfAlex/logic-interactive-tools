@@ -351,6 +351,16 @@ The contract by the arbiter; the move by an Opus subagent with a brief, reviewed
 - **`render.ts` keeps its name** and is now the builder alone (the choices of the student, which species they state). The ids `todo`, `ningun`, `algun` are ids in every language.
 - **The wording of the syllogism stays in `es/silogismo.ts`**, not in `grammar.ts` as the plan said: both have a `sentence`, and its tests and importers stay as they are. `SyllogismWording` gains `piece(term, lexicon)`, the term as a piece of the conclusion builder (the singular noun in Spanish; English, with its plural propositions, may choose otherwise).
 
+## 2026-12-04 — Shared dispatch of the reduction (Phase 4, M2d)
+
+The contract by the arbiter; the factory and the plain module by an Opus subagent with a brief, reviewed. The arbiter's choices:
+
+- **`reduccionMessages(phrases)`** (`content/shared/reduccion-messages.ts`) makes the six functions of `ReduccionMessages` for any language: it asks the engine and picks a phrase; the switches keep their `never` checks. A language gives `ReduccionPhrases` (`types.ts`, written out in full, so that a phrase may use a parameter the Spanish one ignores): the steps, the feedback, the hints, and the lines of the letters of a name.
+- **The Spanish strings that were written inside the functions are now phrases** of `reduccion.directa`: `steps.firstFigure` («Primera figura») and `letters.lines`. Their text is the same; `es/reduccion.ts` builds and exports its six functions from the factory, so its tests did not change.
+- **The messages of the resolution are not shared**: they are written anew for each language, as planned (their sentences are composed in ways that do not carry over).
+- **`components/term-prose.ts`** (`splitProse(source, lexicon, locale)`) is the splitting of a message into its terms, out of `TermProse.svelte`, now with tests. It finds a noun by its two forms; whether that is enough for Italian and English is settled with their banks (M4).
+- **`CLAUDE.md`** now describes the content per language, `useContent()`, the routes under the language parameter and the rule on links.
+
 ## Open, for later phases
 
 Nothing.

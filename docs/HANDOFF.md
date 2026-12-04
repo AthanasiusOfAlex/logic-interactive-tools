@@ -1,10 +1,10 @@
 # Handoff
 
-**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Take the Spanish grammar out of the logic layer (M2c)" (see `git log -1`)
+**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Share the dispatch of the reduction's messages (M2d)" (see `git log -1`)
 
 ## Where we are
 
-**Phase 4 (English and Italian) is under way: M0, M1, M0b, M2a, M2b and M2c are done.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (2026-12-04, three entries), the vocabulary in `GLOSSARY.md` (all of it approved by the user on 2026-12-04). The routes are language-aware and every component reads its text from the bundle of the page's language (`useContent()`); the app is still Spanish only (`LANGS = ['es']`, one bundle) and its prerendered pages are the same as on `main`.
+**Phase 4 (English and Italian) is under way: M0, M1, M0b and the whole refactor M2 (M2a to M2d) are done; M3 is next and needs the user.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (2026-12-04, three entries), the vocabulary in `GLOSSARY.md` (all of it approved by the user on 2026-12-04). The routes are language-aware and every component reads its text from the bundle of the page's language (`useContent()`); the app is still Spanish only (`LANGS = ['es']`, one bundle) and its prerendered pages are the same as on `main`.
 
 **Phases 1, 2 and 3 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
@@ -171,22 +171,31 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - Tests: the sentence tests of `logic/render.test.ts` are in `content/es/grammar.test.ts`, character for character but for the type of their fixtures; two new tests for the guards; the fixtures of the logic tests lost their gender and forms. No assertion changed.
   - The gate: `scripts/compare-builds.py` finds the fourteen pages equal to those of `main`.
   - Checked in the pane on the production build: `/cuadro/construir` with concrete terms (the pieces «Todos los», «Ningún», «Algunos»; the copulas go from «son / no son» to «es / no es» once «Ningún» is chosen; the corner shows «Ningún ateniense no es griego»); `/resolucion/resolver` (the pieces with singular nouns, the partial sentence «Algún árbol … …», the built one «Algunos árboles no son olivos»); no console errors; the stored progress untouched.
+- **Phase 4, M2d Shared dispatch of the reduction** (2026-12-04). The contract (`ReduccionPhrases` in `types.ts`) and `CLAUDE.md` by the arbiter; the code by an Opus subagent with a brief, the diff read. `npm run verify` passes with 1342 tests. The choices are in `DECISIONS.md` ("Shared dispatch of the reduction").
+  - `src/lib/content/shared/reduccion-messages.ts`: `reduccionMessages(phrases)` returns `letterText`, `stepLabel`, `refusalText`, `operationFeedback`, `completionText`, `hintText`; it imports nothing from a language.
+  - `src/lib/content/es/reduccion.ts`: the six functions are built from the factory with `directa.steps`, `directa.feedback`, `directa.hints` and the new `directa.letters.lines`; `directa.steps.firstFigure` is new. No string changed.
+  - `src/lib/components/term-prose.ts` (`Piece`, `splitProse`) with `term-prose.test.ts` (seven tests); `TermProse.svelte` calls it.
+  - `CLAUDE.md`: the Language and Architecture sections, and the rule on links.
+  - The gate: no existing test touched; the dump of every message of the reduction (`reduccion.test.ts` and `ternas.test.ts` with `--silent=false`, 836 lines) is the same, plus the four new string members; `scripts/compare-builds.py` finds the fourteen pages equal to those of `main`.
+  - Checked in the pane on the production build: `/reduccion/modos` with Camestres (the four steps, the seven lines of the letters, the live text); `/reduccion/directa` (a first-figure claim refused with the figure named, a conversion that ends in a dead end, the hint, the step listed); no console errors; the stored progress untouched.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
 
-Nothing. The working tree is clean after the commit of M2c.
+Nothing. The working tree is clean after the commit of M2d.
 
 ## Next actions
 
-1. **M2d Shared dispatch of the reduction** (`ROADMAP.md`; an Opus subagent, medium, with a brief): `content/shared/reduccion-messages.ts` holds the six functions of `ReduccionMessages` (`letterText`, `stepLabel`, `refusalText`, `operationFeedback`, `completionText`, `hintText`), which call the engine and end their switches in a `never` check, parameterised by the phrases of a language; `es/reduccion.ts` keeps its phrases and builds its six functions from the factory (its tests unchanged). The arbiter first writes in `types.ts` the type of the phrases the factory needs (today they are members of `reduccion.directa`, plus a few strings written inside the functions: «Primera figura», the lines of `letterText`). Also `components/term-prose.ts` (the splitting of a message into terms, out of `TermProse.svelte`, with the locale as a parameter), and `CLAUDE.md` brought up to date (its Language and Architecture sections still describe the content as it was before M2b). Gate: `npm run verify`, and `scripts/compare-builds.py` against a build of `main`.
-2. Then M3 (the switcher: show it to the user), M3b (the Spanish «menor ilícito»: wording to the user).
+1. **M3 Shell** (`ROADMAP.md`; the arbiter, and the user approves the switcher). In order:
+   - **Ask the user where the language switcher goes** before building it (the one change to the Spanish pages): propose the header, at the right of the navigation, as three short links (ES · EN · IT) with `data-sveltekit-reload`, `hreflang` and `lang`, the current one marked with `aria-current`; show it on the dev server with `LANGS` set to the three languages (put back before any commit that is not the release). Until a language is in `LANGS` the switcher must not show it, so on the Spanish-only build it renders nothing and the pages stay equal to `main`.
+   - The error page by the language of its path (the root `load` already gives `lang` and `content`), and `document.documentElement.lang` set in the root layout.
+   - The checks of the banks made generic (`content/testing/bank.ts`: the rules that hold in every language, taken out of `es/content.test.ts` and `es/ternas.test.ts`), `content/parity.test.ts` (every language's bundle against the Spanish: the same routes and ids in the shell, every message function answering for the 64 pairs and the 19 moods), and a dev-only pseudo-language that brackets every Spanish string, to exercise the routes, the 404 and overflow, and to expose text that bypasses the content.
+2. Then M3b (the Spanish «menor ilícito»: the new sentences go to the user before they replace the released ones), M4 (grammar and banks, Italian and English: four Opus subagents; the user approves the banks and the sentence forms), M5, M6.
 3. The notes 4.4 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
-- Nothing blocks M2d.
-- At M3: where the language switcher goes (the one change to the Spanish pages).
+- **M3 waits for the user:** where the language switcher goes and how it looks.
 - At M3b: the Spanish sentences that name the «menor ilícito»; and whether notes 4.4 of the course are to be amended to name it.
 - If the user meant their approval of the vocabulary for the terms only: the translated paths of `GLOSSARY.md` («Addresses»).
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.

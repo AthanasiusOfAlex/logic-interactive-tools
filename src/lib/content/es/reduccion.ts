@@ -16,29 +16,15 @@
  * variant of it. The UI finds the nouns in a message by their forms, so no
  * form of the bank occurs in the fixed wording (ternas.test.ts).
  *
- * The functions at the bottom map every outcome of the engine
- * (src/lib/logic/reduction.ts, absurdum.ts) to its message; their switches end
- * in a `never` check, so a new outcome cannot be added without a message.
+ * The messages that map every outcome of the engine of the direct reduction
+ * (src/lib/logic/reduction.ts) to its text are made, below `directa`, by the
+ * shared functions of ../shared/reduccion-messages.ts from the phrases here.
  */
 
 import type { ConversionKind, ConversionRefusal } from '../../logic/conversion';
 import type { Absurdum } from '../../logic/absurdum';
-import {
-	alikePremises,
-	canReach,
-	inGoalOrder,
-	type Board,
-	type CompletionVerdict,
-	type FailedFigureVerdict,
-	type FirstFigureFault,
-	type LetterMeaning,
-	type Operation,
-	type OperationResult,
-	type Premise,
-	type Refusal,
-	type Target,
-	type Traditional
-} from '../../logic/reduction';
+import type { Species } from '../../logic/proposition';
+import type { FirstFigureFault, Premise, Target, Traditional } from '../../logic/reduction';
 import { relationBetween, subalternRole } from '../../logic/square';
 import {
 	contradictoryOf,
@@ -48,7 +34,7 @@ import {
 	type Mood,
 	type MoodId
 } from '../../logic/syllogism';
-import type { OperationFeedback } from '../types';
+import { reduccionMessages } from '../shared/reduccion-messages';
 import { cuadro } from './cuadro';
 import {
 	figureLabel,
@@ -257,7 +243,9 @@ const directa = {
 			`${t === 'conclusion' ? 'Reconvertir' : 'Convertir'} ${the[t]} (${conversionKinds[k]})`,
 		transpose: 'Transponer las premisas',
 		/** «Primera figura: Celarent». */
-		conclude: (mood: MoodId) => `Primera figura: ${moodById(mood).name}`
+		conclude: (mood: MoodId) => `Primera figura: ${moodById(mood).name}`,
+		/** The same before the mood is known. */
+		firstFigure: 'Primera figura'
 	},
 
 	help: {
@@ -367,189 +355,28 @@ const directa = {
 		optional:
 			'Las letras del nombre son un recurso opcional: indican cómo reducir el modo, pero se puede reducir sin ellas.',
 		/** Screen-reader text of the spelled name. */
-		spelled: (mood: MoodId) => `Las letras de ${moodById(mood).name}`
+		spelled: (mood: MoodId) => `Las letras de ${moodById(mood).name}`,
+		/** What each letter says, as a line of the list next to the letter. */
+		lines: {
+			perfectSelf: 'la inicial de un modo perfecto: no hay nada que reducir',
+			perfect: (mood: MoodId) => `el modo perfecto al que se reduce: ${moodById(mood).name}`,
+			species: (of: Target, species: Species) =>
+				`${the[of]}: ${species}, ${cuadro.species[species].name}`,
+			convert: (target: Target, kind: ConversionKind) =>
+				`${target === 'conclusion' ? 'reconvertir' : 'convertir'} ${conversionAdverbs[kind]} ${the[target]}`,
+			transpose: 'transponer las premisas (mutare)',
+			absurdum: 'solo cabe la reducción ad absurdum'
+		}
 	}
 };
 
-/** What one letter of a name says, as a line of the list next to the letter. */
-export function letterText(meaning: LetterMeaning, mood: Mood): string {
-	switch (meaning.type) {
-		case 'perfect':
-			return meaning.mood === mood.id
-				? 'la inicial de un modo perfecto: no hay nada que reducir'
-				: `el modo perfecto al que se reduce: ${moodById(meaning.mood).name}`;
-		case 'species':
-			return `${the[meaning.of]}: ${meaning.species}, ${cuadro.species[meaning.species].name}`;
-		case 'convert':
-			return `${meaning.target === 'conclusion' ? 'reconvertir' : 'convertir'} ${conversionAdverbs[meaning.kind]} ${the[meaning.target]}`;
-		case 'transpose':
-			return 'transponer las premisas (mutare)';
-		case 'absurdum':
-			return 'solo cabe la reducción ad absurdum';
-		default: {
-			const unreachable: never = meaning;
-			return unreachable;
-		}
-	}
-}
-
-/** The label of an operation in the list of steps. `perfect` names the mood a claim reached. */
-export function stepLabel(operation: Operation, perfect: MoodId | null): string {
-	switch (operation.type) {
-		case 'convert':
-			return directa.steps.convert(operation.target, operation.kind);
-		case 'transpose':
-			return directa.steps.transpose;
-		case 'conclude':
-			return perfect === null ? 'Primera figura' : directa.steps.conclude(perfect);
-		default: {
-			const unreachable: never = operation;
-			return unreachable;
-		}
-	}
-}
-
-/** The reason a refused operation was refused. `before` is the board it was tried on. */
-export function refusalText(
-	refusal: Refusal,
-	operation: Operation,
-	before: Board,
-	lexicon: Lexicon = null
-): string {
-	switch (refusal.reason) {
-		case 'conversion': {
-			if (operation.type !== 'convert') throw new Error('Only a conversion is refused as one');
-			const p = before[operation.target];
-			if (p === null) throw new Error('A refused conversion needs a proposition');
-			return conversionRefusals[refusal.why](p, operation.kind, lexicon);
-		}
-		case 'premises-settled':
-			return directa.feedback.refusals['premises-settled'];
-		case 'no-conclusion':
-			return directa.feedback.refusals['no-conclusion'];
-		case 'figure':
-			return figureRefusalText(refusal.verdict);
-		default: {
-			const unreachable: never = refusal;
-			return unreachable;
-		}
-	}
-}
-
-function figureRefusalText(verdict: FailedFigureVerdict): string {
-	switch (verdict.reason) {
-		case 'middle-misplaced':
-			return directa.feedback.misplaced(verdict.figure);
-		case 'not-legitimate':
-			return directa.feedback.notLegitimate(verdict.faults);
-		default: {
-			const unreachable: never = verdict;
-			return unreachable;
-		}
-	}
-}
-
-/**
- * What the feedback line says after an operation, and of what kind it is:
- *  - applied: a conversion or a transposition was made;
- *  - concluded: the first-figure claim held;
- *  - refused: the operation was not made;
- *  - dead-end: it was made, but the original conclusion is now out of reach.
- */
-export function operationFeedback(
-	before: Board,
-	operation: Operation,
-	result: OperationResult,
-	goal: Categorical,
-	lexicon: Lexicon = null
-): OperationFeedback {
-	if (!result.ok) {
-		return { outcome: 'refused', text: refusalText(result.refusal, operation, before, lexicon) };
-	}
-	const after = result.board;
-	if (!canReach(after, goal)) {
-		return { outcome: 'dead-end', text: directa.feedback.deadEnd(result.degenerate) };
-	}
-	switch (operation.type) {
-		case 'convert': {
-			const from = before[operation.target];
-			const to = after[operation.target];
-			if (from === null || to === null) throw new Error('A conversion needs a proposition');
-			const text = result.degenerate
-				? directa.feedback.degenerate(from, to, lexicon)
-				: directa.feedback.converted(operation.target, operation.kind, from, to, lexicon);
-			return { outcome: 'applied', text };
-		}
-		case 'transpose': {
-			const longer = alikePremises(after) && !inGoalOrder(after, goal);
-			return {
-				outcome: 'applied',
-				text: longer ? directa.feedback.transposedAlike : directa.feedback.transposed
-			};
-		}
-		case 'conclude': {
-			if (after.perfect === null || after.conclusion === null) {
-				throw new Error('A claim that holds draws a conclusion');
-			}
-			return {
-				outcome: 'concluded',
-				text: directa.feedback.concluded(after.perfect, after.conclusion, lexicon)
-			};
-		}
-		default: {
-			const unreachable: never = operation;
-			return unreachable;
-		}
-	}
-}
-
-/** The answer to «Comprobar la reducción». */
-export function completionText(
-	verdict: CompletionVerdict,
-	mood: Mood,
-	board: Board,
-	goal: Categorical,
-	lexicon: Lexicon = null
-): string {
-	if (verdict.ok) {
-		if (board.perfect === null) throw new Error('A complete reduction has a perfect mood');
-		return directa.feedback.complete(mood.id, board.perfect);
-	}
-	switch (verdict.reason) {
-		case 'no-conclusion':
-			return directa.feedback.completion['no-conclusion'];
-		case 'needs-reconversion':
-		case 'unreachable': {
-			if (board.conclusion === null) throw new Error('The verdict needs a conclusion');
-			return directa.feedback.completion[verdict.reason](board.conclusion, goal, lexicon);
-		}
-		default: {
-			const unreachable: never = verdict;
-			return unreachable;
-		}
-	}
-}
-
-/**
- * The hint for the next operation of a shortest way to the goal (`hint` in
- * reduction.ts). `complete` tells a finished board (no operation left) from a
- * dead end (no operation possible).
- */
-export function hintText(next: Operation | null, complete: boolean): string {
-	if (next === null) return complete ? directa.hints.check : directa.hints.deadEnd;
-	switch (next.type) {
-		case 'convert':
-			return directa.hints.convert(next.target, next.kind);
-		case 'transpose':
-			return directa.hints.transpose;
-		case 'conclude':
-			return directa.hints.conclude;
-		default: {
-			const unreachable: never = next;
-			return unreachable;
-		}
-	}
-}
+export const { letterText, stepLabel, refusalText, operationFeedback, completionText, hintText } =
+	reduccionMessages({
+		steps: directa.steps,
+		feedback: directa.feedback,
+		hints: directa.hints,
+		letters: directa.letters.lines
+	});
 
 // ----- D. reducción ad absurdum -------------------------------------------------------
 

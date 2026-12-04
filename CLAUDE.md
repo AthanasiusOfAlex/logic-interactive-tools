@@ -15,9 +15,12 @@ One static web app with three tools for students of the Aristotelian logic cours
 
 ## Language
 
-- Everything the student sees is **Spanish**. All UI strings live in `src/lib/content/`: `es.ts` for the shell, one file per tool (`cuadro.ts`, …), and the term pairs in `terminos.ts`. No Spanish text is hard-coded in components.
+- The app is written in **Spanish**, the original, and is being given **English** and **Italian** (Phase 4). A language is built only once it is in `LANGS` (`src/lib/i18n/routes.ts`); until then the app is Spanish only. The Spanish must not change for its students.
+- Everything the student sees comes from the content of the page's language: one bundle of type `Content` (`src/lib/content/types.ts`), assembled in `src/lib/content/<lang>/index.ts`. For Spanish, `es/`: `shell.ts` for the shell, one file per tool (`cuadro.ts`, `reduccion.ts`, `resolucion.ts`), `grammar.ts` and `silogismo.ts` for the sentences, `progreso.ts`, and the term banks `terminos.ts` and `ternas.ts`.
+- Components read the content with `useContent()` (`src/lib/content/context.ts`). No text is hard-coded in components, and nothing outside `src/lib/content/` imports from a language's directory (ESLint refuses it).
+- The vocabulary of the three languages is in `docs/GLOSSARY.md`; it binds every translation.
 - Talk to the user in **English**. Code, comments, commit messages and docs are English.
-- Doctrine and wording must match the course. `docs/DOCTRINE.md` is the digest; the course notes in `../logic-mooc/course-notes/` are the authority.
+- Doctrine and wording must match the course. `docs/DOCTRINE.md` is the digest; the course notes in `../logic-mooc/course-notes/` (Spanish) are the authority.
 
 ## Delegation policy
 
@@ -43,10 +46,11 @@ Rules:
 
 SvelteKit (Svelte 5 runes, TypeScript strict), `adapter-static`, fully prerendered. App at the repo root.
 
-- `src/lib/logic/`: pure TypeScript, no Svelte imports, unit-tested with Vitest.
-- `src/lib/content/`: Spanish strings and term bank.
+- `src/lib/logic/`: pure TypeScript, no Svelte imports and no language (no wording, no grammar), unit-tested with Vitest.
+- `src/lib/content/`: `types.ts` (what a language must provide), `context.ts` (`useContent()`), `index.ts` (the loader), `shared/` (what every language shares), and one directory per language (`es/`) with its strings, its grammar and its term banks.
+- `src/lib/i18n/`: `routes.ts` (the languages and the translated paths) and `links.ts` (`link(key)`, `href(key, lang)`).
 - `src/lib/components/`, `src/lib/stores/`, `src/lib/styles/tokens.css`.
-- `src/routes/`: `/` home, `/cuadro/{explorar,construir,inferir}`, `/reduccion`, `/resolucion`.
+- `src/routes/`: the root layout and error page, and the pages under `[[lang=lang]]/`: `/` home, `/cuadro/{explorar,construir,inferir}`, `/reduccion/{directa,absurdum,modos}`, `/resolucion/{guiada,resolver,algoritmo}`. Spanish is at the root; the other languages are under a prefix with translated paths (`/en/square/build`).
 - `static/`: `_headers` (noindex), `robots.txt`.
 - `laboratory/`: archived prototypes. Raw material only; never imported, built or linted.
 
@@ -54,6 +58,7 @@ Conventions:
 
 - Hand-written CSS with design tokens; no utility framework. Component styles are scoped.
 - No hover-only behaviour; everything works by tap and by keyboard.
+- Every internal link goes through `link()` or `href()` of `#lib/i18n/links.js`; a route is named by its Spanish path (`'cuadro/construir'`).
 - Green and red are reserved for correct/incorrect feedback.
 - Progress is stored in `localStorage` only; there is no backend.
 

@@ -14,14 +14,17 @@
  */
 
 import type { RouteKey } from '#lib/i18n/routes.js';
+import type { ConversionKind, ConversionRefusal } from '../logic/conversion';
 import type { Species } from '../logic/proposition';
 import type {
 	Board,
 	CompletionVerdict,
+	FirstFigureFault,
 	LetterMeaning,
 	Operation,
 	OperationResult,
-	Refusal
+	Refusal,
+	Target
 } from '../logic/reduction';
 import type { Build, CopulaChoice, QuantifierChoice, TermPair, Terms } from '../logic/render';
 import type { Answer, ConditionId, Resolution, Taken, Verdict } from '../logic/resolution';
@@ -270,6 +273,88 @@ export interface ReduccionMessages {
 	) => string;
 	/** The hint for the next operation; `complete` tells a finished board from a dead end. */
 	hintText: (next: Operation | null, complete: boolean) => string;
+}
+
+/**
+ * The phrases of a language from which the messages of the reduction are
+ * made. The functions of `ReduccionMessages` are the same in every language
+ * (shared/reduccion-messages.ts): they ask the engine what happened and pick
+ * the phrase for it. A phrase that quotes a proposition takes the `lexicon`
+ * last (S, M and P without it).
+ */
+export interface ReduccionPhrases {
+	/** The lines of the list of steps. */
+	steps: {
+		/** «Convertir la mayor (simple)», «Reconvertir la conclusión (simple)». */
+		convert: (target: Target, kind: ConversionKind) => string;
+		transpose: string;
+		/** A first-figure claim that held, with its mood: «Primera figura: Celarent». */
+		conclude: (mood: MoodId) => string;
+		/** The same before the mood is known: «Primera figura». */
+		firstFigure: string;
+	};
+	/** What the feedback line says after an operation or a check. */
+	feedback: {
+		converted: (
+			target: Target,
+			kind: ConversionKind,
+			from: Categorical,
+			to: Categorical,
+			lexicon?: Lexicon
+		) => string;
+		/** E per accidens: legitimate, but it only weakens. */
+		degenerate: (from: Categorical, to: Categorical, lexicon?: Lexicon) => string;
+		transposed: string;
+		/** A transposition of alike premises, away from the order of the goal: the longer road. */
+		transposedAlike: string;
+		concluded: (mood: MoodId, conclusion: Categorical, lexicon?: Lexicon) => string;
+		refusals: {
+			/** `kind` is the conversion that was asked for. */
+			conversion: Readonly<
+				Record<
+					ConversionRefusal,
+					(p: Categorical, kind: ConversionKind, lexicon?: Lexicon) => string
+				>
+			>;
+			'premises-settled': string;
+			'no-conclusion': string;
+		};
+		/** The first-figure claim fails: the middle is not sub-prae. */
+		misplaced: (figure: Exclude<Figure, 1>) => string;
+		/** The first-figure claim fails: sub-prae, but not a perfect mood. */
+		notLegitimate: (faults: readonly FirstFigureFault[]) => string;
+		/** A legitimate operation that leaves the original conclusion out of reach. */
+		deadEnd: (degenerate: boolean) => string;
+		completion: {
+			'no-conclusion': string;
+			'needs-reconversion': (now: Categorical, goal: Categorical, lexicon?: Lexicon) => string;
+			unreachable: (now: Categorical, goal: Categorical, lexicon?: Lexicon) => string;
+		};
+		complete: (mood: MoodId, perfect: MoodId) => string;
+	};
+	hints: {
+		convert: (target: Target, kind: ConversionKind) => string;
+		transpose: string;
+		conclude: string;
+		/** Nothing is left to do but to check. */
+		check: string;
+		deadEnd: string;
+	};
+	/** What a letter of the name of a mood says, as a line next to the letter. */
+	letters: {
+		/** The initial of a perfect mood itself. */
+		perfectSelf: string;
+		/** The initial of an imperfect mood: the perfect mood it is reduced to. */
+		perfect: (mood: MoodId) => string;
+		/** A vowel: the species of a proposition. */
+		species: (of: Target, species: Species) => string;
+		/** s or p: the conversion of the proposition of the preceding vowel. */
+		convert: (target: Target, kind: ConversionKind) => string;
+		/** m. */
+		transpose: string;
+		/** c, when it is not the initial. */
+		absurdum: string;
+	};
 }
 
 export type Reduccion = Widen<typeof reduccion> & ReduccionMessages;
