@@ -174,7 +174,7 @@ The Spanish «por accidente» is in Spanish; English and Italian keep the Latin 
 | Siguiente; Empezar de nuevo; Deshacer; Pasos | Next; Start over; Undo; Steps | Successivo; Ricomincia; Annulla; Passi |
 | Correcto | Correct | Corretto |
 | Tu progreso; Borrar el progreso | Your progress; Clear progress | Il tuo progresso; Cancella il progresso |
-| 3 ejercicios, 2 correctos al primer intento | 3 exercises, 2 correct at the first attempt | 3 esercizi, 2 corretti al primo tentativo |
+| 3 ejercicios, 2 correctos al primer intento | 3 exercises, 2 correct on the first attempt | 3 esercizi, 2 corretti al primo tentativo |
 | Página no encontrada; Volver al inicio | Page not found; Back to the start | Pagina non trovata; Torna all'inizio |
 | Material de apoyo para el curso de Lógica | Support material for the Logic course | Materiale di supporto per il corso di Logica |
 

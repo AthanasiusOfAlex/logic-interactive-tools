@@ -39,8 +39,8 @@ import type { es as shell } from './es/shell';
 
 /**
  * A table of the Spanish with its literals widened: the same keys and the
- * same shape (a tuple keeps its length), any wording. A function is kept as
- * the Spanish declares it.
+ * same shape (a tuple keeps its length), any wording. A function keeps the
+ * parameters the Spanish declares and may return any wording.
  */
 type Widen<T> = T extends string
 	? string
@@ -48,8 +48,8 @@ type Widen<T> = T extends string
 		? number
 		: T extends boolean
 			? boolean
-			: T extends (...args: never[]) => unknown
-				? T
+			: T extends (...args: infer A) => infer R
+				? (...args: A) => Widen<R>
 				: T extends object
 					? { [K in keyof T]: Widen<T[K]> }
 					: T;
@@ -87,8 +87,11 @@ export interface ModeText<Id extends string = CuadroModeId> {
 	available: boolean;
 }
 
+/** The table of the shell as a language writes it (its `shell.ts`), without the lists. */
+export type ShellText = Widen<typeof shell>;
+
 /** The text of the shell (home, navigation, hubs, error page) and the lists of tools and modes. */
-export type Shell = Widen<typeof shell> & {
+export type Shell = ShellText & {
 	tools: readonly ToolText[];
 	cuadroModes: readonly ModeText[];
 	reduccionModes: readonly ModeText<ReduccionModeId>[];
@@ -164,12 +167,12 @@ export interface SquareGrammar {
 }
 
 /**
- * The text of the square and its grammar. The relations and the rules are
+ * The text of the square (`CuadroText`, a language's `cuadro.ts`) and its grammar. The relations and the rules are
  * declared in full: a language may give a relation more or fewer rules than
  * the Spanish, a note where the Spanish has none, and use the truth value in
  * any rule.
  */
-export type Cuadro = Override<
+export type CuadroText = Override<
 	Widen<typeof cuadro>,
 	{
 		species: Readonly<Record<Species, SpeciesText>>;
@@ -178,7 +181,9 @@ export type Cuadro = Override<
 		materia: Readonly<Record<Materia, MateriaText>>;
 		rules: Readonly<Record<RuleId, RuleText>>;
 	}
-> & { grammar: SquareGrammar };
+>;
+
+export type Cuadro = CuadroText & { grammar: SquareGrammar };
 
 // ----- the wording of a proposition of a syllogism -------------------------------------------
 
@@ -357,7 +362,10 @@ export interface ReduccionPhrases {
 	};
 }
 
-export type Reduccion = Widen<typeof reduccion> & ReduccionMessages;
+/** The table of the reduction as a language writes it (its `reduccion.ts`). */
+export type ReduccionText = Widen<typeof reduccion>;
+
+export type Reduccion = ReduccionText & ReduccionMessages;
 
 // ----- the resolution -----------------------------------------------------------------------
 
@@ -407,7 +415,10 @@ export interface ResolucionMessages {
 	solutionSteps: (r: Resolution, lexicon: Lexicon) => string[];
 }
 
-export type Resolucion = Widen<typeof resolucion> & ResolucionMessages;
+/** The table of the resolution as a language writes it (its `resolucion.ts`). */
+export type ResolucionText = Widen<typeof resolucion>;
+
+export type Resolucion = ResolucionText & ResolucionMessages;
 
 // ----- the bundle ---------------------------------------------------------------------------
 

@@ -27,7 +27,7 @@ function ternaById(id: string): EnglishTriple {
 }
 
 describe('the wording of a proposition', () => {
-	it('writes the four species over S, M and P in the plural', () => {
+	it('writes the four species over S, M, and P in the plural', () => {
 		expect(sentence(categorical('A', 'S', 'P'))).toBe('All S are P');
 		expect(sentence(categorical('E', 'P', 'M'))).toBe('No P are M');
 		expect(sentence(categorical('I', 'M', 'S'))).toBe('Some M are S');

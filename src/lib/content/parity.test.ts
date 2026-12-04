@@ -20,7 +20,9 @@ import { PAIRS, resolvePair } from '../logic/resolution';
 import { infer, type RuleId, type TruthValue } from '../logic/square';
 import { FIGURES, MOODS, syllogismOf, TERMS, categorical } from '../logic/syllogism';
 import type { Lexicon } from '../logic/triples';
+import { english } from './en/index';
 import { es } from './es/index';
+import { italian } from './it/index';
 import {
 	ALL_OPERATIONS,
 	reduccionMessages,
@@ -31,8 +33,8 @@ import {
 import { pseudo } from './testing/pseudo';
 import type { Content } from './types';
 
-/** The bundles compared with the Spanish. Add each language here when it is written. */
-const OTHERS: Readonly<Record<string, Content>> = { pseudo: pseudo(es) };
+/** The bundles compared with the Spanish; the pseudo-language keeps the checks honest. */
+const OTHERS: Readonly<Record<string, Content>> = { italian, english, pseudo: pseudo(es) };
 
 const VALUES: readonly TruthValue[] = ['V', 'F'];
 

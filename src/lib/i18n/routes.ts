@@ -14,15 +14,15 @@ export const DEFAULT_LANG: Lang = 'es';
 
 /**
  * The languages that are released. A language is released by adding it here;
- * nothing else needs to change.
+ * nothing else needs to change (vite.config.ts reads this list to decide
+ * which languages a build carries).
  */
-const RELEASED: readonly Lang[] = ['es'];
+export const RELEASED: readonly Lang[] = ['es'];
 
 /**
- * `npm run dev:pseudo`: the dev server offers every language, and shows the
- * ones that are not written yet in the pseudo-language
- * (content/testing/pseudo.ts). Never in a build. (`import.meta.env` is absent
- * when `vite.config.ts` reads this file, hence the cast.)
+ * `npm run dev:pseudo`: the dev server offers every language, released or
+ * not. Never in a build. (`import.meta.env` is absent when `vite.config.ts`
+ * reads this file, hence the cast.)
  */
 const env = (import.meta as { env?: { DEV?: boolean; VITE_PSEUDO?: string } }).env;
 export const PSEUDO: boolean = env?.DEV === true && env.VITE_PSEUDO === '1';

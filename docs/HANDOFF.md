@@ -1,10 +1,10 @@
 # Handoff
 
-**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Close M4 with the author's answers on the banks" (see `git log -1`)
+**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Draft the Italian and English messages (M5)" (see `git log -1`)
 
 ## Where we are
 
-**Phase 4 (English and Italian) is under way: M0, M1, M0b, the whole refactor M2 (M2a to M2d), the shell M3 and M3b are done; and M4 (the grammar and the banks of Italian and English, approved by the user) are done; M5 (the messages) is next.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (the entries of 2026-12-04), the vocabulary in `GLOSSARY.md` (all of it approved by the user on 2026-12-04). The routes are language-aware and every component reads its text from the bundle of the page's language (`useContent()`); the app is still Spanish only (`RELEASED = ['es']` in `routes.ts`, one bundle) and its prerendered pages are the same as on `main` but for markers a student cannot see and the sentences of `/resolucion/algoritmo` that now name the «menor ilícito» (M3b). The language switcher is built and shows once there is a second language; `npm run dev:pseudo` shows it today, with the other languages in a pseudo-language.
+**Phase 4 (English and Italian) is under way: M0, M1, M0b, the whole refactor M2 (M2a to M2d), the shell M3 and M3b are done; and M4 (the grammar and the banks of Italian and English, approved by the user) are done; M5 (the messages of Italian and English) is drafted and waits for the user's approval of the wording.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (the entries of 2026-12-04), the vocabulary in `GLOSSARY.md` (all of it approved by the user on 2026-12-04). The routes are language-aware and every component reads its text from the bundle of the page's language (`useContent()`); the app is still Spanish only (`RELEASED = ['es']` in `routes.ts`; the Italian and English bundles exist but no build carries them) and its prerendered pages are the same as on `main` but for markers a student cannot see and the sentences of `/resolucion/algoritmo` that now name the «menor ilícito» (M3b). The language switcher is built and shows once there is a second language; `npm run dev:pseudo` shows it today, with the Italian and the English as drafted.
 
 **Phases 1, 2 and 3 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
@@ -204,16 +204,24 @@ The live URL is deliberately **not written anywhere in this repository**: the re
 
 ## In progress
 
-Nothing. The working tree is clean after the commit that closes M4.
+**Phase 4, M5 Messages, Italian and English: drafted on 2026-12-04, not yet approved by the user.** By six Opus subagents at high effort on disjoint files (for each language: shell, progress and square; reduction; resolution), reviewed by the arbiter. `npm run verify` passes with 2488 tests in 36 files. The choices are in `DECISIONS.md` ("Messages, Italian and English (M5)").
+
+- `src/lib/content/{it,en}/`: `shell.ts`, `progreso.ts`, `cuadro.ts`, `reduccion.ts`, `resolucion.ts`, with `cuadro.test.ts`, `reduccion.test.ts`, `resolucion.test.ts`; `index.ts` assembles the bundle (`italian`, `english`).
+- `content/types.ts`: `ShellText`, `CuadroText`, `ReduccionText`, `ResolucionText`; `Widen` widens what a function returns. `content/testing/bank.ts`: `describeReduccionWording`, `describeResolucionWording`. `content/parity.test.ts`: both languages and the pseudo-language against the Spanish (273 tests).
+- `content/index.ts` loads a language by a dynamic import that a build keeps only for a released language (`__RELEASED_EN__`, `__RELEASED_IT__` from `vite.config.ts`; declared in `src/app.d.ts`). `routes.ts` exports `RELEASED`.
+- The gate: `compare-builds.py --ignore-markers` against `main` still finds one page different (the Spanish sentences of M3b), and the build has no Italian or English text.
+- Checked in the pane on the pseudo dev server: the 26 Italian and English pages answer in their language with no Spanish left; an English exercise of «Solve» answered and checked at 375 px; an Italian guided exercise answered to the end at 320 px; the English direct reduction with hint and solution; the Italian builder and explorer of the square; no overflow, no console errors.
+- `docs/review/m5-wording.md` (4000 lines): the Spanish, Italian and English side by side: every fixed string, every rule of the square, the messages of eight moods and fourteen pairs of premises. Printed by `scripts/review-wording.test.ts.txt` (its header says how). Temporary: delete both once the wording is approved.
 
 ## Next actions
 
-1. **M5 Messages, Italian and English** (`ROADMAP.md`; Opus at high effort, one file per subagent; the user approves the wording): `shell.ts`, `cuadro.ts`, `reduccion.ts`, `resolucion.ts`, `progreso.ts` of each language, and its `index.ts` (the bundle, typed `Content`). Each bundle goes into `OTHERS` of `content/parity.test.ts` and into `contentFor` (`content/index.ts`), and its `ternas.test.ts` gains `describeBankWording(bundle, nonsense)`. The English is in American spelling. A language then shows on the pseudo dev server; it is released by adding it to `RELEASED` (M6).
-2. Then M6 (QA and release).
+1. **Close M5:** take the user's corrections of the wording (`docs/review/m5-wording.md`) and their answers to the points put to them (`DECISIONS.md`, M5, last item); apply them in the files of the language (a change of a glossary word goes into `GLOSSARY.md` first); `npm run verify`; tick M5 in `ROADMAP.md`; delete `docs/review/` and `scripts/review-wording.test.ts.txt`; record the answers in `DECISIONS.md`.
+2. **M6 QA and release** (`ROADMAP.md`): every page of both languages in the pane (the exercises of each tool to the end, light and dark, 320 px), then add the languages to `RELEASED`, build, compare the Spanish pages with `main`, and ask the user before any push.
 3. The notes 4.4 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
+- **The wording of the Italian and the English (M5):** `docs/review/m5-wording.md`, with the points listed in `DECISIONS.md` (M5, last item). To read it in the app: `npm run dev:pseudo`.
 - **The odd and even numbers, if the user wants more:** with «positive number» beside them a given premise can still read «Algunos números impares no son números positivos». Removing that too means two new triples in each bank (`DECISIONS.md`, M4, answer 7).
 - **The look of the switcher:** shown on 2026-12-04 (ES · EN · IT at the right of the header); the user may still ask for changes. To see it: `npm run dev:pseudo`.
 - Whether notes 4.4 of the course (`../logic-mooc`) are to be amended to name the «menor ilícito».
@@ -222,6 +230,8 @@ Nothing. The working tree is clean after the commit that closes M4.
 
 ## Gotchas
 
+- **Phase 4, M5:** the test origin of the pseudo dev server (port 5174) has its own `localStorage`; the checks of M5 left a few recorded exercises there. They are not the user's progress on the real site.
+- **Phase 4, M5:** a translation never imports from `es/`. A table of a language is annotated with its type from `types.ts`; a new key of the Spanish then fails to compile in `it/` and `en/` until it is translated, and `parity.test.ts` fails if a function-made message is missing.
 - **Phase 4:** `LANGS` is `RELEASED`, or the three languages on the pseudo dev server (`VITE_PSEUDO=1`, dev only). Release a language by adding it to `RELEASED`; never edit `LANGS` to try something out, use `npm run dev:pseudo`. `routes.ts` is also read by `vite.config.ts` in plain Node, where `import.meta.env` is absent: hence its cast and `?.`.
 - **Phase 4:** the pseudo-language keeps the strings under the keys `id`, `route`, `answer`, `outcome` and `numeral`, the locale and the banks; a new string of the content that is an id and not text needs its key in `IDS` (`content/testing/pseudo.ts`), or `parity.test.ts` and the pseudo pages break.
 - **Phase 4:** from M3 on, compare with `main` by `scripts/compare-builds.py --ignore-markers`: the empty switcher leaves hydration markers in every page. Stop the dev and preview servers before `npm run build` or `npm run verify`.

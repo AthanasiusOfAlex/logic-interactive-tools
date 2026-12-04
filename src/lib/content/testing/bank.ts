@@ -269,45 +269,54 @@ export function describeTriples(ternas: readonly TermTriple[], options: TripleOp
 	});
 }
 
+/** Fails if a form of the bank occurs as a word in one of the texts. */
+function expectNoForm(ternas: readonly TermTriple[], texts: readonly string[]): void {
+	const forms = new Set(ternas.flatMap(nounsOf).flatMap(formsOf));
+	for (const form of forms) {
+		const pattern = asWord(form);
+		const hit = texts.find((text) => pattern.test(text));
+		expect(hit, `«${form}» in: ${hit}`).toBeUndefined();
+	}
+}
+
 /**
+ * The interface finds the terms of an exercise in a message by their forms,
+ * so no form of the bank may occur in the fixed wording of the reduction.
  * `nonsense` is a triple of nonsense nouns in the language's own noun type,
  * so that what is left of a message is its fixed wording.
  */
+export function describeReduccionWording(content: Content, nonsense: TermTriple): void {
+	it('keeps every form of the bank out of the fixed wording of the reduction', () => {
+		const texts = everyReduccionText(content, nonsense);
+		expect(texts.length).toBeGreaterThan(1000);
+		expectNoForm(content.ternas, texts);
+	});
+}
+
+/** The same for the resolution, read with S, M and P, and for its part of the shell. */
+export function describeResolucionWording(content: Content): void {
+	it('keeps every form of the bank out of the fixed wording of the resolution', () => {
+		const { resolucion, shell } = content;
+		const texts = [
+			...PAIRS.flatMap((pair) => resolucionTexts(content, pair, null).map((r) => r.text)),
+			...PAIRS.flatMap((pair) =>
+				resolucion
+					.questionsFor(resolvePair(pair), null)
+					.flatMap((q) => q.options.map((o) => o.label))
+			),
+			...stringsIn(resolucion).map(([, text]) => text),
+			...stringsIn(shell.resolucion).map(([, text]) => text),
+			...stringsIn(shell.resolucionModes).map(([, text]) => text)
+		];
+		expect(texts.length).toBeGreaterThan(3000);
+		expectNoForm(content.ternas, texts);
+	});
+}
+
+/** The two scans of the fixed wording, for a whole bundle. */
 export function describeBankWording(content: Content, nonsense: TermTriple): void {
-	const { ternas } = content;
-
 	describe('the fixed wording and the triples', () => {
-		it('keeps every form out of the fixed wording of the reduction', () => {
-			const texts = everyReduccionText(content, nonsense);
-			expect(texts.length).toBeGreaterThan(1000);
-			const forms = new Set(ternas.flatMap(nounsOf).flatMap(formsOf));
-			for (const form of forms) {
-				const pattern = asWord(form);
-				const hit = texts.find((text) => pattern.test(text));
-				expect(hit, `«${form}» in: ${hit}`).toBeUndefined();
-			}
-		});
-
-		it('keeps every form out of the fixed wording of the resolution', () => {
-			const { resolucion, shell } = content;
-			const texts = [
-				...PAIRS.flatMap((pair) => resolucionTexts(content, pair, null).map((r) => r.text)),
-				...PAIRS.flatMap((pair) =>
-					resolucion
-						.questionsFor(resolvePair(pair), null)
-						.flatMap((q) => q.options.map((o) => o.label))
-				),
-				...stringsIn(resolucion).map(([, text]) => text),
-				...stringsIn(shell.resolucion).map(([, text]) => text),
-				...stringsIn(shell.resolucionModes).map(([, text]) => text)
-			];
-			expect(texts.length).toBeGreaterThan(3000);
-			const forms = new Set(ternas.flatMap(nounsOf).flatMap(formsOf));
-			for (const form of forms) {
-				const pattern = asWord(form);
-				const hit = texts.find((text) => pattern.test(text));
-				expect(hit, `«${form}» in: ${hit}`).toBeUndefined();
-			}
-		});
+		describeReduccionWording(content, nonsense);
+		describeResolucionWording(content);
 	});
 }
