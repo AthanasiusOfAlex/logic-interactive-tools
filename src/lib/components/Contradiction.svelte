@@ -6,10 +6,12 @@
 	 * Extra attributes go to the box.
 	 */
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { reduccion } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 	import type { Categorical } from '#lib/logic/syllogism.js';
 	import CategoricalSentence from './CategoricalSentence.svelte';
 	import TermProse from './TermProse.svelte';
+
+	const { reduccion } = useContent();
 
 	let {
 		first,

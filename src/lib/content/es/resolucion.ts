@@ -17,7 +17,7 @@
  * cannot be added without a message.
  */
 
-import { qualityOf, quantityOf, type Quality, type Species } from '../logic/proposition';
+import { qualityOf, quantityOf, type Quality, type Species } from '../../logic/proposition';
 import {
 	takenAs,
 	type Answer,
@@ -25,9 +25,10 @@ import {
 	type Resolution,
 	type Taken,
 	type Verdict
-} from '../logic/resolution';
-import { placeOf, type Categorical, type Figure, type TermId } from '../logic/syllogism';
-import { holds } from '../logic/triples';
+} from '../../logic/resolution';
+import { placeOf, type Categorical, type Figure, type TermId } from '../../logic/syllogism';
+import { holds } from '../../logic/triples';
+import type { Question } from '../types';
 import { parts, quoted, termName, termTaken, type Lexicon } from './silogismo';
 
 // ----- small words ---------------------------------------------------------------------
@@ -502,28 +503,6 @@ export const resolucion = {
 } as const;
 
 // ----- the guided mode ----------------------------------------------------------------------
-
-export type QuestionId =
-	| 'middle'
-	| 'subject'
-	| 'negatives'
-	| 'particulars'
-	| 'middleTaken'
-	| 'extremes'
-	| 'quality'
-	| 'quantity';
-
-export interface Question {
-	id: QuestionId;
-	/** The step of the algorithm, from 0. */
-	step: 0 | 1 | 2 | 3;
-	text: string;
-	options: { id: string; label: string }[];
-	/** The id of the right option. */
-	answer: string;
-	right: string;
-	wrong: (chosen: string) => string;
-}
 
 const countOptions = (['0', '1', '2'] as const).map((id) => ({ id, label: counts[id] }));
 const takenOptions = (['universal', 'particular'] as const).map((id) => ({

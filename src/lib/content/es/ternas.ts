@@ -33,8 +33,8 @@
  *    UI finds the terms in a message by their forms (ternas.test.ts).
  */
 
-import type { Gender } from '../logic/render';
-import type { Extension, Noun, TermTriple } from '../logic/triples';
+import type { Gender } from '../../logic/render';
+import type { Extension, Noun, TermTriple } from '../../logic/triples';
 
 const noun = (sg: string, pl: string, gender: Gender): Noun => ({ sg, pl, gender });
 

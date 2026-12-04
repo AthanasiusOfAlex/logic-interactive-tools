@@ -4,15 +4,8 @@
 	 * reducible moods to the first figure on a free board.
 	 */
 	import { onMount, tick } from 'svelte';
-	import { es, tools } from '#lib/content/es.js';
-	import {
-		completionText,
-		hintText,
-		operationFeedback,
-		reduccion
-	} from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 	import type { ConversionKind } from '#lib/logic/conversion.js';
-	import { ternas } from '#lib/content/ternas.js';
 	import { mulberry32, type Rng } from '#lib/logic/exercises/random.js';
 	import {
 		DIRECT_MOODS,
@@ -59,8 +52,9 @@
 	import TermsSwitch from '#lib/components/TermsSwitch.svelte';
 	import WorkingSyllogism from '#lib/components/WorkingSyllogism.svelte';
 
+	const { shell, reduccion, ternas } = useContent();
 	const { shared, directa } = reduccion;
-	const tool = tools.find((t) => t.id === 'reduccion')!;
+	const tool = shell.tools.find((t) => t.id === 'reduccion')!;
 
 	type Tone = 'info' | 'ok' | 'bad';
 	interface Note {
@@ -130,7 +124,10 @@
 			return null;
 		}
 		const reduction = traditionalOf(mood);
-		return { perfect: reduction.perfect, steps: stepsOf(mood, operationsOf(reduction)).steps };
+		return {
+			perfect: reduction.perfect,
+			steps: stepsOf(mood, operationsOf(reduction), reduccion.stepLabel).steps
+		};
 	});
 
 	/** Moves focus once the page has been updated. */
@@ -229,7 +226,7 @@
 		if (done || !board || !syllogism) return;
 		const before = board;
 		const result = applyOperation(before, operation);
-		const { outcome, text } = operationFeedback(
+		const { outcome, text } = reduccion.operationFeedback(
 			before,
 			operation,
 			result,
@@ -251,7 +248,7 @@
 			steps = steps.slice(0, back);
 		} else {
 			boards = [...boards, after];
-			steps = [...steps, stepOf(operation, before, after)];
+			steps = [...steps, stepOf(operation, before, after, reduccion.stepLabel)];
 		}
 		if (operation.type === 'conclude') {
 			// The claim button is gone: the conclusion drawn is looked at before checking.
@@ -265,7 +262,7 @@
 		const verdict = checkComplete(board, syllogism.conclusion);
 		note = {
 			tone: verdict.ok ? 'ok' : 'bad',
-			text: completionText(verdict, mood, board, syllogism.conclusion, triple),
+			text: reduccion.completionText(verdict, mood, board, syllogism.conclusion, triple),
 			undo: !verdict.ok && verdict.reason === 'unreachable'
 		};
 		if (!verdict.ok) {
@@ -314,7 +311,7 @@
 		const path = shortestPath(board, syllogism.conclusion);
 		note = {
 			tone: path === null ? 'bad' : 'info',
-			text: hintText(path?.[0] ?? null, path !== null),
+			text: reduccion.hintText(path?.[0] ?? null, path !== null),
 			undo: path === null
 		};
 	}
@@ -322,7 +319,7 @@
 	function showSolution() {
 		if (!mood) return;
 		clean = false;
-		const solution = stepsOf(mood, operationsOf(traditionalOf(mood)));
+		const solution = stepsOf(mood, operationsOf(traditionalOf(mood)), reduccion.stepLabel);
 		boards = solution.boards;
 		steps = solution.steps;
 		selected = null;
@@ -335,7 +332,7 @@
 </script>
 
 <svelte:head>
-	<title>{directa.title} · {es.app.name}</title>
+	<title>{directa.title} · {shell.app.name}</title>
 </svelte:head>
 
 {#snippet goalTitle()}

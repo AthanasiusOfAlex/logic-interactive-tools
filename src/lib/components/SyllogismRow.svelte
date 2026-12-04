@@ -15,7 +15,7 @@
 	 * keeps the line, so the row does not grow when the mark comes.
 	 */
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { parts } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 	import type { Categorical, Place } from '#lib/logic/syllogism.js';
 	import { lexicon } from './lexicon.js';
 	import { syllogismLayout } from './syllogism-layout.js';
@@ -70,12 +70,14 @@
 		id?: string;
 	} & Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'id'> = $props();
 
+	const { silogismo } = useContent();
+
 	const layout = syllogismLayout();
 	const card = $derived(layout.size === 'board');
 	const tiles = $derived(card && !layout.tagged);
 	const lex = lexicon();
 	const concrete = $derived(lex.current !== null);
-	const words = $derived(proposition && parts(proposition, lex.current));
+	const words = $derived(proposition && silogismo.parts(proposition, lex.current));
 </script>
 
 {#snippet taken(mark: Mark | undefined)}

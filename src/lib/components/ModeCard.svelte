@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { link } from '#lib/i18n/links.js';
-	import { es, type ModeText } from '#lib/content/es.js';
+	import { useContent } from '#lib/content/context.js';
+	import type { ModeText } from '#lib/content/types.js';
 
 	let { mode }: { mode: ModeText<string> } = $props();
+
+	const { shell } = useContent();
 </script>
 
 <a class="card" class:quiet={!mode.available} href={link(mode.route)}>
@@ -11,9 +14,9 @@
 		<p>{mode.description}</p>
 	</span>
 	{#if mode.available}
-		<span class="open">{es.status.open} <span aria-hidden="true">→</span></span>
+		<span class="open">{shell.status.open} <span aria-hidden="true">→</span></span>
 	{:else}
-		<span class="pill">{es.status.comingSoon}</span>
+		<span class="pill">{shell.status.comingSoon}</span>
 	{/if}
 </a>
 

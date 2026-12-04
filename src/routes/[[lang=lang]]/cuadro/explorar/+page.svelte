@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { es, cuadroModes } from '#lib/content/es.js';
-	import { cuadro } from '#lib/content/cuadro.js';
+	import { useContent } from '#lib/content/context.js';
 	import { othersOf, type Species } from '#lib/logic/proposition.js';
 	import { partsOf } from '#lib/logic/render.js';
 	import {
@@ -18,7 +17,9 @@
 	import EulerDiagram from '#lib/components/EulerDiagram.svelte';
 	import TermText from '#lib/components/TermText.svelte';
 
-	const mode = cuadroModes.find((m) => m.id === 'explorar')!;
+	const { shell, cuadro } = useContent();
+
+	const mode = shell.cuadroModes.find((m) => m.id === 'explorar')!;
 	const quotes = cuadro.ui.quotes;
 	const materiaLabelId = 'explorar-materia';
 
@@ -57,7 +58,7 @@
 </script>
 
 <svelte:head>
-	<title>{mode.title} · {es.app.name}</title>
+	<title>{mode.title} · {shell.app.name}</title>
 </svelte:head>
 
 <div class="page">

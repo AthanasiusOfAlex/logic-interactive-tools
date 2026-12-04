@@ -9,11 +9,13 @@
 	 * that held it.
 	 */
 	import { tick } from 'svelte';
-	import { progreso } from '#lib/content/progreso.js';
+	import { useContent } from '#lib/content/context.js';
 	import type { ExerciseId } from '#lib/logic/progress.js';
 	import { progress } from '#lib/stores/progress.svelte.js';
 
 	let { rows }: { rows: readonly { id: ExerciseId; title: string }[] } = $props();
+
+	const { progreso } = useContent();
 
 	let confirming = $state(false);
 	let done = $state(false);

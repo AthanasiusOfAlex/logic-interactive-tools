@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { useContent } from '#lib/content/context.js';
 	import type { Snippet } from 'svelte';
 	import type { Species } from '#lib/logic/proposition.js';
 	import { EDGES, type Relation } from '#lib/logic/square.js';
-	import { cuadro } from '#lib/content/cuadro.js';
+
+	const { cuadro } = useContent();
 
 	type Edge = { a: Species; b: Species; relation: Relation };
 

@@ -1,17 +1,18 @@
 <script lang="ts">
 	/** «Las letras del nombre»: the name of a mood spelled, and what its letters say. */
-	import { letterText, reduccion } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 	import { decodeName } from '#lib/logic/reduction.js';
 	import type { Mood } from '#lib/logic/syllogism.js';
 
 	let { mood }: { mood: Mood } = $props();
 
+	const { reduccion } = useContent();
 	const { letters: text } = reduccion.directa;
 
 	const letters = $derived(
 		decodeName(mood).map(({ letter, meaning }) => ({
 			letter,
-			text: meaning === null ? null : letterText(meaning, mood),
+			text: meaning === null ? null : reduccion.letterText(meaning, mood),
 			strong: meaning !== null && meaning.type !== 'species'
 		}))
 	);

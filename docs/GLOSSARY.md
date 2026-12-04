@@ -1,6 +1,6 @@
 # Glossary
 
-The vocabulary of the three languages. **Status: the points put to the user were settled on 2026-12-04** (`DECISIONS.md`, "Glossary"); it binds every brief and every review of a translation. The user has not yet read the tables line by line: a change to a single word is still welcome, and is made here first.
+The vocabulary of the three languages. **Status: the points put to the user were settled on 2026-12-04** (`DECISIONS.md`, "Glossary"); it binds every brief and every review of a translation. **The user approved all the vocabulary on 2026-12-04.** A later change to a word is made here first.
 
 - Spanish is the original; its wording is fixed in `DOCTRINE.md` and `DECISIONS.md`.
 - Italian follows the Spanish. Its sources are in `../logic-mooc`: Contat's textbook (`resources/contat_alain_logica_ita.docx`) and the legacy slides (`legacy-presentations/*-it.pptx`).

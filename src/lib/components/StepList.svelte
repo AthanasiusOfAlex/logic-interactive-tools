@@ -16,9 +16,11 @@
 	 * heading (the list is then named from outside, e.g. by `aria-labelledby`).
 	 */
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { reduccion } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 	import ActionButton from './ActionButton.svelte';
 	import CategoricalSentence from './CategoricalSentence.svelte';
+
+	const { reduccion } = useContent();
 
 	let {
 		steps,

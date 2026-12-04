@@ -1,22 +1,25 @@
 <script lang="ts">
-	import { es, resolucionModes, type ModeText } from '#lib/content/es.js';
+	import { useContent } from '#lib/content/context.js';
 	import ToolHub from '#lib/components/ToolHub.svelte';
+	import type { ModeText } from '#lib/content/types.js';
+
+	const { shell } = useContent();
 
 	/** «El algoritmo» is a page to consult: it keeps no stats. */
-	const exercises = resolucionModes.filter(
+	const exercises = shell.resolucionModes.filter(
 		(m): m is ModeText<'guiada' | 'resolver'> => m.id !== 'algoritmo'
 	);
 </script>
 
 <svelte:head>
-	<title>{es.resolucion.heading} · {es.app.name}</title>
+	<title>{shell.resolucion.heading} · {shell.app.name}</title>
 </svelte:head>
 
 <ToolHub
-	eyebrow={es.resolucion.eyebrow}
-	heading={es.resolucion.heading}
-	intro={es.resolucion.intro}
-	modesHeading={es.resolucion.modesHeading}
-	modes={resolucionModes}
+	eyebrow={shell.resolucion.eyebrow}
+	heading={shell.resolucion.heading}
+	intro={shell.resolucion.intro}
+	modesHeading={shell.resolucion.modesHeading}
+	modes={shell.resolucionModes}
 	{exercises}
 />

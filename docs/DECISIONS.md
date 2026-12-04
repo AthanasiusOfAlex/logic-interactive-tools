@@ -316,6 +316,8 @@ The points of `GLOSSARY.md` put to the user, as they answered on 2026-12-04:
 
 Not gone through by the user line by line: the rest of the tables of `GLOSSARY.md`, and the translated paths other than `/en/solving`. They stand as the arbiter proposed them and are open to correction.
 
+**Approved on 2026-12-04:** the user then approved all the vocabulary of `GLOSSARY.md` («I approve of all the vocabulary»). The arbiter takes the approval to cover the translated paths too, which are in the glossary and made of the same words; if the user meant the terms only, the paths are still theirs to correct.
+
 ## 2026-12-04 — Routes under a language (Phase 4, M2a)
 
 By a Sonnet subagent with a brief, reviewed by the arbiter. The arbiter's choices:
@@ -324,6 +326,20 @@ By a Sonnet subagent with a brief, reviewed by the arbiter. The arbiter's choice
 - **`LANGS` holds the languages that are built** (Spanish alone for now) and `ALL_LANGS` the three; the matcher accepts only the prefixes of `LANGS`, so `/en/…` does not exist until English is released.
 - **A translated path has as many segments as the Spanish one**, because the relative links of a prerendered page are computed from its internal path. A test holds the table to it.
 - **The ESLint rule `svelte/no-navigation-without-resolve` ignores links** (`ignoreLinks: true`): it only recognises a `resolve()` written in the template, and every link now goes through `link()`, which calls it.
+
+## 2026-12-04 — Content per language (Phase 4, M2b)
+
+The contract, the bundle and the loader by the arbiter; `useContent()` in the importers by four Sonnet subagents on disjoint files, reviewed. The arbiter's choices:
+
+- **One bundle per language**, of type `Content` (`src/lib/content/types.ts`): `locale`, `shell`, `progreso`, `cuadro`, `silogismo`, `reduccion`, `resolucion`, `terminos`, `ternas`. The keys are the Spanish slugs, as the route keys and the ids of the tools are. A language is a directory (`content/es/`) whose `index.ts` assembles the bundle.
+- **A tool's group holds its tables and its message functions together:** `reduccion.shared.next` and `reduccion.operationFeedback(…)`; `resolucion.resolver.builder` and `resolucion.questionsFor(…)`. `shell` holds the text of the shell with `tools` and the three lists of modes. `silogismo` is the wording of a proposition (`parts`, `sentence`, `quoted`, `termName`, `ordinals`, `figureLabel`).
+- **The tables are derived from the Spanish** by a mapped type that widens the literals (`Widen`): the same keys, a tuple keeps its length (the four steps), any wording. Where the shape of the Spanish is an accident of its wording, the type is written out: a relation of the square may have more or fewer rules and a note; a rule may use the truth value. The functions inside a table are kept as the Spanish declares them; the functions that turn an outcome of the engine into its message are explicit interfaces (`ReduccionMessages`, `ResolucionMessages`).
+- **The shared types live in `types.ts`** (`ToolText`, `ModeText`, `RelationText`, `PropositionParts`, `Question`, `OperationFeedback`, `TermMark` and the like), and the Spanish modules import them. Apart from that, their imports and the move, the Spanish files are untouched; their tests changed only in their import paths.
+- **The content is read from context**, once, while a component is created: `const { shell, reduccion } = useContent()` (`content/context.ts`). It is a plain object, since a change of language loads the page anew. A plain module cannot read a context, so it takes what it needs as a parameter: `stepOf` and `stepsOf` take `stepLabel`, `marksOf` takes `marks`.
+- **The root `load` returns the content beside `lang`** (`contentFor(lang)` in `content/index.ts`). It is a universal `load`, so the content, with its functions, is never serialised. Until the other bundles exist, every language gets the Spanish; they will come by a dynamic import.
+- **Only the loader and the tests name a language's directory:** an ESLint rule (`no-restricted-imports`) refuses `content/es/` (and `en`, `it`) anywhere else under `src/`.
+- **The whole content of a language loads with the first page**, whichever page it is. Measured on the production build: the home page asks for 69.6 kB of gzipped JavaScript where `main` asks for 44.1 kB; `/cuadro/construir` 77.7 for 56.3; `/reduccion/directa` 82.8 for 70.3; `/resolucion/resolver` 82.3 for 78.2. The total of the build is the same (316 kB raw), and after the first page nothing of it is fetched again. Accepted: it is fetched once and cached, and one bundle keeps `Content` and `useContent()` simple. If it ever matters, the content of each tool can be loaded by the layout of its routes.
+- **`scripts/compare-builds.py`** is the gate of the refactor (the prerendered pages of two builds, tag by tag); it is kept in the repository, since the scratch copy of M2a was lost with its session.
 
 ## Open, for later phases
 

@@ -1,7 +1,7 @@
 /**
  * The four species of categorical enunciation (course notes 3.3).
  *
- * Identifiers are English; every Spanish label lives in src/lib/content/es.ts.
+ * Identifiers are English; every label a student reads lives in src/lib/content/.
  */
 
 export type Species = 'A' | 'E' | 'I' | 'O';

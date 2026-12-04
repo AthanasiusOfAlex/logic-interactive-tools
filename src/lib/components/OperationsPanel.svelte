@@ -5,7 +5,7 @@
 	 * (convert it, check the reduction); done (next mood).
 	 */
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { reduccion } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 	import { CONVERSION_KINDS, type ConversionKind } from '#lib/logic/conversion.js';
 	import type { Target } from '#lib/logic/reduction.js';
 	import ActionButton from './ActionButton.svelte';
@@ -36,6 +36,8 @@
 		checkId?: string;
 		nextId?: string;
 	} & Omit<HTMLAttributes<HTMLElement>, 'class' | 'children'> = $props();
+
+	const { reduccion } = useContent();
 
 	const { panel } = reduccion.directa;
 </script>

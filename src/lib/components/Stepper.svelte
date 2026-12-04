@@ -5,7 +5,7 @@
 	 * carries `aria-current="step"`; screen readers hear «Paso 2 de 4: …».
 	 */
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { reduccion } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 
 	let {
 		steps,
@@ -15,6 +15,8 @@
 		steps: readonly string[];
 		current: number;
 	} & Omit<HTMLAttributes<HTMLOListElement>, 'class' | 'children'> = $props();
+
+	const { reduccion } = useContent();
 
 	const { absurdum } = reduccion;
 </script>

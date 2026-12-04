@@ -1,7 +1,7 @@
 <script lang="ts">
 	/** The two quiet links under the panel: a hint, and the solution. */
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { reduccion } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 	import ActionButton from './ActionButton.svelte';
 
 	let {
@@ -12,6 +12,8 @@
 		onhint: () => void;
 		onsolution: () => void;
 	} & Omit<HTMLAttributes<HTMLParagraphElement>, 'class' | 'children'> = $props();
+
+	const { reduccion } = useContent();
 
 	const { help } = reduccion.directa;
 </script>

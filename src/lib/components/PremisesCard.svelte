@@ -8,8 +8,7 @@
 	 * It holds no state of the exercise. Extra attributes go to the section.
 	 */
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { reduccion } from '#lib/content/reduccion.js';
-	import { resolucion } from '#lib/content/resolucion.js';
+	import { useContent } from '#lib/content/context.js';
 	import type { Resolution } from '#lib/logic/resolution.js';
 	import type { Categorical, TermId } from '#lib/logic/syllogism.js';
 	import { lexicon } from './lexicon.js';
@@ -19,6 +18,7 @@
 	import SyllogismRow from './SyllogismRow.svelte';
 	import TermLegend from './TermLegend.svelte';
 
+	const { reduccion, resolucion } = useContent();
 	const { shared } = reduccion;
 	const { card } = resolucion.shared;
 
@@ -67,13 +67,13 @@
 		<SyllogismRow
 			label={shared.roles.major}
 			proposition={resolution.major}
-			marks={marksOf(resolution.major, marked)}
+			marks={marksOf(resolution.major, marked, resolucion.marks)}
 			data-row="major"
 		/>
 		<SyllogismRow
 			label={shared.roles.minor}
 			proposition={resolution.minor}
-			marks={marksOf(resolution.minor, marked)}
+			marks={marksOf(resolution.minor, marked, resolucion.marks)}
 			data-row="minor"
 		/>
 		<SyllogismRow

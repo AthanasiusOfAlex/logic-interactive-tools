@@ -13,7 +13,7 @@
  * predicate forms agree with the subject and take no article.
  */
 
-import type { TermPair } from '../logic/render';
+import type { TermPair } from '../../logic/render';
 
 export const terminos: readonly TermPair[] = [
 	// ----- Necessary matter: the predicate belongs to the subject per se -------

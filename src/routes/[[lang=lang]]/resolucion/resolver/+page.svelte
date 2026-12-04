@@ -6,9 +6,7 @@
 	 * went wrong.
 	 */
 	import { onMount, tick } from 'svelte';
-	import { es, tools } from '#lib/content/es.js';
-	import { hintTexts, resolucion, solutionSteps, verdictText } from '#lib/content/resolucion.js';
-	import { ternas } from '#lib/content/ternas.js';
+	import { useContent } from '#lib/content/context.js';
 	import { mulberry32, type Rng } from '#lib/logic/exercises/random.js';
 	import {
 		CASE_KEYS,
@@ -39,9 +37,10 @@
 	import ResolutionSteps from '#lib/components/ResolutionSteps.svelte';
 	import ResultPanel from '#lib/components/ResultPanel.svelte';
 
+	const { resolucion, shell, ternas } = useContent();
 	const { resolver } = resolucion;
 	const { builder } = resolver;
-	const tool = tools.find((t) => t.id === 'resolucion')!;
+	const tool = shell.tools.find((t) => t.id === 'resolucion')!;
 
 	const cardId = 'resolver-card';
 	const cardHeadId = 'resolver-card-head';
@@ -151,7 +150,7 @@
 		}
 		const result = diagnose(answer, r);
 		verdict = result;
-		note = { tone: verdictTone(result), text: verdictText(result, answer, r, lex) };
+		note = { tone: verdictTone(result), text: resolucion.verdictText(result, answer, r, lex) };
 		if (result.kind !== 'correct') {
 			// The builder stays as it is, and so does the focus.
 			clean = false;
@@ -165,7 +164,7 @@
 		if (!r || !lex || finished) return;
 		// The first press gives the light hint; the next ones, the pointed one.
 		clean = false;
-		note = { tone: 'info', text: hintTexts(r, lex)[Math.min(hints, 1)] };
+		note = { tone: 'info', text: resolucion.hintTexts(r, lex)[Math.min(hints, 1)] };
 		hints += 1;
 	}
 
@@ -185,7 +184,7 @@
 </script>
 
 <svelte:head>
-	<title>{resolver.title} · {es.app.name}</title>
+	<title>{resolver.title} · {shell.app.name}</title>
 </svelte:head>
 
 <div class="page">
@@ -222,7 +221,7 @@
 				{#if finished}
 					<ResultPanel {nextId} onnext={next} data-part="panel">
 						{#if solutionShown}
-							<ResolutionSteps steps={solutionSteps(r, lex)} />
+							<ResolutionSteps steps={resolucion.solutionSteps(r, lex)} />
 						{/if}
 					</ResultPanel>
 				{:else}

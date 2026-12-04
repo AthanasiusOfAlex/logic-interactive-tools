@@ -1,7 +1,9 @@
 <script lang="ts">
 	/** «Meta: primera figura», with a small sketch of sub-prae: the middle as subject above, as predicate below. */
-	import { reduccion } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 	import Term from './Term.svelte';
+
+	const { reduccion } = useContent();
 
 	const { shared } = reduccion;
 </script>

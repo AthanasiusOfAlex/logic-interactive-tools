@@ -8,12 +8,13 @@
 	 * grid through the attributes it passes; they go to the section.
 	 */
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { conditionDetail, resolucion } from '#lib/content/resolucion.js';
+	import { useContent } from '#lib/content/context.js';
 	import { CONDITIONS, type Resolution } from '#lib/logic/resolution.js';
 	import { lexicon } from './lexicon.js';
 	import type { ConditionStates } from './resolution-view.js';
 	import TermProse from './TermProse.svelte';
 
+	const { resolucion } = useContent();
 	const { conditions } = resolucion.shared;
 
 	let {
@@ -41,7 +42,7 @@
 					</span>
 					{#if state !== 'pending'}
 						<span class="detail">
-							<TermProse text={conditionDetail(id, resolution, lex.current)} />
+							<TermProse text={resolucion.conditionDetail(id, resolution, lex.current)} />
 						</span>
 					{/if}
 				</span>

@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { cuadro } from '#lib/content/cuadro.js';
+	import { useContent } from '#lib/content/context.js';
+
+	const { cuadro } = useContent();
 
 	/**
 	 * The buttons under an exercise.

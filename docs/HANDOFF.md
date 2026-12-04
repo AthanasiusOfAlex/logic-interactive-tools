@@ -1,10 +1,10 @@
 # Handoff
 
-**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Record the glossary answers and M2a" (see `git log -1`)
+**Updated:** 2026-12-04 · **Branch:** `phase-4-idiomas` (from `main` at 39b9c09; not pushed) · **Last commit:** "Give each language its content as one bundle (M2b)" (see `git log -1`)
 
 ## Where we are
 
-**Phase 4 (English and Italian) is under way: M0, M1, M0b and M2a are done.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (2026-12-04, three entries), the vocabulary in `GLOSSARY.md` (its open points are settled). The routes are language-aware; the app is still Spanish only (`LANGS = ['es']`) and its prerendered pages are the same as on `main`.
+**Phase 4 (English and Italian) is under way: M0, M1, M0b, M2a and M2b are done.** The tools are to be offered in English and in Italian beside the Spanish, which must not change for its students (one exception decided by the user: the Spanish will name the «menor ilícito», M3b). The plan is in `ROADMAP.md` (Phase 4), the decisions in `DECISIONS.md` (2026-12-04, three entries), the vocabulary in `GLOSSARY.md` (all of it approved by the user on 2026-12-04). The routes are language-aware and every component reads its text from the bundle of the page's language (`useContent()`); the app is still Spanish only (`LANGS = ['es']`, one bundle) and its prerendered pages are the same as on `main`.
 
 **Phases 1, 2 and 3 are released** and live on Cloudflare (a Worker named `logic-interactive-tools` serving the static build).
 
@@ -153,28 +153,45 @@ The live URL is deliberately **not written anywhere in this repository**: the re
   - Compared with the build before the change (`cmp.py` in the scratchpad; it normalises asset hashes, node numbers, the order of the preloads, the CSS scope hashes, which change with the paths of the route files, and the build id): the fourteen HTML files are equal, the `href` values untouched.
   - The subagent's trial with `LANGS = ['es', 'en', 'it']` (reverted): 40 pages; `build/en/square/build.html` with `lang="en"` and links to `../../en/square`; the Spanish pages unchanged.
   - Checked in the pane on the production build: the home page, the hubs and an exercise of the square and of the resolution by clicks (the tool marked current on its hub and its pages, the back links, navigation inside one document), `/en` and `/en/square` 404, the error page; no console errors.
+- **Phase 4, the vocabulary approved** (2026-12-04): the user approved all the vocabulary of `GLOSSARY.md`. The arbiter takes that to cover the translated paths, which are in the glossary (`DECISIONS.md`, "Glossary"); the user was told so.
+- **Phase 4, M2b Content per language** (2026-12-04). The move, the contract, the bundle and the loader by the arbiter; `useContent()` in the importers by four Sonnet subagents on disjoint files (the shell, the square, the reduction with the shared components of the syllogism, the resolution), each diff read. `npm run verify` passes with 1333 tests. The choices are in `DECISIONS.md` ("Content per language").
+  - `src/lib/content/es/`: the Spanish files, moved (`es.ts` is now `es/shell.ts`), with their tests; `es/index.ts` assembles the bundle `es: Content`.
+  - `src/lib/content/types.ts`: `Content` (`locale`, `shell`, `progreso`, `cuadro`, `silogismo`, `reduccion`, `resolucion`, `terminos`, `ternas`); the tables derived from the Spanish (`Widen`), `Cuadro` with its relations and rules written out, `SyllogismWording`, `ReduccionMessages`, `ResolucionMessages`; and the shared types that the Spanish modules used to declare (`ToolText`, `ModeText`, `RelationText`, `PropositionParts`, `LegendEntry`, `OperationFeedback`, `Question`, `QuestionId`, `TermMark`, …).
+  - `src/lib/content/context.ts` (`setContent`, `useContent`) and `src/lib/content/index.ts` (`contentFor(lang)`: the Spanish for every language until the others are written). The root `+layout.ts` returns `content` beside `lang`; `+layout.svelte` sets the context; `App.PageData.content`.
+  - The 54 importers: `const { shell, reduccion } = useContent()`; `es.` became `shell.`, `tools` and the lists of modes are `shell.tools`, `shell.cuadroModes`…; the message functions are called through their group (`reduccion.operationFeedback(…)`, `resolucion.questionsFor(…)`, `silogismo.parts(…)`); `locale` replaces `'es'` in `TermProse` and `ConclusionBuilder`.
+  - `reduction-steps.ts`: `stepOf` and `stepsOf` take `stepLabel` last. `resolution-view.ts`: `marksOf` takes `marks` last; `TermMark` comes from `types.ts`. `Lexicon` is declared in `logic/triples.ts`.
+  - `eslint.config.js`: `no-restricted-imports` refuses `content/(es|en|it)/` under `src/`, outside `src/lib/content/` and the tests.
+  - The gate: the Spanish tests differ from those of the last commit only in their import paths (`../logic` to `../../logic`, `./es` to `./shell`); `scripts/compare-builds.py` finds the fourteen prerendered pages equal to those of a build of `main` (only the number of `modulepreload` links differs).
+  - Measured: the build is 50 JavaScript files, 316 kB raw (47 files, 306 kB on `main`). The whole Spanish content now comes with the first page: 69.6 kB gzipped for the home page (44.1 on `main`), 82.3 for `/resolucion/resolver` (78.2). Accepted (`DECISIONS.md`).
+  - Checked in the pane on the production build: the home page; `/reduccion/directa` (a mood drawn, a conversion applied and listed in «Pasos», the hint); `/resolucion/guiada` (an exercise with nouns, a wrong answer and its message); `/cuadro/inferir` (an exercise drawn); the 404 page; navigation by clicks from the error page to the hub and to `/resolucion/algoritmo` (Barbara in the explorer); `/reduccion/modos`; no console errors but the 404 of the unknown address itself; the stored progress untouched.
 - **GitHub Pages is off** (checked through the GitHub API on 2026-12-02; the old `github.io` address returns 404).
 
 ## In progress
 
-Nothing. The working tree is clean after the commit of M2a.
+Nothing. The working tree is clean after the commit of M2b.
 
 ## Next actions
 
-1. **M2b Content per language** (`ROADMAP.md`): the arbiter writes `src/lib/content/types.ts` (`Content`: the tables derived from the Spanish bundle with a mapped type that widens literals to `string`; `Shell`, `SquareGrammar`, `SyllogismWording` and the message functions as explicit interfaces) and `content/context.ts` (`setContent`, `useContent`); the move to `content/es/` and `useContent()` in the 54 importers go to Sonnet subagents (medium) on disjoint files: the square, the reduction with the shared components of the syllogism, the resolution, the shell. The root `+layout.ts` returns the bundle beside `lang` (Spanish imported statically). Gate: the build comparison with `main` (`cmp.py`) and the Spanish tests changed only in their imports.
-2. Then M2c (grammar out of `logic/`), M2d (the shared dispatch of the reduction; `CLAUDE.md` brought up to date), M3 (the switcher: show it to the user), M3b (the Spanish «menor ilícito»: wording to the user).
+1. **M2c Grammar out of the logic layer** (`ROADMAP.md`; an Opus subagent, medium, with a brief): `logic/render.ts` keeps `Build`, `classifyBuild`, `buildFor` and the ids of the choices; `logic/triples.ts` keeps `Noun { sg, pl }` (the gender goes to the content); `content/es/grammar.ts` implements `SquareGrammar` (new in `types.ts`, written by the arbiter first: what `render.ts` now does for the square, as four slots) and `SyllogismWording` (today's `parts`, `sentence`, `quoted`, `termName` of `es/silogismo.ts`); the three `/cuadro` pages, `Proposition`, `ConclusionBuilder` (its `quantifiers` keyed `todo`, `ningun`, `algun`) and the fixtures read them from `useContent()`; the sentence tests move to `content/es/grammar.test.ts` with their assertions unchanged. Gate: `npm run verify`, and `scripts/compare-builds.py` against a build of `main`.
+2. Then M2d (the shared dispatch of the reduction; `CLAUDE.md` brought up to date: its Architecture and Language sections still describe the content as it was before M2b), M3 (the switcher: show it to the user), M3b (the Spanish «menor ilícito»: wording to the user).
 3. The notes 4.4 of the course can link to the tool (ask first).
 
 ## Waiting on the user
 
-- Nothing blocks M2b to M2d.
+- Nothing blocks M2c and M2d.
 - At M3: where the language switcher goes (the one change to the Spanish pages).
 - At M3b: the Spanish sentences that name the «menor ilícito»; and whether notes 4.4 of the course are to be amended to name it.
-- Whenever they wish: a reading of `GLOSSARY.md` line by line, and of the translated paths.
+- If the user meant their approval of the vocabulary for the terms only: the translated paths of `GLOSSARY.md` («Addresses»).
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
 ## Gotchas
 
+- **Phase 4:** `useContent()` reads a Svelte context: call it at the top level of a component's instance script (never in `<script module>`, a plain module, a store or a handler). A plain module takes what it needs as a parameter. The bundle is a constant: plain `const`, no `$derived`.
+- **Phase 4:** nothing under `src/` but `src/lib/content/` and the tests may import from `content/es/` (ESLint refuses it). Types come from `#lib/content/types.js`; `Lexicon` from `#lib/logic/triples.js`.
+- **Phase 4:** `types.ts` derives the tables from the Spanish modules by `import type`, and the Spanish modules import their shared types from `types.ts`: the circle is of types only and must stay so (no value import from `es/` in `types.ts`).
+- **Phase 4:** a function inside a table of the Spanish gives its own signature to `Content` (`Widen` keeps functions as they are). If a translation needs a parameter the Spanish function does not declare, write that member out in `types.ts`, as `Cuadro` does for `rules`.
+- **Phase 4:** in the root layout the content is read once from `data` under a `svelte-ignore state_referenced_locally`: deliberate, since a change of language loads the page anew.
+- **Phase 4:** the gate of M2 is `scripts/compare-builds.py <reference> build` (its header says how to build `main` in a scratch worktree). It normalises the names of the assets, the CSS scope classes, the build version and the hash comment of each `<svelte:head>`, which changes with the path of the file.
 - **Phase 4:** SvelteKit 3 declares the matchers in one file, `src/params.ts` (`export const params = defineParams({ lang: (p) => … })` from `@sveltejs/kit/params`); a matcher returns the value or `undefined`, not a boolean. There is no `src/params/` directory.
 - **Phase 4:** `reroute` (in `src/hooks.ts`) is also called for the fallback page while building; it must return `undefined` for a path it does not know, never throw. `resolve()` does not apply it in reverse: links to translated paths come from the table.
 - **Phase 4:** with the pages under `[[lang=lang]]`, `'/'` and `'/cuadro'` are no longer route ids. Every link goes through `link(key)` or `href(key, lang)` of `#lib/i18n/links.js`; never write `resolve('/…')` in a component.
@@ -182,7 +199,7 @@ Nothing. The working tree is clean after the commit of M2a.
 - **Phase 4:** the generated `Path` type is `never` (no static route outside the optional parameter), hence the one cast of `resolve` in `links.ts`.
 - **Phase 4:** a translated path must have as many segments as its Spanish path; the relative links of a prerendered page depend on it (`routes.test.ts`).
 - **Phase 4:** to try the other languages, set `LANGS` to `['es', 'en', 'it']` in `routes.ts` and build; put it back before a commit. Until M5 the English and Italian pages show Spanish text.
-- **Phase 4:** moving a route file changes the scope hash of its CSS (`svelte-xxxx`), so a comparison of builds must normalise those classes (`cmp.py` does).
+- **Phase 4:** moving a route file changes the scope hash of its CSS (`svelte-xxxx`) and the hash comment of its `<svelte:head>`, so a comparison of builds must normalise both (`scripts/compare-builds.py` does).
 - **Phase 4:** the Spanish wording bans «distribuid» and «menor ilícito» in its tests (`resolucion.test.ts`); those bans are rules of the Spanish only. The English says *distributed*.
 - **Phase 4:** `DECISIONS.md` says 40 triples in the bank; the file has 39.
 - **Verify with `npm run verify`.** Piping the individual commands through `tail` in an `&&` chain hid a type error once.

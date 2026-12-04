@@ -6,9 +6,7 @@
 	 * nothing is recorded and nothing is drawn at random. No lexicon is set, so
 	 * every component writes the terms as S, M and P in their colours.
 	 */
-	import { es, tools } from '#lib/content/es.js';
-	import { guidedClosing, resolucion, solutionSteps } from '#lib/content/resolucion.js';
-	import { figureLabel, ordinals } from '#lib/content/silogismo.js';
+	import { useContent } from '#lib/content/context.js';
 	import { SPECIES, type Species } from '#lib/logic/proposition.js';
 	import { CONDITIONS, pairById, pairId, resolvePair } from '#lib/logic/resolution.js';
 	import { FIGURES, type Figure } from '#lib/logic/syllogism.js';
@@ -21,10 +19,11 @@
 	import ResolutionSteps from '#lib/components/ResolutionSteps.svelte';
 	import TermProse from '#lib/components/TermProse.svelte';
 
+	const { resolucion, shell, silogismo } = useContent();
 	const { algoritmo } = resolucion;
 	const { conditions, taking, tips, explorer } = algoritmo;
 	const labels = resolucion.shared.conditions.labels;
-	const tool = tools.find((t) => t.id === 'resolucion')!;
+	const tool = shell.tools.find((t) => t.id === 'resolucion')!;
 
 	/** The step under whose body the four conditions are set (the second, from 0). */
 	const CONDITIONS_STEP = 1;
@@ -32,8 +31,8 @@
 	const speciesOptions = SPECIES.map((s) => ({ value: s, text: s, label: explorer.species[s] }));
 	const figureOptions = FIGURES.map((f) => ({
 		value: String(f),
-		text: ordinals[f],
-		label: figureLabel(f)
+		text: silogismo.ordinals[f],
+		label: silogismo.figureLabel(f)
 	}));
 
 	// The pair shown: Barbara at first.
@@ -53,7 +52,7 @@
 </script>
 
 <svelte:head>
-	<title>{algoritmo.title} · {es.app.name}</title>
+	<title>{algoritmo.title} · {shell.app.name}</title>
 </svelte:head>
 
 <div class="page">
@@ -170,9 +169,9 @@
 			/>
 
 			<div class="side">
-				<FeedbackLine tone="info" text={guidedClosing(r, null)} data-part="feedback" />
+				<FeedbackLine tone="info" text={resolucion.guidedClosing(r, null)} data-part="feedback" />
 				<section class="panel" data-part="panel">
-					<ResolutionSteps steps={solutionSteps(r, null)} />
+					<ResolutionSteps steps={resolucion.solutionSteps(r, null)} />
 				</section>
 			</div>
 

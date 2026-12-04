@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { exerciseFor, settingsFor } from '../logic/exercises/resolucion';
-import { SPECIES } from '../logic/proposition';
+import { exerciseFor, settingsFor } from '../../logic/exercises/resolucion';
+import { SPECIES } from '../../logic/proposition';
 import {
 	CONDITIONS,
 	PAIRS,
@@ -11,10 +11,10 @@ import {
 	type PremisePair,
 	type Resolution,
 	type Verdict
-} from '../logic/resolution';
-import { TERMS, categorical, type Categorical } from '../logic/syllogism';
-import { holds, type Noun, type TermTriple } from '../logic/triples';
-import { es, resolucionModes } from './es';
+} from '../../logic/resolution';
+import { TERMS, categorical, type Categorical } from '../../logic/syllogism';
+import { holds, type Noun, type TermTriple } from '../../logic/triples';
+import { es, resolucionModes } from './shell';
 import {
 	conditionDetail,
 	guidedClosing,

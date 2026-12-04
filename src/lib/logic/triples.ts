@@ -37,6 +37,12 @@ export interface TermTriple {
 	extensions: Readonly<{ SM: Extension; MP: Extension; SP: Extension }>;
 }
 
+/**
+ * The terms a proposition is written with: null for the abstract S, M and P,
+ * or a triple of nouns that stand for them.
+ */
+export type Lexicon = TermTriple | null;
+
 /** The same two terms, taken in the other order. */
 export function inverse(extension: Extension): Extension {
 	switch (extension) {

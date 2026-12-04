@@ -6,9 +6,7 @@
 	 * conditions fills in.
 	 */
 	import { onMount, tick } from 'svelte';
-	import { es, tools } from '#lib/content/es.js';
-	import { guidedClosing, questionsFor, resolucion } from '#lib/content/resolucion.js';
-	import { ternas } from '#lib/content/ternas.js';
+	import { useContent } from '#lib/content/context.js';
 	import { mulberry32, type Rng } from '#lib/logic/exercises/random.js';
 	import {
 		CASE_KEYS,
@@ -28,8 +26,9 @@
 	import Stepper from '#lib/components/Stepper.svelte';
 	import TermProse from '#lib/components/TermProse.svelte';
 
+	const { resolucion, shell, ternas } = useContent();
 	const { guiada, shared } = resolucion;
-	const tool = tools.find((t) => t.id === 'resolucion')!;
+	const tool = shell.tools.find((t) => t.id === 'resolucion')!;
 
 	const cardId = 'guiada-card';
 	const cardHeadId = 'guiada-card-head';
@@ -58,7 +57,7 @@
 	const r = $derived(exercise?.resolution ?? null);
 	const lex = $derived(exercise?.triple ?? null);
 
-	const questions = $derived(r && lex ? questionsFor(r, lex) : []);
+	const questions = $derived(r && lex ? resolucion.questionsFor(r, lex) : []);
 	const question = $derived(questions.at(answered) ?? null);
 	const answeredIds = $derived(questions.slice(0, answered).map((q) => q.id));
 	const done = $derived(questions.length > 0 && answered === questions.length);
@@ -142,7 +141,7 @@
 </script>
 
 <svelte:head>
-	<title>{guiada.title} · {es.app.name}</title>
+	<title>{guiada.title} · {shell.app.name}</title>
 </svelte:head>
 
 <div class="page">
@@ -185,7 +184,7 @@
 					/>
 				{:else}
 					<ResultPanel {nextId} onnext={next} onrestart={restartFromPanel} data-part="panel">
-						<p><TermProse text={guidedClosing(r, lex)} /></p>
+						<p><TermProse text={resolucion.guidedClosing(r, lex)} /></p>
 					</ResultPanel>
 				{/if}
 			</div>

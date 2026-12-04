@@ -4,11 +4,12 @@
 	 * Meant as a child of `ResultPanel`, whose column sets the gap between the
 	 * two, so they are returned without a wrapper.
 	 */
-	import { resolucion } from '#lib/content/resolucion.js';
+	import { useContent } from '#lib/content/context.js';
 	import TermProse from './TermProse.svelte';
 
 	let { steps }: { steps: readonly string[] } = $props();
 
+	const { resolucion } = useContent();
 	const { builder } = resolucion.resolver;
 </script>
 

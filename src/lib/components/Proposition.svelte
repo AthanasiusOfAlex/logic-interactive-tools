@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { useContent } from '#lib/content/context.js';
 	import type { SentenceParts, Terms } from '#lib/logic/render.js';
-	import { cuadro } from '#lib/content/cuadro.js';
+
+	const { cuadro } = useContent();
 
 	let {
 		parts,

@@ -7,11 +7,11 @@ import {
 	groupOf,
 	settingsFor,
 	type PairGroup
-} from '../logic/exercises/resolucion';
-import { mulberry32 } from '../logic/exercises/random';
-import { PAIRS, pairById, premisesOf, resolvePair } from '../logic/resolution';
-import { MOODS } from '../logic/syllogism';
-import { consistent, holds, understated } from '../logic/triples';
+} from '../../logic/exercises/resolucion';
+import { mulberry32 } from '../../logic/exercises/random';
+import { PAIRS, pairById, premisesOf, resolvePair } from '../../logic/resolution';
+import { MOODS } from '../../logic/syllogism';
+import { consistent, holds, understated } from '../../logic/triples';
 import { ternas } from './ternas';
 
 /** The ids of the nineteen pairs that conclude, from the vowels of the moods. */

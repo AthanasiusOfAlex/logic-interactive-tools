@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { link } from '#lib/i18n/links.js';
-	import { es, type ToolText } from '#lib/content/es.js';
+	import { useContent } from '#lib/content/context.js';
+	import type { ToolText } from '#lib/content/types.js';
 	import ToolGlyph from './ToolGlyph.svelte';
 
 	let { tool }: { tool: ToolText } = $props();
+
+	const { shell } = useContent();
 </script>
 
 <a class="card" class:quiet={!tool.available} href={link(tool.route)}>
@@ -16,9 +19,9 @@
 	<span class="bottom">
 		<span class="eyebrow">{tool.unit}</span>
 		{#if tool.available}
-			<span class="open">{es.status.open} <span aria-hidden="true">→</span></span>
+			<span class="open">{shell.status.open} <span aria-hidden="true">→</span></span>
 		{:else}
-			<span class="pill">{es.status.comingSoon}</span>
+			<span class="pill">{shell.status.comingSoon}</span>
 		{/if}
 	</span>
 </a>

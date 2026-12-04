@@ -5,9 +5,11 @@
 	 * Neutral for an operation applied, red for a refusal, green for success.
 	 */
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { reduccion } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 	import ActionButton from './ActionButton.svelte';
 	import TermProse from './TermProse.svelte';
+
+	const { reduccion } = useContent();
 
 	let {
 		tone,

@@ -1,22 +1,25 @@
 <script lang="ts">
-	import { es, reduccionModes, type ModeText } from '#lib/content/es.js';
+	import { useContent } from '#lib/content/context.js';
 	import ToolHub from '#lib/components/ToolHub.svelte';
+	import type { ModeText } from '#lib/content/types.js';
+
+	const { shell } = useContent();
 
 	/** «Los modos» is a page to consult: it keeps no stats. */
-	const exercises = reduccionModes.filter(
+	const exercises = shell.reduccionModes.filter(
 		(m): m is ModeText<'directa' | 'absurdum'> => m.id !== 'modos'
 	);
 </script>
 
 <svelte:head>
-	<title>{es.reduccion.heading} · {es.app.name}</title>
+	<title>{shell.reduccion.heading} · {shell.app.name}</title>
 </svelte:head>
 
 <ToolHub
-	eyebrow={es.reduccion.eyebrow}
-	heading={es.reduccion.heading}
-	intro={es.reduccion.intro}
-	modesHeading={es.reduccion.modesHeading}
-	modes={reduccionModes}
+	eyebrow={shell.reduccion.eyebrow}
+	heading={shell.reduccion.heading}
+	intro={shell.reduccion.intro}
+	modesHeading={shell.reduccion.modesHeading}
+	modes={shell.reduccionModes}
 	{exercises}
 />

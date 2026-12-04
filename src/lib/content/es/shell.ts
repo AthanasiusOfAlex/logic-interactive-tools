@@ -3,22 +3,7 @@
  * Text that belongs to one tool lives in that tool's own file (cuadro.ts, …).
  */
 
-import type { RouteKey } from '#lib/i18n/routes.js';
-
-export type ToolId = 'cuadro' | 'reduccion' | 'resolucion';
-
-export interface ToolText {
-	id: ToolId;
-	route: RouteKey;
-	numeral: string;
-	/** Short name for the navigation bar. */
-	short: string;
-	title: string;
-	description: string;
-	/** Where the course notes treat it. */
-	unit: string;
-	available: boolean;
-}
+import type { ModeText, ReduccionModeId, ResolucionModeId, ToolText } from '../types';
 
 export const tools: readonly ToolText[] = [
 	{
@@ -55,19 +40,6 @@ export const tools: readonly ToolText[] = [
 		available: true
 	}
 ];
-
-export type CuadroModeId = 'explorar' | 'construir' | 'inferir';
-export type ReduccionModeId = 'directa' | 'absurdum' | 'modos';
-export type ResolucionModeId = 'guiada' | 'resolver' | 'algoritmo';
-
-/** A mode of a tool. `Id` defaults to the square's modes, which the existing code relies on. */
-export interface ModeText<Id extends string = CuadroModeId> {
-	id: Id;
-	route: RouteKey;
-	title: string;
-	description: string;
-	available: boolean;
-}
 
 export const cuadroModes: readonly ModeText[] = [
 	{

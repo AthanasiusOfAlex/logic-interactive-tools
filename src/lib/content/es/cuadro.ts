@@ -6,7 +6,7 @@
  * terms S and P are plain text here; the UI sets them in italics.
  */
 
-import type { Species } from '../logic/proposition';
+import type { Species } from '../../logic/proposition';
 import {
 	differences,
 	relationBetween,
@@ -17,43 +17,9 @@ import {
 	type RuleId,
 	type SubalternRole,
 	type TruthValue
-} from '../logic/square';
+} from '../../logic/square';
 
-export interface SpeciesText {
-	/** «universal afirmativa», … */
-	name: string;
-	/** Abstract form, in guillemets. */
-	form: string;
-}
-
-export interface RelationText {
-	/** As it completes «… es la ___ de A». */
-	singular: string;
-	/** As a heading: «Contradictorias». */
-	plural: string;
-	pairs: string;
-	/** What the two enunciations differ in. */
-	definition: string;
-	rules: readonly string[];
-	note?: string;
-}
-
-export interface TruthText {
-	label: string;
-	short: string;
-}
-
-export interface MateriaText {
-	name: string;
-	description: string;
-	example: string;
-}
-
-/**
- * Explanation of one inference rule, given the two species involved and the
- * truth value of the given one.
- */
-export type RuleText = (given: Species, target: Species, value: TruthValue) => string;
+import type { MateriaText, RelationText, RuleText, SpeciesText, TruthText } from '../types';
 
 const species = {
 	A: { name: 'universal afirmativa', form: '«Todo S es P»' },

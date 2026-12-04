@@ -1,10 +1,12 @@
 <script lang="ts">
-	import { es } from '#lib/content/es.js';
+	import { useContent } from '#lib/content/context.js';
+
+	const { shell } = useContent();
 </script>
 
 <footer>
 	<div class="inner">
-		<p>{es.footer.note}</p>
+		<p>{shell.footer.note}</p>
 	</div>
 </footer>
 

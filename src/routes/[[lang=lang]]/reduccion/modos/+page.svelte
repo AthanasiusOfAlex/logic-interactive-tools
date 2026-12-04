@@ -5,8 +5,7 @@
 	 * recorded and nothing is drawn at random.
 	 */
 	import { tick } from 'svelte';
-	import { es, tools } from '#lib/content/es.js';
-	import { reduccion } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 	import { absurdumOf, type Absurdum } from '#lib/logic/absurdum.js';
 	import {
 		operationsOf,
@@ -35,9 +34,10 @@
 	import TermProse from '#lib/components/TermProse.svelte';
 	import WorkingSyllogism from '#lib/components/WorkingSyllogism.svelte';
 
+	const { shell, reduccion } = useContent();
 	const { shared, absurdum, modos } = reduccion;
 	const { tags } = absurdum;
-	const tool = tools.find((t) => t.id === 'reduccion')!;
+	const tool = shell.tools.find((t) => t.id === 'reduccion')!;
 
 	const ROLES: readonly Target[] = ['major', 'minor', 'conclusion'];
 	const PREMISES: readonly Premise[] = ['major', 'minor'];
@@ -57,7 +57,11 @@
 	/** The direct reduction, replayed: its steps and the board it ends on. */
 	const direct = $derived.by(() => {
 		if (traditional.kind !== 'direct') return null;
-		const { boards, steps } = stepsOf(mood, operationsOf(traditional.reduction));
+		const { boards, steps } = stepsOf(
+			mood,
+			operationsOf(traditional.reduction),
+			reduccion.stepLabel
+		);
 		return {
 			perfect: traditional.reduction.perfect,
 			steps,
@@ -92,7 +96,7 @@
 </script>
 
 <svelte:head>
-	<title>{modos.title} · {es.app.name}</title>
+	<title>{modos.title} · {shell.app.name}</title>
 </svelte:head>
 
 <div class="page">

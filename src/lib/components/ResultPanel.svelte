@@ -7,7 +7,7 @@
 	 */
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { resolucion } from '#lib/content/resolucion.js';
+	import { useContent } from '#lib/content/context.js';
 	import ActionButton from './ActionButton.svelte';
 
 	let {
@@ -25,6 +25,7 @@
 		children?: Snippet;
 	} & Omit<HTMLAttributes<HTMLElement>, 'class' | 'children'> = $props();
 
+	const { resolucion } = useContent();
 	const { shared } = resolucion;
 </script>
 

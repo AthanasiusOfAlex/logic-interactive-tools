@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { useContent } from '#lib/content/context.js';
 	import type { Species } from '#lib/logic/proposition.js';
-	import { cuadro } from '#lib/content/cuadro.js';
+
+	const { cuadro } = useContent();
 
 	/**
 	 * Euler diagram of one species, after the course figure 3.3 (extensión

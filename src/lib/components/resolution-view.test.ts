@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { marks, questionsFor } from '#lib/content/resolucion.js';
+import { marks, questionsFor } from '#lib/content/es/resolucion.js';
 import { CONDITIONS, PAIRS, diagnose, resolvePair, takenAs } from '#lib/logic/resolution.js';
 import { TERMS, categorical } from '#lib/logic/syllogism.js';
 import {
@@ -116,19 +116,19 @@ describe('marksOf', () => {
 	const p = categorical('A', 'M', 'P');
 
 	it('keeps no line without the marks', () => {
-		expect(marksOf(p, null)).toBeUndefined();
+		expect(marksOf(p, null, marks)).toBeUndefined();
 	});
 
 	it('keeps the line, empty, before a term is marked', () => {
-		expect(marksOf(p, [])).toEqual({});
+		expect(marksOf(p, [], marks)).toEqual({});
 	});
 
 	it('marks a term as it is taken in the proposition', () => {
-		expect(marksOf(p, ['M'])).toEqual({ subject: marks.universal });
-		expect(marksOf(p, ['S', 'P'])).toEqual({ predicate: marks.particular });
+		expect(marksOf(p, ['M'], marks)).toEqual({ subject: marks.universal });
+		expect(marksOf(p, ['S', 'P'], marks)).toEqual({ predicate: marks.particular });
 		for (const { r } of resolutions) {
 			for (const premise of [r.major, r.minor]) {
-				const all = marksOf(premise, TERMS);
+				const all = marksOf(premise, TERMS, marks);
 				expect(all?.subject).toBe(marks[takenAs(premise, premise.subject)]);
 				expect(all?.predicate).toBe(marks[takenAs(premise, premise.predicate)]);
 			}

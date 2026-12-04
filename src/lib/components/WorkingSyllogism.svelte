@@ -7,7 +7,7 @@
 	 * target selects. Without `onselect` the rows are read-only: plain rows,
 	 * not tiles.
 	 */
-	import { reduccion } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 	import {
 		drawnConclusion,
 		isReconverted,
@@ -38,6 +38,8 @@
 		/** When given, the tiles get the ids `${idPrefix}-major`, `-minor`, `-conclusion`. */
 		idPrefix?: string;
 	} = $props();
+
+	const { reduccion } = useContent();
 
 	const { shared } = reduccion;
 	const lex = lexicon();

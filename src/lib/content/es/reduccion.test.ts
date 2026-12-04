@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { absurdumOf, type Absurdum } from '../logic/absurdum';
-import { CONVERSION_KINDS } from '../logic/conversion';
-import { ABSURDUM_MOODS, DIRECT_MOODS, triplesFor } from '../logic/exercises/reduccion';
-import { SPECIES } from '../logic/proposition';
+import { absurdumOf, type Absurdum } from '../../logic/absurdum';
+import { CONVERSION_KINDS } from '../../logic/conversion';
+import { ABSURDUM_MOODS, DIRECT_MOODS, triplesFor } from '../../logic/exercises/reduccion';
+import { SPECIES } from '../../logic/proposition';
 import {
 	applyOperation,
 	canReach,
@@ -17,7 +17,7 @@ import {
 	type Operation,
 	type Premise,
 	type Reduction
-} from '../logic/reduction';
+} from '../../logic/reduction';
 import {
 	categorical,
 	FIGURES,
@@ -27,8 +27,8 @@ import {
 	TERMS,
 	type Categorical,
 	type Mood
-} from '../logic/syllogism';
-import type { TermTriple } from '../logic/triples';
+} from '../../logic/syllogism';
+import type { TermTriple } from '../../logic/triples';
 import {
 	completionText,
 	hintText,

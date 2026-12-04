@@ -3,9 +3,11 @@
 </script>
 
 <script lang="ts">
+	import { useContent } from '#lib/content/context.js';
 	import type { Snippet } from 'svelte';
 	import type { Species } from '#lib/logic/proposition.js';
-	import { cuadro } from '#lib/content/cuadro.js';
+
+	const { cuadro } = useContent();
 
 	let {
 		species,

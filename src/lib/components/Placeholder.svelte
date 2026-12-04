@@ -1,16 +1,18 @@
 <script lang="ts">
 	import { link } from '#lib/i18n/links.js';
-	import { es } from '#lib/content/es.js';
+	import { useContent } from '#lib/content/context.js';
 
 	let { eyebrow, title }: { eyebrow: string; title: string } = $props();
+
+	const { shell } = useContent();
 </script>
 
 <section>
 	<p class="eyebrow">{eyebrow}</p>
 	<h1>{title}</h1>
-	<p class="pill">{es.placeholder.heading}</p>
-	<p class="body">{es.placeholder.body}</p>
-	<a class="back" href={link('')}><span aria-hidden="true">←</span> {es.placeholder.back}</a>
+	<p class="pill">{shell.placeholder.heading}</p>
+	<p class="body">{shell.placeholder.body}</p>
+	<a class="back" href={link('')}><span aria-hidden="true">←</span> {shell.placeholder.back}</a>
 </section>
 
 <style>

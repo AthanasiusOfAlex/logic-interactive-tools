@@ -1,21 +1,23 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { link } from '#lib/i18n/links.js';
-	import { es } from '#lib/content/es.js';
+	import { useContent } from '#lib/content/context.js';
+
+	const { shell } = useContent();
 
 	const notFound = $derived(page.status === 404);
-	const title = $derived(notFound ? es.error.notFoundTitle : es.error.otherTitle);
+	const title = $derived(notFound ? shell.error.notFoundTitle : shell.error.otherTitle);
 </script>
 
 <svelte:head>
-	<title>{title} · {es.app.name}</title>
+	<title>{title} · {shell.app.name}</title>
 </svelte:head>
 
 <section>
 	<p class="eyebrow">{page.status}</p>
 	<h1>{title}</h1>
-	<p class="body">{notFound ? es.error.notFoundBody : es.error.otherBody}</p>
-	<a class="back" href={link('')}><span aria-hidden="true">←</span> {es.error.back}</a>
+	<p class="body">{notFound ? shell.error.notFoundBody : shell.error.otherBody}</p>
+	<a class="back" href={link('')}><span aria-hidden="true">←</span> {shell.error.back}</a>
 </section>
 
 <style>

@@ -7,8 +7,7 @@
 	 * handles a non-canonical build itself. Extra attributes go to the section.
 	 */
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { sentence } from '#lib/content/reduccion.js';
-	import { resolucion } from '#lib/content/resolucion.js';
+	import { useContent } from '#lib/content/context.js';
 	import {
 		COPULA_CHOICES,
 		QUANTIFIER_CHOICES,
@@ -33,6 +32,7 @@
 		oncheck: () => void;
 	} & Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'onchange'> = $props();
 
+	const { locale, resolucion, silogismo } = useContent();
 	const { builder } = resolucion.resolver;
 	const { faults } = resolucion.shared.conditions;
 
@@ -49,7 +49,7 @@
 
 	/** The sentence while it is built: the pieces chosen so far, the others blank. */
 	const preview = $derived.by(() => {
-		if (built) return sentence(built, lex.current);
+		if (built) return silogismo.sentence(built, lex.current);
 		return [
 			draft.quantifier ? builder.quantifiers[draft.quantifier] : builder.blank,
 			draft.subject ? nounOf(draft.subject) : builder.blank,
@@ -61,7 +61,7 @@
 	/** The terms in alphabetical order, so that the order gives no role away. */
 	const nouns = $derived.by(() => {
 		const options = TERMS.map((term) => ({ value: term, text: nounOf(term) }));
-		return lex.current ? options.sort((a, b) => a.text.localeCompare(b.text, 'es')) : options;
+		return lex.current ? options.sort((a, b) => a.text.localeCompare(b.text, locale)) : options;
 	});
 
 	const quantifiers = QUANTIFIER_CHOICES.map((value) => ({

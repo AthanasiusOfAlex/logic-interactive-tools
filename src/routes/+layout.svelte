@@ -5,15 +5,21 @@
 	import '#lib/styles/tokens.css';
 	import '#lib/styles/base.css';
 	import type { LayoutProps } from './$types';
-	import { es } from '#lib/content/es.js';
+	import { setContent } from '#lib/content/context.js';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 
-	let { children }: LayoutProps = $props();
+	let { data, children }: LayoutProps = $props();
+
+	// A change of language loads the page anew, so the content is read once.
+	// svelte-ignore state_referenced_locally
+	const { content } = data;
+	setContent(content);
+	const { shell } = content;
 </script>
 
 <div class="shell">
-	<a class="skip" href="#contenido">{es.app.skipToContent}</a>
+	<a class="skip" href="#contenido">{shell.app.skipToContent}</a>
 	<SiteHeader />
 	<main id="contenido" tabindex="-1">
 		{@render children()}

@@ -4,12 +4,15 @@
 	 * standing alone; with the nouns of the lexicon of the page, every form of
 	 * them (singular and plural), as whole words, longest first.
 	 */
-	import type { Lexicon } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
+	import type { Lexicon } from '#lib/logic/triples.js';
 	import { TERMS, type TermId } from '#lib/logic/syllogism.js';
 	import { lexicon } from './lexicon.js';
 	import Term from './Term.svelte';
 
 	let { text }: { text: string } = $props();
+
+	const { locale } = useContent();
 
 	const lex = lexicon();
 
@@ -26,8 +29,8 @@
 	function formsOf(l: NonNullable<Lexicon>): Record<string, TermId> {
 		const forms: Record<string, TermId> = {};
 		for (const t of TERMS) {
-			forms[l.terms[t].sg.toLocaleLowerCase('es')] = t;
-			forms[l.terms[t].pl.toLocaleLowerCase('es')] = t;
+			forms[l.terms[t].sg.toLocaleLowerCase(locale)] = t;
+			forms[l.terms[t].pl.toLocaleLowerCase(locale)] = t;
 		}
 		return forms;
 	}
@@ -46,8 +49,8 @@
 		const pattern = new RegExp(`(?<!\\p{L})(${alternatives.join('|')})(?!\\p{L})`, 'iu');
 		return source.split(pattern).map((part, i) => {
 			if (i % 2 === 0) return { text: part };
-			const term = Object.hasOwn(forms, part.toLocaleLowerCase('es'))
-				? forms[part.toLocaleLowerCase('es')]
+			const term = Object.hasOwn(forms, part.toLocaleLowerCase(locale))
+				? forms[part.toLocaleLowerCase(locale)]
 				: undefined;
 			return term ? { text: part, term } : { text: part };
 		});

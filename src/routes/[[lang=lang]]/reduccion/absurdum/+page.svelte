@@ -5,10 +5,8 @@
 	 * built in sight.
 	 */
 	import { onMount, tick } from 'svelte';
-	import { es, tools } from '#lib/content/es.js';
-	import { reduccion } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 	import { absurdumOf, type Absurdum } from '#lib/logic/absurdum.js';
-	import { ternas } from '#lib/content/ternas.js';
 	import { mulberry32, type Rng } from '#lib/logic/exercises/random.js';
 	import {
 		caseKeyOf,
@@ -46,9 +44,10 @@
 	import TermProse from '#lib/components/TermProse.svelte';
 	import TermsSwitch from '#lib/components/TermsSwitch.svelte';
 
+	const { shell, reduccion, ternas } = useContent();
 	const { shared, absurdum } = reduccion;
 	const { tags } = absurdum;
-	const tool = tools.find((t) => t.id === 'reduccion')!;
+	const tool = shell.tools.find((t) => t.id === 'reduccion')!;
 
 	/** The steps: 0–3 is the question being asked, 4 is the proof complete. */
 	const DONE = absurdum.stepNames.length;
@@ -288,7 +287,7 @@
 </script>
 
 <svelte:head>
-	<title>{absurdum.title} · {es.app.name}</title>
+	<title>{absurdum.title} · {shell.app.name}</title>
 </svelte:head>
 
 <div class="page">

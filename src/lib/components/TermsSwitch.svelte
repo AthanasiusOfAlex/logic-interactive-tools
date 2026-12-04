@@ -4,7 +4,7 @@
 	 * optional note under it. The look is that of the switch of the square
 	 * (ExerciseHeader).
 	 */
-	import { reduccion } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 	import type { TermsMode } from '#lib/logic/exercises/reduccion.js';
 
 	let {
@@ -16,6 +16,8 @@
 		onchange: (mode: TermsMode) => void;
 		note?: string;
 	} = $props();
+
+	const { reduccion } = useContent();
 
 	const text = reduccion.shared.termsSwitch;
 	const OPTIONS: readonly TermsMode[] = ['abstract', 'concrete'];

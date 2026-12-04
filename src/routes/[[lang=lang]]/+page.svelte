@@ -1,22 +1,23 @@
 <script lang="ts">
-	import { es, tools } from '#lib/content/es.js';
+	import { useContent } from '#lib/content/context.js';
 	import ToolCard from '#lib/components/ToolCard.svelte';
+	const { shell } = useContent();
 </script>
 
 <svelte:head>
-	<title>{es.app.name}</title>
+	<title>{shell.app.name}</title>
 </svelte:head>
 
 <section class="intro">
-	<p class="eyebrow">{es.home.eyebrow}</p>
-	<h1>{es.home.heading}</h1>
-	<p class="lead">{es.home.intro}</p>
+	<p class="eyebrow">{shell.home.eyebrow}</p>
+	<h1>{shell.home.heading}</h1>
+	<p class="lead">{shell.home.intro}</p>
 </section>
 
 <section>
-	<h2 class="visually-hidden">{es.home.toolsHeading}</h2>
+	<h2 class="visually-hidden">{shell.home.toolsHeading}</h2>
 	<div class="grid">
-		{#each tools as tool (tool.id)}
+		{#each shell.tools as tool (tool.id)}
 			<ToolCard {tool} />
 		{/each}
 	</div>

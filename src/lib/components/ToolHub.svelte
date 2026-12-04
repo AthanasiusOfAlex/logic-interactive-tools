@@ -4,7 +4,7 @@
 	 * progress of those of its modes that are exercises (`exercises`).
 	 */
 	import { onMount } from 'svelte';
-	import type { ModeText } from '#lib/content/es.js';
+	import type { ModeText } from '#lib/content/types.js';
 	import type { ExerciseId } from '#lib/logic/progress.js';
 	import { progress } from '#lib/stores/progress.svelte.js';
 	import ModeCard from './ModeCard.svelte';

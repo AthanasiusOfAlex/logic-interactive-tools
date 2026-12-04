@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { useContent } from '#lib/content/context.js';
 	import type { Inferred } from '#lib/logic/square.js';
-	import { cuadro } from '#lib/content/cuadro.js';
+
+	const { cuadro } = useContent();
 
 	let { value, size = 'sm' }: { value: Inferred; size?: 'sm' | 'md' } = $props();
 </script>

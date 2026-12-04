@@ -1,8 +1,6 @@
 <script lang="ts">
+	import { useContent } from '#lib/content/context.js';
 	import { onMount, tick } from 'svelte';
-	import { es, cuadroModes } from '#lib/content/es.js';
-	import { cuadro } from '#lib/content/cuadro.js';
-	import { terminos } from '#lib/content/terminos.js';
 	import { progress } from '#lib/stores/progress.svelte.js';
 	import { othersOf, SPECIES, type Species } from '#lib/logic/proposition.js';
 	import {
@@ -38,7 +36,9 @@
 	import FeedbackList from '#lib/components/FeedbackList.svelte';
 	import ExerciseActions from '#lib/components/ExerciseActions.svelte';
 
-	const mode = cuadroModes.find((m) => m.id === 'construir')!;
+	const { shell, cuadro, terminos } = useContent();
+
+	const mode = shell.cuadroModes.find((m) => m.id === 'construir')!;
 
 	type TermsMode = 'concrete' | 'abstract';
 	type CornerTone = 'plain' | 'given' | 'empty' | 'selected' | 'correct' | 'wrong';
@@ -276,7 +276,7 @@
 </script>
 
 <svelte:head>
-	<title>{mode.title} · {es.app.name}</title>
+	<title>{mode.title} · {shell.app.name}</title>
 </svelte:head>
 
 <div class="page">

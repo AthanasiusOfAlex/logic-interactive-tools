@@ -21,8 +21,8 @@
  * in a `never` check, so a new outcome cannot be added without a message.
  */
 
-import type { ConversionKind, ConversionRefusal } from '../logic/conversion';
-import type { Absurdum } from '../logic/absurdum';
+import type { ConversionKind, ConversionRefusal } from '../../logic/conversion';
+import type { Absurdum } from '../../logic/absurdum';
 import {
 	alikePremises,
 	canReach,
@@ -38,8 +38,8 @@ import {
 	type Refusal,
 	type Target,
 	type Traditional
-} from '../logic/reduction';
-import { relationBetween, subalternRole } from '../logic/square';
+} from '../../logic/reduction';
+import { relationBetween, subalternRole } from '../../logic/square';
 import {
 	contradictoryOf,
 	moodById,
@@ -47,7 +47,8 @@ import {
 	type Figure,
 	type Mood,
 	type MoodId
-} from '../logic/syllogism';
+} from '../../logic/syllogism';
+import type { OperationFeedback } from '../types';
 import { cuadro } from './cuadro';
 import {
 	figureLabel,
@@ -67,7 +68,7 @@ import {
 	type Lexicon
 } from './silogismo';
 
-export type { Lexicon, SpeciesWords, PropositionParts, LegendEntry } from './silogismo';
+export type { Lexicon } from './silogismo';
 export { parts, sentence, quoted, termName } from './silogismo';
 
 /** The place of the middle in each figure (notes 4.3 §2). */
@@ -455,13 +456,6 @@ function figureRefusalText(verdict: FailedFigureVerdict): string {
  *  - refused: the operation was not made;
  *  - dead-end: it was made, but the original conclusion is now out of reach.
  */
-export type OperationOutcome = 'applied' | 'concluded' | 'refused' | 'dead-end';
-
-export interface OperationFeedback {
-	outcome: OperationOutcome;
-	text: string;
-}
-
 export function operationFeedback(
 	before: Board,
 	operation: Operation,

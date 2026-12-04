@@ -1,9 +1,11 @@
 <script lang="ts">
 	/** «S término menor · M medio · P término mayor», or with nouns «gato · término menor». */
-	import { reduccion } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 	import { TERMS } from '#lib/logic/syllogism.js';
 	import { lexicon } from './lexicon.js';
 	import Term from './Term.svelte';
+
+	const { reduccion } = useContent();
 
 	const { shared } = reduccion;
 	const lex = lexicon();

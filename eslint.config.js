@@ -45,5 +45,25 @@ export default defineConfig(
 			// which calls `resolve()`; the rule only sees a `resolve()` written in the template.
 			'svelte/no-navigation-without-resolve': ['error', { ignoreLinks: true }]
 		}
+	},
+	{
+		// The text of a language is read through `useContent()`; only the loader
+		// (src/lib/content/index.ts) and the tests name a language's directory.
+		files: ['src/**/*.svelte', 'src/**/*.ts'],
+		ignores: ['src/lib/content/**', 'src/**/*.test.ts'],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						{
+							regex: 'content/(es|en|it)/',
+							message:
+								'Read the content with useContent() from #lib/content/context.js; types come from #lib/content/types.js.'
+						}
+					]
+				}
+			]
+		}
 	}
 );

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ToolId } from '#lib/content/es.js';
+	import type { ToolId } from '#lib/content/types.js';
 
 	let { tool }: { tool: ToolId } = $props();
 </script>

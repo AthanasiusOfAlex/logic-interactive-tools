@@ -5,7 +5,7 @@
 	 * With `heading` (and optionally `note`) each group reads as a section of a
 	 * reference index: a serif heading, a line under it, more room between groups.
 	 */
-	import { reduccion } from '#lib/content/reduccion.js';
+	import { useContent } from '#lib/content/context.js';
 	import { FIGURES, type Figure, type Mood, type MoodId } from '#lib/logic/syllogism.js';
 
 	let {
@@ -26,6 +26,8 @@
 		/** A line under the heading of a figure (only with `heading`). */
 		note?: (figure: Figure) => string;
 	} = $props();
+
+	const { reduccion } = useContent();
 
 	const uid = $props.id();
 

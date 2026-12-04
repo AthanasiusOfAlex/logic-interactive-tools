@@ -10,7 +10,7 @@
  * do not give the roles away (the resolution of syllogisms, step 1).
  */
 import { getContext, setContext } from 'svelte';
-import type { Lexicon } from '#lib/content/reduccion.js';
+import type { Lexicon } from '#lib/logic/triples.js';
 import type { TermId } from '#lib/logic/syllogism.js';
 
 export interface LexiconContext {

@@ -4,7 +4,7 @@
  * «Resolver» and «El algoritmo». (A plain module, so that typed lint can
  * follow the import, and so that it can be tested without a browser.)
  */
-import { marks, type QuestionId } from '#lib/content/resolucion.js';
+import type { QuestionId, ResolucionMessages, TermMark } from '#lib/content/types.js';
 import { classifyBuild, type CopulaChoice, type QuantifierChoice } from '#lib/logic/render.js';
 import {
 	takenAs,
@@ -114,16 +114,14 @@ export function guidedView(
 	};
 }
 
-/** How a term is taken where it stands: the short mark, and what a screen reader hears. */
-export type TermMark = (typeof marks)['universal' | 'particular'];
-
 /**
  * The marks of a proposition for a `SyllogismRow`: undefined when the line of
  * the marks is not kept, `{}` when it is kept and still empty.
  */
 export function marksOf(
 	p: Categorical,
-	marked: readonly TermId[] | null
+	marked: readonly TermId[] | null,
+	marks: ResolucionMessages['marks']
 ): Partial<Record<Place, TermMark>> | undefined {
 	if (marked === null) return undefined;
 	const out: Partial<Record<Place, TermMark>> = {};

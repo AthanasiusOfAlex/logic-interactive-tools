@@ -13,24 +13,14 @@
  * form of the bank occurs in the fixed wording (ternas.test.ts).
  */
 
-import type { Species } from '../logic/proposition';
-import type { Categorical, Figure, TermId } from '../logic/syllogism';
-import type { Target } from '../logic/reduction';
-import type { Gender, GrammaticalNumber } from '../logic/render';
-import type { TermTriple } from '../logic/triples';
+import type { Species } from '../../logic/proposition';
+import type { Categorical, Figure, TermId } from '../../logic/syllogism';
+import type { Target } from '../../logic/reduction';
+import type { Gender, GrammaticalNumber } from '../../logic/render';
+import type { Lexicon } from '../../logic/triples';
+import type { LegendEntry, PropositionParts, SpeciesWords } from '../types';
 
-/**
- * The terms a proposition is written with: null for the abstract S, M and P,
- * or a triple of nouns that stand for them.
- */
-export type Lexicon = TermTriple | null;
-
-export interface SpeciesWords {
-	/** «Todo», «Ningún», «Algún». */
-	quantifier: string;
-	/** «es» or «no es». */
-	copula: string;
-}
+export type { Lexicon };
 
 export const words = {
 	A: { quantifier: 'Todo', copula: 'es' },
@@ -52,20 +42,6 @@ export const concreteWords = {
 	Species,
 	{ quantifier: Record<Gender, string>; copula: string; number: GrammaticalNumber }
 >;
-
-/** The four parts of a proposition, in the order they are written. */
-export interface PropositionParts {
-	quantifier: string;
-	/** The role of the subject, by which a component colours it. */
-	subject: TermId;
-	copula: string;
-	/** The role of the predicate. */
-	predicate: TermId;
-	/** The subject as written: the letter, or the noun in the number of the proposition. */
-	subjectText: string;
-	/** The predicate as written: the letter, or the noun in the number of the subject, in its own gender. */
-	predicateText: string;
-}
 
 /** The parts of a proposition, for a component that sets each in its column. */
 export function parts(p: Categorical, lexicon: Lexicon = null): PropositionParts {
@@ -156,14 +132,6 @@ export const terms = {
 	M: 'medio',
 	P: 'término mayor'
 } as const satisfies Record<TermId, string>;
-
-/** One entry of the term legend: the term as shown, and its role after it. */
-export interface LegendEntry {
-	/** «S», or the noun: «gato». */
-	term: string;
-	/** «término menor», or with a noun «· término menor». */
-	role: string;
-}
 
 /** «2.ª figura». */
 export const figureLabel = (f: Figure): string => `${ordinals[f]} figura`;
