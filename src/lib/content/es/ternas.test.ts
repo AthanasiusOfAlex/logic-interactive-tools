@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { triplesFor } from '../../logic/exercises/reduccion';
 import { MOODS, syllogismOf, TERMS } from '../../logic/syllogism';
 import { suits } from '../../logic/triples';
-import { describeBanks } from '../testing/bank';
+import { describeBankWording, describePairs, describeTriples } from '../testing/bank';
 import type { SpanishTriple } from './grammar';
 import { es } from './index';
 import { quoted } from './reduccion';
@@ -24,7 +24,9 @@ const NONSENSE: SpanishTriple = {
 const FORBIDDEN = ['ave', 'águila', 'alma', 'arma', 'agua', 'área', 'aula', 'hacha', 'arpa', 'asa'];
 
 // The rules every language's bank obeys, once for the Spanish.
-describeBanks(es, { nonsense: NONSENSE, capitals: false });
+describePairs(es.terminos, es.cuadro.grammar);
+describeTriples(es.ternas, { capitals: false });
+describeBankWording(es, NONSENSE);
 
 describe('ternas', () => {
 	it('has no feminine noun with a stressed initial a', () => {

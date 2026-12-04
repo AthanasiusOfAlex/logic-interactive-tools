@@ -383,6 +383,22 @@ The wording was drafted by the arbiter and **approved by the user on 2026-12-04*
 - **The line under the fourth condition** where there is a conclusion (approved by the user the same day, after the first three): «El menor ilícito se evita con solo seguir el paso 4.», where it said «El término menor queda a salvo si se sigue el paso 4.».
 - **The translations** are made from this wording (M5): «illicit minor», «minore illecito».
 
+## 2026-12-04 — Grammar and banks, Italian and English (Phase 4, M4)
+
+Drafted by four Opus subagents from one common brief and reviewed by the arbiter. **The banks and the sentence forms wait for the user's approval** (`docs/review/m4-banks.md`); what the user changes is recorded here when M4 closes.
+
+- **A `nouns.ts` per language**, written by the arbiter before the briefs: the square (`grammar.ts`, `terminos.ts`) and the syllogism (`silogismo.ts`, `ternas.ts`) of a language need the same noun types and guards, and the two halves were written in parallel. The Spanish keeps its own in `es/grammar.ts`, unchanged.
+- **Italian, the form of the propositions.** With letters, the singular of the glossary: «Ogni S è P», «Nessun S è P», «Qualche S è P», «Qualche S non è P». With nouns, as the Spanish does: «Tutti i cani sono mammiferi», «Nessun cane è gatto» (singular, no article), «Alcuni gatti (non) sono neri». The quantifier follows the noun: «Tutti i / Tutti gli / Tutte le», «Nessun / Nessuno / Nessuna», «Alcuni / Alcune» (`it/nouns.ts`, with its own tests). «Qualche» with a noun would force a singular I and O beside a plural A; hence «alcuni».
+- **No Italian feminine noun that begins with a vowel**: «nessun'ape» would need an elided quantifier that swallows the space between the slots. `nessun` throws for one; the bank avoids them (formiche for abejas, vespa for abeja).
+- **English, the form of the propositions**: plural throughout, with letters and with nouns: “All S are P”, “No S are P”, “Some S are P”, “Some S are not P”. So the E has no singular, a pair needs one predicate string, and the pieces of the conclusion builder are plural nouns (put to the user).
+- **A term named alone** is singular in both languages (il medio «mammifero», the middle term “mammal”); quotation marks «…» in Italian, “…” in English.
+- **The banks are not translated triple by triple.** A triple is kept where its nouns and its facts hold in the other language; otherwise it is replaced by one with the same three extensions, so that every mood keeps its four triples and every pair of the resolution its four settings. Both banks have 30 pairs and 39 triples, as the Spanish.
+  - *Italian.* The pair abejas-insectos is formiche-insetti. abeja-insecto-araña is vespa-insetto-ragno. The three triples of fruit are gone («frutto» is wider than «fruta»; «agrume» and «limone» also name the plant; «arancia» begins with a vowel): cono-corpo rotondo-solido, animale-passero-uccello, albero-faggio-olivo. roble is faggio (some oaks are shrubs). carnívoro is predatore («carnivori» is also the order of mammals). astro is corpo celeste.
+  - *English.* No pair replaced. Fruit is gone («fruit» is not «fruta»; «citrus» alone usually means the tree): sparrow-bird-vertebrate, carnivore-cobra-snake, celestial body-comet-star. «cuerpo redondo» has no English name: prime number-positive number-negative number, moss-tree-fir. rombo and cuadrado are rectangle (the plural of «rhombus» is unsettled; «square» names the first tool, and many students deny that a square is a rectangle). plant-beech-tree for roble; plant-tree-fir («olive tree» hides «tree»); animal-lion-feline («cat» also covers the big cats); animal-amphibian-frog and positive number-integer-even number (a noun in three triples at most).
+- **The checks of a bank, split in three** (`content/testing/bank.ts`): `describePairs`, `describeTriples`, `describeBankWording`. The first two need no messages and run for Italian and English now; the third needs a bundle and waits for M5.
+- **Two rules of the checks restated for every language**: a bank has at least eight pairs of each materia (the Spanish has ten of each, and so have the other two); a noun whose plural is its singular counts as one form («fish»), where the Spanish check assumed two.
+- **Capitals**: the triples of the three languages are lower case (`describeTriples(…, { capitals: false })`; the option is there for a language that would need them). Of the pairs, only the English has capitals, where English requires them (Athenians, Greeks).
+
 ## Open, for later phases
 
 Nothing.

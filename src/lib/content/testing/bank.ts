@@ -1,8 +1,13 @@
 /**
  * The rules of the term banks that hold in every language: what the logic
  * layer and the components need of a bank, whatever its grammar. A language
- * registers them with `describeBanks` in one of its tests and keeps its own
- * rules (genders, clean forms, the exact size of its bank) beside it.
+ * registers them in its tests and keeps its own rules (genders, clean forms,
+ * the exact size of its bank) beside them:
+ *
+ *  - `describePairs`: the pairs of the square and the grammar that writes them;
+ *  - `describeTriples`: the triples of the syllogism and the settings they give;
+ *  - `describeBankWording`: no form of the triples in the fixed wording of the
+ *    tools, which needs the messages of the language (the whole bundle).
  *
  * The logic layer knows only `id`, `materia`, `sg`, `pl` and `extensions`, so
  * the rules read nothing else.
@@ -32,17 +37,17 @@ import {
 	type Noun,
 	type TermTriple
 } from '../../logic/triples';
-import type { Content } from '../types';
+import type { TermPair } from '../../logic/render';
+import type { Content, SquareGrammar } from '../types';
 import { asWord, everyReduccionText, resolucionTexts, stringsIn } from './texts';
 
-export interface BankOptions {
-	/** A triple of nonsense nouns in the language's own noun type, so that what is left of a message is its fixed wording. */
-	nonsense: TermTriple;
+export interface TripleOptions {
 	/** Whether a form may have capitals (English: «Greeks»). Spanish and Italian: false. */
 	capitals: boolean;
 }
 
-const formsOf = (n: Noun) => [n.sg, n.pl];
+/** The forms of a noun; one where the plural is the singular («fish»). */
+const formsOf = (n: Noun) => [...new Set([n.sg, n.pl])];
 const nounsOf = (t: TermTriple) => TERMS.map((id) => t.terms[id]);
 
 /** «animal-marino-ballena-pez»: the singulars S-M-P, kebab case, no accents. */
@@ -59,10 +64,7 @@ const CONCLUDING = new Set(MOODS.map((m) => `${m.vowels[0]}${m.vowels[1]}-${m.fi
 
 const KEBAB = /^[a-z]+(-[a-z]+)*$/;
 
-export function describeBanks(content: Content, options: BankOptions): void {
-	const { terminos, ternas } = content;
-	const { grammar } = content.cuadro;
-
+export function describePairs(terminos: readonly TermPair[], grammar: SquareGrammar): void {
 	describe('the pairs of the square', () => {
 		it('has unique ids in lowercase kebab-case without accents', () => {
 			const ids = terminos.map((pair) => pair.id);
@@ -95,7 +97,9 @@ export function describeBanks(content: Content, options: BankOptions): void {
 			}
 		});
 	});
+}
 
+export function describeTriples(ternas: readonly TermTriple[], options: TripleOptions): void {
 	describe('the triples of the syllogism', () => {
 		it('has ids that spell the singulars S-M-P, unique', () => {
 			for (const t of ternas) {
@@ -155,39 +159,6 @@ export function describeBanks(content: Content, options: BankOptions): void {
 			const count = new Map<string, number>();
 			for (const n of ternas.flatMap(nounsOf)) count.set(n.sg, (count.get(n.sg) ?? 0) + 1);
 			for (const [sg, n] of count) expect(n, sg).toBeLessThanOrEqual(3);
-		});
-
-		it('keeps every form out of the fixed wording of the reduction', () => {
-			const texts = everyReduccionText(content, options.nonsense);
-			expect(texts.length).toBeGreaterThan(1000);
-			const forms = new Set(ternas.flatMap(nounsOf).flatMap(formsOf));
-			for (const form of forms) {
-				const pattern = asWord(form);
-				const hit = texts.find((text) => pattern.test(text));
-				expect(hit, `«${form}» in: ${hit}`).toBeUndefined();
-			}
-		});
-
-		it('keeps every form out of the fixed wording of the resolution', () => {
-			const { resolucion, shell } = content;
-			const texts = [
-				...PAIRS.flatMap((pair) => resolucionTexts(content, pair, null).map((r) => r.text)),
-				...PAIRS.flatMap((pair) =>
-					resolucion
-						.questionsFor(resolvePair(pair), null)
-						.flatMap((q) => q.options.map((o) => o.label))
-				),
-				...stringsIn(resolucion).map(([, text]) => text),
-				...stringsIn(shell.resolucion).map(([, text]) => text),
-				...stringsIn(shell.resolucionModes).map(([, text]) => text)
-			];
-			expect(texts.length).toBeGreaterThan(3000);
-			const forms = new Set(ternas.flatMap(nounsOf).flatMap(formsOf));
-			for (const form of forms) {
-				const pattern = asWord(form);
-				const hit = texts.find((text) => pattern.test(text));
-				expect(hit, `«${form}» in: ${hit}`).toBeUndefined();
-			}
 		});
 	});
 
@@ -294,6 +265,49 @@ export function describeBanks(content: Content, options: BankOptions): void {
 				expect(exercise.triple).toBe(setting.triple);
 				expect(exercise.source).toBe(setting.source);
 			});
+		});
+	});
+}
+
+/**
+ * `nonsense` is a triple of nonsense nouns in the language's own noun type,
+ * so that what is left of a message is its fixed wording.
+ */
+export function describeBankWording(content: Content, nonsense: TermTriple): void {
+	const { ternas } = content;
+
+	describe('the fixed wording and the triples', () => {
+		it('keeps every form out of the fixed wording of the reduction', () => {
+			const texts = everyReduccionText(content, nonsense);
+			expect(texts.length).toBeGreaterThan(1000);
+			const forms = new Set(ternas.flatMap(nounsOf).flatMap(formsOf));
+			for (const form of forms) {
+				const pattern = asWord(form);
+				const hit = texts.find((text) => pattern.test(text));
+				expect(hit, `«${form}» in: ${hit}`).toBeUndefined();
+			}
+		});
+
+		it('keeps every form out of the fixed wording of the resolution', () => {
+			const { resolucion, shell } = content;
+			const texts = [
+				...PAIRS.flatMap((pair) => resolucionTexts(content, pair, null).map((r) => r.text)),
+				...PAIRS.flatMap((pair) =>
+					resolucion
+						.questionsFor(resolvePair(pair), null)
+						.flatMap((q) => q.options.map((o) => o.label))
+				),
+				...stringsIn(resolucion).map(([, text]) => text),
+				...stringsIn(shell.resolucion).map(([, text]) => text),
+				...stringsIn(shell.resolucionModes).map(([, text]) => text)
+			];
+			expect(texts.length).toBeGreaterThan(3000);
+			const forms = new Set(ternas.flatMap(nounsOf).flatMap(formsOf));
+			for (const form of forms) {
+				const pattern = asWord(form);
+				const hit = texts.find((text) => pattern.test(text));
+				expect(hit, `«${form}» in: ${hit}`).toBeUndefined();
+			}
 		});
 	});
 }
