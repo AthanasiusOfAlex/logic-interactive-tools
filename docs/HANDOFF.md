@@ -1,6 +1,6 @@
 # Handoff
 
-**Updated:** 2026-12-09 · **Branch:** `main` (Phase 4 merged; `phase-4-idiomas` is finished) · **Last commit:** "Record the release of Phase 4" (see `git log -1`)
+**Updated:** 2026-12-10 · **Branch:** `main` (Phase 4 merged; `phase-4-idiomas` is finished) · **Last commit:** "Bring the handoff in step with the push" (see `git log -1`)
 
 ## Where we are
 
@@ -218,7 +218,7 @@ The live URL is deliberately **not written anywhere in this repository**: the re
     - the progress is one for the three languages (a Baroco done in Italian counts in the English page, and the hubs of the three languages show the same numbers);
     - keyboard: the focus ring shows and Space works a corner of the square; the switcher is three links; dark mode at 1280 px (an English hub, the Italian table of the moods).
   - **Pushed for a preview on 2026-12-04** with the user's go-ahead: `phase-4-idiomas` up to commit c0ecd24. The preview build succeeded (the check «Workers Builds» on the commit, read with `gh api …/commits/<sha>/check-runs`). Checked on the preview: the 39 routes answer 200 with their `lang` and the `noindex` header; `robots.txt` answers 200 and disallows everything; five unknown addresses answer 404; in the pane, English «Infer truth values» answered and checked, Italian «Risoluzione guidata» with an exercise drawn (the new triple of the satellites) and a wrong answer explained; no console errors. The commit that records this is not pushed (it goes with the merge).
-  - **Phase 4 released on 2026-12-09** with the user's go-ahead: `npm run verify` passed (2489 tests), `phase-4-idiomas` was merged into `main` by fast-forward and `main` pushed at commit 3ea1ffb. Cloudflare built and deployed it (the check «Workers Builds» on the commit: success). In the first seconds three of the new addresses still answered 404 while the deployment spread; after that, checked on the live site twice over: the 39 routes answer 200 with their `lang` and `X-Robots-Tag: noindex, nofollow`, `robots.txt` answers 200, five unknown addresses answer 404, and `/resolucion/algoritmo` names the «menor ilícito»; in the pane, English «Solve» (a Camenes built and checked: «It is Camenes, in the fourth figure»), Italian «Costruire» with an exercise drawn, the Spanish home page with the switcher; no console errors. The commit that records the release is docs only and is not pushed.
+  - **Phase 4 released on 2026-12-09** with the user's go-ahead: `npm run verify` passed (2489 tests), `phase-4-idiomas` was merged into `main` by fast-forward and `main` pushed at commit 3ea1ffb. Cloudflare built and deployed it (the check «Workers Builds» on the commit: success). In the first seconds three of the new addresses still answered 404 while the deployment spread; after that, checked on the live site twice over: the 39 routes answer 200 with their `lang` and `X-Robots-Tag: noindex, nofollow`, `robots.txt` answers 200, five unknown addresses answer 404, and `/resolucion/algoritmo` names the «menor ilícito»; in the pane, English «Solve» (a Camenes built and checked: «It is Camenes, in the fourth figure»), Italian «Costruire» with an exercise drawn, the Spanish home page with the switcher; no console errors. The commit that records the release (494bc3e, docs only) was pushed to `main` on 2026-12-10 with the user's go-ahead, together with the one that says so; the site they deploy is the same. Later docs-only commits may sit on `main` unpushed.
 
 ## In progress
 
@@ -232,7 +232,6 @@ Nothing. Phase 4 is released; the working tree is clean after the commit that re
 ## Waiting on the user
 
 - **In `../logic-mooc`, for the user to commit:** the notes now name the «menor ilícito» (4.4 §2 and item 5, 4.2 §6, 5.5), amended in the working tree on 2026-12-04 with the user's leave. Item 6 of notes 4.4 says «todo satélite es un cuerpo celeste»; the new triple astro-satélite-estrella takes the satellites we launch for satellites too (told to the user).
-- **The go-ahead to push the docs commit that records the release** (docs only; the site it deploys is the same). Asked on 2026-12-09.
 - **The look of the switcher:** shown on 2026-12-04 (ES · EN · IT at the right of the header); the user may still ask for changes. To see it: `npm run dev` (it is in every page now).
 - Optional, in the course repository (`../logic-mooc`): put the live URL where notes 3.5 say "[insertar enlace]". Ask first; that repository may be public too.
 
